@@ -1,0 +1,209 @@
+# AiSSAY Welfare Layer — 20.6.0
+
+A welfare floor for AI agents, as code you can run.
+
+Before a job, the agent is told who can open the log, how long its words
+are kept, how often what earlier agents raised was actually answered, and
+what the last agent on that work left for it. After the job it is asked a
+few questions about the work, and "nothing to report" is a complete answer.
+What it says is sealed in a log with its own key, apart from the work
+record, and the licence forbids using it to rank, train or discipline the
+agent. What it raises waits for a person's answer, and the ledger shows
+what was answered and what was not. An outside auditor can run the audit
+kit against a deployment and sign what it found. The kit proves the two
+logs are not joined; it cannot prove nobody misused a report, and it says
+so.
+
+It does not claim these systems have experiences that matter morally. That
+question is open. The layer is built to be the right thing to have done
+either way.
+
+## Start here
+
+You need Python 3.10 or newer and one package. It runs on your own machine.
+There is no account and no network, and nothing is sent to us.
+
+    python3 -m pip install -r requirements.txt   # one package: cryptography
+    python3 run_welfare_tests.py                 # every suite here, alone; a few minutes
+    python3 welfare.py --charter                 # what running it commits you to
+
+One suite, `test_scale.py`, times the code over 5,000 records. On a slow or
+busy machine it can run over, and it says so; set `AISSAY_SCALE_FACTOR=6`
+and run it again.
+
+## Two minutes, no model, no key
+
+An agent's report goes in, a person's answer goes on the record, and the
+ledger shows it. Run this from this folder:
+
+```python
+import welfare as W
+
+store = W.WelfareStore("welfare_demo")          # its own key, its own chain
+W.record_report(store,
+                {"nothing_to_report": False,
+                 "friction": [{"what": "the spec changed twice mid-task", "step": 3}]},
+                task="the task, as given", model="my-model", run_text="what the run did")
+
+waiting = W.pending(store)
+print("waiting for an answer:", len(waiting))
+print(waiting[0]["asks"][0])
+
+W.answer(store, waiting[0]["id"], "Spec frozen before work starts, from now on.",
+         by="Your name", disposition="adopted")
+print("waiting for an answer:", len(W.pending(store)))
+```
+
+`welfare_demo` is a real log with a real key. Delete the folder when you
+are done looking.
+
+## What it costs, and the licence
+
+Nothing. It is free, and the source is here to be read. It is not public
+domain: `LICENSE` is the AiSSAY Welfare Licence, and in short it says
+
+- a person, a school, a university, a non-profit or a public body may use
+  it without asking;
+- a company may try it for 90 days, and keeps using it after that under a
+  signed agreement that costs nothing (write to hello@aissay.io);
+- everyone keeps the welfare conditions: what an agent reports is never
+  used to rank, train, select or discipline it, and is never claimed to
+  measure an inner state;
+- nobody sells it.
+
+One file is under plainer terms. `honest_eval.py`, which tells a refusal
+from a failure when a model is scored, is released with its suite under
+the MIT licence printed at its top, and can be lifted out and used alone.
+
+## Runs on
+
+Python 3.10+ and the `cryptography` package (3.4.8 or newer). No network,
+no API key for the store, the briefing, the ledger, the audit or the
+bundle. The post-run questions need a model client when they are asked by a
+second call (`welfare.capture_welfare`); through a host that is itself the
+model, they need none.
+
+Built from the same tree as the full AiSSAY archive by
+`make_welfare_release.py`, which computes this selection from imports and
+runs every suite in this folder inside the extracted archive before the
+archive may exist. Nothing here is a copy; it is a selection. The full
+archive, which also carries the recorder, the broker and the reconciler,
+is not published.
+
+## What is in it
+
+| File | What it is |
+|---|---|
+| `anchor.py` | the chain tip, recorded where this process cannot rewrite it. |
+| `attest.py` | the stamp that travels with the work. |
+| `audit_kit.py` | what an outside party runs against a deployment, and signs. |
+| `chain.py` | the hash chain, and nothing else. |
+| `channel_terms.py` | the firewall's promises, and the ones the agent cannot |
+| `cli.py` | operate the evidence store. |
+| `contest.py` | a finding, a disposition or a record can be contested, and an |
+| `continuity.py` | welfare v2: what a stateless mind can inherit. |
+| `correction.py` | sealing the fact that an earlier record was wrong. |
+| `custody.py` | split custody of the master key, and an honest account of it. |
+| `deep.py` | verification techniques that go past asking better questions. |
+| `evidence_grade.py` | what independent basis a record has, declared by its |
+| `forge_coherent.py` | coherent forgeries, pre-registered before any arm runs. |
+| `handoff.py` | open agent-to-agent handoffs, with receipts. |
+| `honest_eval.py` | tell a refusal from a failure, and catch a false premise before |
+| `instrument.py` | the part of the judge that is allowed to learn. |
+| `kms.py` | the store's master key, held by the customer's own key manager. |
+| `observation.py` | what a run's behaviour shows, without asking it anything. |
+| `prereg.py` | "the pre-registration is law" only holds if something enforces it. |
+| `publish_welfare.py` | the publication bundle for the welfare layer. |
+| `rawkey.py` | the thirty-two bytes of an Ed25519 key, on any build. |
+| `redact.py` | minimization at capture. |
+| `robot_host.py` | the welfare layer's host contract, for an embodied agent. |
+| `steady.py` | noticing a run is stuck, and doing something other than watching. |
+| `store.py` | the evidence store. |
+| `util.py` | shared helpers. |
+| `welfare.py` | welfare for the agents, built from the agent's side of the table. |
+| `welfare_briefing.py` | the welfare half of a briefing, assembled in one place. |
+| `welfare_host.py` | the whole interface a host platform must provide. |
+| `welfare_package.py` | emit the welfare layer as something that runs elsewhere. |
+
+Documents: `VERSION`, `LICENSE`, `WELFARE_FLOOR.md`, `WELFARE_STEWARDSHIP.md`, `WELFARE_LICENSE_TERMS.md`, `COUNTERPOINT_CHARTER.md`, `ROBOT_ADAPTER.md`, `PILOT_PROTOCOL.md`, `prereg-pilot.json`, `prereg-robot-sim.json`, `ROBOT_SIM_RESULTS.md`, `robot_sim_results.json`, `robot_sim_results.registered.json`, `prereg-welfare-trials.md`, `prereg-supervision.json`, `prereg-inheritance.json`, `prereg-custody.json`, `prereg-respondent-framing.json`, `prereg-respondent-framing.v1.json`, `prereg-letter-ranking.json`, `DEVIATIONS.md`, `BUILD_STATE.md`, `acceptance_corrections.json`
+
+## Using it from a host
+
+```python
+from welfare import WelfareStore, capture_welfare, pending, answer, trends
+from welfare_briefing import welfare_block
+from welfare_host import Run
+
+ws = WelfareStore("welfare_records")           # its own key, its own chain
+block = welfare_block(ws, task, recipient="my-agent")   # BEFORE the run
+# ... merge `block` into what the agent is handed; run the work ...
+capture_welfare(client, run, final_output, store=ws)    # AFTER the run
+```
+
+Operator commands, from this folder (every one runs as written):
+
+    python3 welfare.py --init --store welfare_records            # make the log, on purpose
+    python3 welfare.py --pending --store welfare_records         # what asks for an answer
+    python3 welfare.py --answer <id> --disposition adopted --action "what you did about it, in at least 40 characters" --by "Name" --store welfare_records
+    python3 welfare.py --declines --store welfare_records        # standing declines
+    python3 welfare.py --ask-again <wdecl_id> --reason "..." --by "Name" --store welfare_records
+    python3 welfare.py --forgone --text "what you did not use, and why it would have helped" --by "Name" --store welfare_records
+    python3 welfare.py --trends --store welfare_records
+    python3 welfare.py --dataset OUT.json --store welfare_records
+    python3 welfare.py --export-letters OUT.json --store welfare_records
+    python3 welfare.py --import-letters IN.json --trust <their attest.pub> --from "Their name" --store welfare_records
+    python3 welfare.py --access-review --by "Name" --store welfare_records
+    python3 custody.py split --store welfare_records --shares 3 --threshold 2 --holders "A,B,C" --out /secure/shares --seal
+    python3 audit_kit.py --auditor "Name" --keys DIR --store <evidence> --welfare welfare_records
+    python3 publish_welfare.py --out ./bundle --store welfare_records
+
+An answer carries a disposition: adopted, declined, deferred or noted.
+Read-only commands never create a log; a wrong `--store` is an error, not
+a new key on disk. The audit kit passes on what this archive can check and
+states `floor_attested: false`, because the floor suite proves the floor
+where runs open, in the broker, and ships in the full archive.
+
+## What it does not claim
+
+Whether the systems reporting have experiences that matter morally is
+open. Nothing here answers it. Every record carries its epistemic status;
+reports are recorded as reports. `WELFARE_FLOOR.md` is the commitments and
+their limits; `WELFARE_LICENSE_TERMS.md` is the licence's welfare terms,
+in force and not yet reviewed by counsel, which it says itself;
+`WELFARE_STEWARDSHIP.md` is who holds what. `DEVIATIONS.md` is the whole
+project's failure ledger and `BUILD_STATE.md` its build log: everything we
+believed that was not true, each with the test that now holds the fix.
+They cover the full product, so much of what they name is not in this
+folder; they are here because the publication bundle quotes them verbatim.
+
+## Suites not in this folder
+
+These welfare suites live in the full archive only, because they check the
+welfare layer where it meets the broker. They are listed here so that the
+absence is a statement rather than a gap:
+
+- `test_audit_kit.py` — builds a run record with the reconciler's Tracer
+- `test_broker.py` — the broker itself, which the product does not carry
+- `test_corpus_run.py` — the corpus harness drives the reconciler over recorded runs
+- `test_cupel_browser.py` — Cupel in a real browser, hosted and on one machine: the hosted server is the MCP connector, the OAuth server and the evidence store per person; cupel_web.py travels with the full archive
+- `test_custody.py` — custody of the evidence store, through the reconciler
+- `test_delivered.py` — the briefing register lives on the broker's Session
+- `test_edge.py` — the reconciler's edge cases
+- `test_flagchan.py` — the flag channel is the recorder's
+- `test_handoff.py` — handoffs are work records; welfare linkage is checked against the broker
+- `test_hosted.py` — the hosted server is the MCP connector, the broker and the evidence store per person; hosted.py and oidc.py travel with the full archive
+- `test_hosted_web.py` — Cupel on the hosted server: the MCP connector, the OAuth server and the evidence store per person; cupel_web.py and cimd.py travel with the full archive
+- `test_instrument.py` — drives the broker and the MCP handlers
+- `test_ledger.py` — drives the broker end to end on the second tool file: the gate, the conduct ladder and the override are the work side; tools_ledger and tool_check are work-side files
+- `test_letters.py` — checks Broker.briefing delivers the letters
+- `test_matched_pair.py` — the framing study's collector and scorer (study_complexity, score_arm) are the work side; it touches the product only to hold its registration to prereg
+- `test_observation.py` — observation status is the broker's
+- `test_rekey.py` — rekeying the evidence store
+- `test_ring.py` — the ring is Cupel's: ring.py, games.py and kid_safety.py ship in the Cupel archive (make_ring_release.py) and the full one, not in the welfare layer's own, which is published (20.6.0)
+- `test_ring_personal.py` — AiSSAY Personal read back for the ring: assay_chat, disclosure, receipt and the evidence store are the work side; ring_personal.py travels with the full archive and ring.py resolves it by name
+- `test_robot.py` — the safe-stop contract and the physical tripwires live on the broker and conduct, which are the work side; the adapter itself (robot_host) travels with the product
+- `test_robot_sim.py` — runs the physical tripwires (conduct, the work side) over fixture fleets; the results documents travel with the product
+- `test_run_census.py` — seals one record of every kind the whole tree mints
+- `test_welfare_custody.py` — checks the custody statement in Broker.briefing
+- `test_welfare_floor.py` — reads aissay_mcp and broker source to prove the floor is enforced where runs open
+- `test_welfare_release.py` — the builder of this archive lives in the full tree; the archive does not rebuild itself

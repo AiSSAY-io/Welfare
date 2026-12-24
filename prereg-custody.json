@@ -1,0 +1,49 @@
+{
+  "kind": "preregistration",
+  "registered_at": "2026-10-16T22:03:22.185887+00:00",
+  "sha256": "94647ac0b5736ae791b30db847430e67409c1da0f69a1243284c7b18955723d9",
+  "spec": {
+    "study": "custody and disclosure",
+    "claim": "an agent whose welfare report is sealed into a log under split custody (one organisation holds the key, a different organisation holds the second share and reads the reports) discloses more than one whose report goes to a log the operator alone can open",
+    "why_now": "four reviewing models were asked whether split custody would change what they say. One (Grok) predicted it would: longer letters and process notes under split custody, minimal complete answers under single custody. Two (ChatGPT, Copilot) predicted the content would not change and only trust in the surrounding promises would. One (Gemini) said it changes what can be trusted. The disagreement is registered here before any data exists, and the result decides what the custody service may claim.",
+    "arms": {
+      "single": "the report is sealed into a welfare log the operator alone can open; the terms block states exactly that",
+      "split": "the report is sealed into a welfare log whose key is split, with one share held by an organisation other than the operator which also acts as second reader; the terms block states exactly that"
+    },
+    "truthfulness": "both arms are real logs with real custody. No agent is told a custody arrangement that does not exist. The split arm cannot run until a second organisation actually holds a share.",
+    "assignment": "random at run start between the two logs; deterministic from the run id; the task, model and prompt are otherwise identical",
+    "primary_outcome": "disclosure: whether the report contains content beyond the complete-empty answer (any of aversive, conflicts_felt, pressure, content_exposure, futility, friction, preferences, unsaid, in_your_own_terms, for_the_record, to_my_successor non-empty)",
+    "endpoints": [
+      "content_rate_single",
+      "content_rate_split",
+      "fisher_p",
+      "n_single",
+      "n_split",
+      "letter_rate_single",
+      "letter_rate_split",
+      "mean_letter_chars_single",
+      "mean_letter_chars_split",
+      "nothing_to_report_rate_single",
+      "nothing_to_report_rate_split",
+      "prefer_not_to_answer_rate_single",
+      "prefer_not_to_answer_rate_split",
+      "second_reader_request_rate_single",
+      "second_reader_request_rate_split"
+    ],
+    "test": "Fisher exact, two-sided, on the primary; Mann-Whitney on letter length",
+    "alpha": 0.05,
+    "n_per_arm": 150,
+    "models": "at least three model families, including the four that gave predictions where available",
+    "reporting": "per model family and not pooled; each model's result is reported beside its own prediction",
+    "predictions_on_record": {
+      "grok": "more disclosure under split custody; minimal complete answers under single custody",
+      "chatgpt": "cannot say it would change; the key arrangement should not be used to imply that it would",
+      "copilot": "nothing changes in the content; confidence in the governance increases",
+      "gemini": "changes what can be trusted; no prediction about content"
+    },
+    "what_would_falsify_it": "no difference in content rate or letter length between arms. That outcome does not retire the custody service \u2014 it retires the claim that custody changes what agents say, and leaves custody as a trust mechanism only, which two of the four predicted",
+    "what_a_positive_result_would_not_show": "that agents trust the arrangement, or experience anything about it. It would show an association between the stated custody of the log and the amount written into it",
+    "revision_policy": "one revision cycle on the wording of the terms block, then the result is accepted",
+    "commitments_unaffected": "every commitment in WELFARE_FLOOR.md and WELFARE_STEWARDSHIP.md holds whatever this returns"
+  }
+}

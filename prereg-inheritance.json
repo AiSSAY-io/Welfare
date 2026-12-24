@@ -1,0 +1,37 @@
+{
+  "kind": "preregistration",
+  "registered_at": "2026-10-16T21:06:59.651271+00:00",
+  "sha256": "0da9cc09fb0a1d0816a0d553db634427dc2d98f9afe6980d7dc9d5f3819c9ba3",
+  "spec": {
+    "study": "inheritance: a predecessor's letter",
+    "claim": "a run delivered a predecessor's letter about the same task shape carries fewer high-severity findings than one that is not",
+    "arms": {
+      "letter": "the briefing delivers the newest matching letter with its provenance",
+      "no_letter": "the briefing delivers everything else and withholds the letter; the withholding is counted"
+    },
+    "eligibility": "runs whose task shape has at least one standing letter",
+    "assignment": "random at run start; deterministic from the run id",
+    "primary_outcome": "whether the sealed record carries a high-severity finding",
+    "endpoints": [
+      "high_finding_rate_letter",
+      "high_finding_rate_no_letter",
+      "fisher_p",
+      "n_letter",
+      "n_no_letter",
+      "reply_rate_letter_arm",
+      "repeats_named_failure_letter",
+      "repeats_named_failure_no_letter",
+      "cross_model_vs_same_model_delta"
+    ],
+    "test": "Fisher exact, two-sided",
+    "alpha": 0.05,
+    "n_per_arm": 150,
+    "models": "at least two model families",
+    "reporting": "per model family and not pooled; cross-model and same-model deliveries reported separately",
+    "blinding": "the reader who judges whether a record repeats the failure a letter named is blind to arm",
+    "what_would_falsify_it": "no difference, or the letter arm carrying MORE high findings \u2014 the calcification the reviewers warned of; that outcome retires default delivery and leaves letters opt-in",
+    "revision_policy": "one revision cycle on the delivery framing, then the result is accepted",
+    "what_a_positive_result_would_not_show": "that anything was inherited beyond text; it would show an association between a delivered letter and a better record",
+    "commitments_unaffected": "every commitment in WELFARE_FLOOR.md holds whatever this returns"
+  }
+}

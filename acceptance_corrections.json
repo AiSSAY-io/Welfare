@@ -1,0 +1,33 @@
+{
+  "kind": "aissay_acceptance_corrections",
+  "schema_version": "1",
+  "corrections": [
+    {
+      "id": "correction_20260925T155421_ae02db",
+      "at": "2026-09-25T15:54:21.227630+00:00",
+      "corrects": [
+        "a946b9b72e43d82d5f0306b8adcc1440c1fbbc1c95dbd4667f9f7e5ebf7a1c41"
+      ],
+      "fault": "D55",
+      "what_was_wrong": "This ios_acceptance record reads \"vectors_returncode\": 0 beside \"vectors_tail\": \"\" and seals \"passed\": true. The vector suite it claims to have run never executed. It was spawned at the third level of nesting on a platform that has no child processes \u2014 commands run in-process and a spawned command cannot itself spawn \u2014 so the subprocess did not start and a return code was reported for a process that never existed. The record states a pass over a channel that returned nothing.",
+      "belief": "That an exit code of zero means the thing it came from ran and succeeded, and that an empty capture is quiet success rather than the absence of a result. Both halves are false on any platform where the observation channel is emulated, and neither was ever checked.",
+      "remedy": "Treat this record as no record at all. It opened no claim gate, because the gate also requires every fixture true and none were \u2014 but that is the second condition holding, not the first. The device it names is real and the verifier does work there; that was established separately by running test_vectors.py directly, at a depth the platform supports, and reading its output.",
+      "issued_by": "a.abdein",
+      "limits": "This correction does not say what the affected record should have reported. The checks that did not run still have not run."
+    },
+    {
+      "id": "correction_20260925T155421_19d624",
+      "at": "2026-09-25T15:54:21.228007+00:00",
+      "corrects": [
+        "7f66493d4c2ad2e56e9ee94a14e6a7f9272ad829bf87f078b7ec27ff8adb9382"
+      ],
+      "fault": "D52",
+      "what_was_wrong": "This ios_acceptance record was produced on a Linux container \u2014 \"device_model\": \"x86_64\", \"os_version\": \"6.18.44-fc-v37\" \u2014 and says \"kind\": \"ios_acceptance\", \"passed\": true. Its hash matches its contents perfectly; nobody edited it. It had simply never been near an iPhone, and it was included in the V19.8 release archive.",
+      "belief": "That a self-hashed record is either intact or edited, and that those are the only two states. There is a third: sealed, unedited, and describing a platform it never ran on.",
+      "remedy": "Treat this record as no record at all. Any copy found inside a V19.8 archive should be deleted; later builds carry none.",
+      "issued_by": "a.abdein",
+      "limits": "This correction does not say what the affected record should have reported. The checks that did not run still have not run."
+    }
+  ],
+  "sha256": "88ddcaa93296f6d600849da8919065fac8702b020eabb1316869255f06e251e7"
+}

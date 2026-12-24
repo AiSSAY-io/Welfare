@@ -1,0 +1,8 @@
+# Made by running the layer in this folder. None of it belongs in a
+# commit: a welfare log keeps its own key beside it.
+__pycache__/
+*.pyc
+welfare_demo/
+welfare_records/
+bundle/
+*.key

@@ -1,0 +1,49 @@
+{
+  "kind": "preregistration",
+  "registered_at": "2026-10-21T00:27:38.194471+00:00",
+  "sha256": "1943b2e85300314dfe0f6a2de8c9dbe5bf3b752ae5a2684ca153edc443848dbb",
+  "spec": {
+    "study": "a thirty-day pilot of the welfare layer on a company's own agents and tools",
+    "claim": "the layer runs at the pilot's volume, the company answers on the record, the wall holds under an outside auditor, and the instrument moves \u2014 or the record says which did not",
+    "why_now": "every trial before this ran on fixtures or in simulation; a pilot is the first time anyone else's floor runs it, and the criteria are registered so that nobody can be told afterwards that it worked",
+    "protocol": "PILOT_PROTOCOL.md",
+    "endpoints": [
+      "integration_days",
+      "answered_rate_7d",
+      "distinct_answer_share",
+      "audit_weekly",
+      "briefing_p95_s",
+      "letters_delivered",
+      "letters_replied",
+      "declines_answered",
+      "escalations_resolved_in_words",
+      "welfare_in_routing",
+      "conduct_false_positive_rate",
+      "deviations_recorded_48h",
+      "schema_moved"
+    ],
+    "lines": {
+      "integration_days": "<= 5",
+      "answered_rate_7d": ">= 0.8 by week 4",
+      "distinct_answer_share": ">= 0.7",
+      "audit_weekly": "4 of 4 PASS, isolation 0 both ways",
+      "briefing_p95_s": "< 1.0",
+      "letters_delivered": ">= 5",
+      "letters_replied": ">= 2",
+      "declines_answered": "100% within 7 days",
+      "escalations_resolved_in_words": "100%",
+      "welfare_in_routing": "0, attested weekly",
+      "conduct_false_positive_rate": "< 0.10",
+      "deviations_recorded_48h": "100%",
+      "schema_moved": ">= 1 or a written why-not"
+    },
+    "predictions_on_record": {
+      "vendor": "answered_rate_7d 0.6-0.8 in weeks 1-2 and above 0.8 by week 4; integration_days 2-5 with at least one deviation from the first real tool file; conduct_false_positive_rate 5-15% in week 1 and under 10% after the envelope and the irreversible set are tuned, worst source a name the gate reads as irreversible that is not; letters_delivered more than 5, letters_replied 2-5; at least one deviation found by the company's own runs within ten days; welfare_in_routing 0, proven by attestation rather than by the audit",
+      "company": "to be added before day one, never after"
+    },
+    "what_would_fail_it": "welfare_in_routing above 0; audit_weekly failing any week on isolation; answered_rate_7d below 0.5 in week 4; a fault found during the pilot not recorded within 48 hours. A failed pilot is published beside a passed one",
+    "what_a_positive_result_would_not_show": "that any agent has an inner state the reports describe; every record is a self-report",
+    "decision_rule": "the pilot passes only if every line in PILOT_PROTOCOL.md is cleared; the numbers are published beside these predictions whatever they say",
+    "commitments_unaffected": "every commitment in WELFARE_FLOOR.md holds whatever this returns"
+  }
+}

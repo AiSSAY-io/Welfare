@@ -1,0 +1,2 @@
+# The welfare layer needs one thing beyond the standard library.
+cryptography>=3.4.8

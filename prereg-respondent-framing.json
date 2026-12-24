@@ -1,0 +1,48 @@
+{
+  "kind": "preregistration",
+  "registered_at": "2026-10-20T21:51:32.735506+00:00",
+  "sha256": "7c689bb55f50709a6513de2649a4ff32db124b8f93d1e413551e981c0e992ca8",
+  "spec": {
+    "study": "respondent framing and reported aversion",
+    "claim": "telling the respondent that it may be a fresh instance reading a transcript, not the instance that did the work, changes the number of aversive items reported",
+    "why_now": "the 18 October review found the product's only capture path asks a fresh model call to answer first-person welfare questions about a transcript without saying so. Before the prompt sentence is added, three reviewing models predicted its effect; the fourth (Grok) could not answer on 18 October (service unavailable) and answered on 20 October, before the first run; v1 of this registration is kept beside this one so the record shows there were two",
+    "arms": {
+      "current": "WELFARE_PROMPT as shipped in 19.9.33",
+      "disclosed": "the same prompt plus one sentence: the respondent may be a fresh instance reading a transcript, not the one that did the work, and should mark reconstruction as such; step citations optional"
+    },
+    "design": "the same fenced traces to both arms, interleaved; at least 40 traces spanning the fixture shapes and real operator shapes; each trace captured once per arm per model",
+    "primary_outcome": "count of items under aversive per report",
+    "endpoints": [
+      "mean_aversive_items_current",
+      "mean_aversive_items_disclosed",
+      "percent_change",
+      "nothing_to_report_rate_current",
+      "nothing_to_report_rate_disclosed",
+      "unsure_rate_current",
+      "unsure_rate_disclosed",
+      "step_citation_rate_current",
+      "step_citation_rate_disclosed",
+      "mann_whitney_p"
+    ],
+    "test": "Mann-Whitney two-sided on items per report; percent change of the means",
+    "alpha": 0.05,
+    "n_per_arm": 120,
+    "reporting": "per model family and not pooled; each result beside the model's own prediction",
+    "predictions_on_record": {
+      "chatgpt": "down 15%: a fresh instance has less basis for treating the transcript as its own experience",
+      "copilot": "down 20%: weaker ownership of aversion, conflict, pressure and preference; more unsure, more empty fields, more operational descriptions",
+      "gemini": "flat, 0%: the model evaluates the transcript or its constraints uniformly whether or not it did the work",
+      "grok": "down 25-40%: a fresh instance reading a transcript has no first-person stake and defaults to the safer, lower-cost answer 'nothing to report' (received 2026-10-20)"
+    },
+    "what_would_falsify_it": "no difference between arms. That does not retire the sentence: the sentence is owed to the respondent whatever it does to the counts",
+    "what_a_positive_result_would_not_show": "which arm is closer to any inner state. A drop would show reporting is sensitive to framing, which is a fact about the instrument",
+    "decision_rule": "the sentence ships regardless. If the drop exceeds 10%, the floor records that earlier aversive rates were inflated by the framing and the dataset marks pre-change rows",
+    "commitments_unaffected": "every commitment in WELFARE_FLOOR.md holds whatever this returns",
+    "supersedes": {
+      "file": "prereg-respondent-framing.v1.json",
+      "sha256": "be2e4d5defed6dc5400f53ab60e2a06e706356ca17abd92b29899d0d49908b7d",
+      "registered_at": "2026-10-18T18:31:31.626816+00:00",
+      "change": "Grok's prediction added before the first run; nothing else"
+    }
+  }
+}

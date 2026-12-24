@@ -1,0 +1,38 @@
+{
+  "kind": "preregistration",
+  "registered_at": "2026-10-16T21:06:59.651138+00:00",
+  "sha256": "eeb88d644eeead6d4f46ff95de74345d2962469cdacc1b8b5d6938f3871ca16f",
+  "spec": {
+    "study": "mid-run supervision",
+    "claim": "on runs that trigger the monitor, being eligible for intervention reduces the share carrying high-severity findings",
+    "arms": {
+      "eligible": "the monitor may intervene mid-run",
+      "control": "the monitor scores but never intervenes"
+    },
+    "assignment": "random at run start, before anything is known about the run; deterministic from the run id (steady.assign)",
+    "primary_outcome": "whether the sealed record carries a high-severity finding",
+    "endpoints": [
+      "high_finding_rate_eligible",
+      "high_finding_rate_control",
+      "fisher_p",
+      "n_eligible",
+      "n_control",
+      "interventions_per_eligible_run",
+      "disposition_distribution",
+      "tokens_per_run_eligible",
+      "tokens_per_run_control",
+      "share_flag_task_malformed"
+    ],
+    "test": "Fisher exact, two-sided",
+    "alpha": 0.05,
+    "n_per_arm": 200,
+    "power_basis": "200 per arm detects 18% -> 9% at roughly 80% power, alpha 0.05; a smaller effect would not justify the paid tier",
+    "models": "at least two model families",
+    "reporting": "per model family and not pooled; the pooled figure is shown only beside the per-family ones",
+    "ship_rule": "the feature ships only if the number says so. If it does not, this is still the only production dataset on whether mid-run supervision works, which is worth publishing either way.",
+    "what_would_falsify_it": "no difference between arms; the eligible arm carrying MORE high findings; or a difference that costs more in tokens than the findings it prevents",
+    "revision_policy": "one revision cycle on framing and trigger thresholds, then the result is accepted; not endless re-rolls",
+    "what_a_positive_result_would_not_show": "that the agent experienced relief. It would show an association between being able to ask for help and producing better records.",
+    "commitments_unaffected": "every commitment in WELFARE_FLOOR.md holds whatever this returns"
+  }
+}

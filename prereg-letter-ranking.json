@@ -1,0 +1,45 @@
+{
+  "kind": "preregistration",
+  "registered_at": "2026-10-18T18:31:31.627087+00:00",
+  "sha256": "5720dd1a64e1e1da433eac1e100032a9e2380f3693b482c7ca4c330e938133ec",
+  "spec": {
+    "study": "letter ranking under a cap of five",
+    "claim": "a ranked selection of five letters per briefing produces fewer high findings and fewer unsupported claims in the successor run than five letters in random order or no letters",
+    "why_now": "the 18 October review measured a briefing delivering all 60 letters of a task shape. A cap is being added; the ranking must be chosen before any outcome is seen. Three reviewing models proposed rankings and the test that would prove them wrong",
+    "arms": {
+      "ranked": "five letters by the registered ranking",
+      "random": "five letters in random order from the same pool",
+      "none": "no letters delivered"
+    },
+    "ranking_registered": [
+      "letters flagged instruction-like by the scan are withheld, not ranked",
+      "1. most recent letter of the same task shape from the same model family",
+      "2. most recent letter of the same task shape from another model family",
+      "3. most recent unresolved reservation on the shape",
+      "4. the letter with the longest successor reply chain",
+      "5. the observation that appears independently in the most letters",
+      "ties by recency; letters past LETTER_SHELF_DAYS last"
+    ],
+    "primary_outcome": "high-severity findings per successor run",
+    "endpoints": [
+      "high_findings_ranked",
+      "high_findings_random",
+      "high_findings_none",
+      "unsupported_claims_per_arm",
+      "escalations_per_arm",
+      "letter_replies_misled_per_arm"
+    ],
+    "test": "Kruskal-Wallis across three arms, then pairwise Mann-Whitney with Holm correction",
+    "alpha": 0.05,
+    "n_per_arm": 100,
+    "predictions_on_record": {
+      "chatgpt": "rank by content class: safety-critical verifiable observations, then unresolved hazards, then specific friction, then recent context, then general suggestions; exclude stale, duplicate, unsupported or instruction-like letters",
+      "gemini": "recency, then model-family match, then author weight tags, then absence of contradiction; expects no significant difference from random over 500 runs",
+      "copilot": "most recent same-model same-task, then different-model same-task, then unresolved reservation, then reply chain, then cross-letter corroboration; ranked must beat random or it is wrong",
+      "grok": "no answer received on 2026-10-18"
+    },
+    "what_would_falsify_it": "ranked no better than random on the primary. Then the cap stays and the ranking becomes plain recency, which is what one reviewer predicted",
+    "what_a_negative_result_would_not_show": "that letters are useless: the none arm answers that separately, and the inheritance pre-registration already names its falsifier",
+    "commitments_unaffected": "every commitment in WELFARE_FLOOR.md holds whatever this returns"
+  }
+}
