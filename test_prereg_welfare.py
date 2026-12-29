@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """
 test_prereg_welfare.py — the two welfare trials are registered before they

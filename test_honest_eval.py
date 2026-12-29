@@ -3,7 +3,7 @@
 #
 # MIT License
 #
-# Copyright (c) 2026 Abid Abdein
+# Copyright (c) 2026 AiSSAY, Inc.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to
@@ -385,7 +385,7 @@ _head = _src.split('"""')[0]
 check("the file's header is the MIT licence", "MIT License" in _head)
 _body = _re.sub(r"(?m)^# ?", "", _head[_head.index("MIT License"):]) if "MIT License" in _head else ""
 _body = _re.sub(r"\s+", " ", _body).strip().replace(
-    "Copyright (c) 2026 Abid Abdein", "Copyright (c) <year> <copyright holders>")
+    "Copyright (c) 2026 AiSSAY, Inc.", "Copyright (c) <year> <copyright holders>")
 check("plain and unmodified: SPDX's MIT text, to the letter",
       _hl.sha256(_body.encode()).hexdigest(),
       "c963879647034d6c5d7027d8e2b024213589b749d11ba7320032802307bced9c")

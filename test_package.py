@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """The welfare layer must keep standing alone. Run: python3 test_package.py
 
@@ -131,12 +131,49 @@ check("and the code no longer says a signed agreement is the only way in",
       "Licensed for use within a signed agreement" in wp.WELFARE_LICENSE, False)
 if (_here / "WELFARE_MANIFEST.json").exists() and not (_here / "RING_MANIFEST.json").exists():
     # inside the welfare layer's own archive, the copy a stranger holds (the
-    # Cupel archive carries the welfare manifest too, and is not published:
-    # its LICENSE is the full archive's and the ring's files say so)
+    # Cupel archive carries the welfare manifest too, under a licence of its
+    # own: the branch below holds the same law for it)
     _w = ("Proprietary and " + "confidential", "Not open " + "source")
     check("no file beside this one calls itself proprietary",
           sorted(p.name for p in _here.glob("*.py") if any(x in p.read_text() for x in _w)), [])
     check("and the LICENSE here is the welfare licence", (_here / "LICENSE").read_text() == pl)
+if (_here / "RING_MANIFEST.json").exists():
+    # inside the Cupel archive (20.8.0): made ready to be given to people, so
+    # the same law holds there. Its LICENSE is Cupel's own, which lets a
+    # person run it, and no file beside this one says otherwise.
+    _w = ("Proprietary and " + "confidential", "Not open " + "source")
+    check("no file beside this one calls itself proprietary, in the Cupel archive either",
+          sorted(p.name for p in list(_here.glob("*.py")) + [_here / "ring.html"] if any(x in p.read_text(encoding="utf-8") for x in _w)), [])
+    check("and the LICENSE here is the Cupel beta licence, with the welfare licence beside it",
+          ((_here / "LICENSE").read_text().startswith("AiSSAY Cupel Beta Licence"), (_here / "LICENSE-WELFARE").read_text() == pl), (True, True))
+
+# ONE HOLDER (20.8.1). The founder's decision, 29 December 2026: the licence names AiSSAY and not him. A folder a
+# stranger opens must not name two owners, and until 20.8.1 this one did: the licences and 330 files named the founder,
+# and 105 files named the company. Every copyright line beside this file names the holder its LICENSE names. Other
+# people's work keeps its own line: the type the assistant's words are set in, and the code that draws a pairing code.
+_lic_here = (_here / "LICENSE").read_text(encoding="utf-8")
+_mark = ("Copyright " + "©", "Copyright " + "(c)")
+_hm = _re.search(r"^" + _mark[0] + r" \d{4} (.+?)\. All rights reserved", _lic_here, _re.M)
+_holder = (_hm.group(1) + ".") if _hm else None
+# theirs: the two named above, and the blank the MIT licence's own text leaves for a holder's name, which two suites quote
+_theirs = ("Kazuhiko Arase", "The Fraunces Project Authors", "<copyright " + "holders>")
+_kinds = (".py", ".md", ".html", ".js", ".css", ".json", ".txt", ".command", ".bat", ".sh", ".swift", ".toml", ".yml", ".yaml", ".cfg")
+_other = []
+for _p in sorted(_here.rglob("*")):
+    if not _p.is_file() or {".git", "__pycache__", "verdicts"} & set(_p.parts):
+        continue
+    if _p.suffix not in _kinds and not _p.name.startswith("LICENSE"):
+        continue
+    try:
+        _lines = _p.read_text(encoding="utf-8").splitlines()
+    except (UnicodeDecodeError, OSError):
+        continue
+    for _n, _l in enumerate(_lines, 1):
+        if any(m in _l for m in _mark) and not any(t in _l for t in _theirs) and (_holder or "\0") not in _l:
+            _other.append(f"{_p.relative_to(_here)}:{_n}")
+check("the licence here names its holder, and the holder is the company", _holder, "AiSSAY, Inc.")
+check("  every copyright line beside it names that one holder; other people's work keeps its own",
+      (len(_other), _other[:6]), (0, []))
 
 readme = _norm((dest / "README.md").read_text())
 check("the readme says data never leaves the deployer",

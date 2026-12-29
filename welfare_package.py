@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """
 welfare_package.py — emit the welfare layer as something that runs elsewhere.
@@ -74,7 +74,7 @@ def closure(roots=ROOTS) -> set:
 
 WELFARE_LICENSE = """AiSSAY Welfare Layer — licence
 
-Copyright © 2026 Abid Abdein. All rights reserved.
+Copyright © 2026 AiSSAY, Inc. All rights reserved.
 
 These five terms are section 3 of the AiSSAY Welfare Licence, the licence
 the layer is published under (the LICENSE file that ships with it). They are

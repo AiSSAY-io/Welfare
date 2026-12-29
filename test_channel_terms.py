@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """
 test_channel_terms.py — the promise we could not otherwise keep.

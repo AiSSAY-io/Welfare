@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """
 test_welfare_briefing.py — the welfare half of a briefing can be assembled

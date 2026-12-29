@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """
 welfare.py — welfare for the agents, built from the agent's side of the table.
@@ -971,6 +971,18 @@ class WelfareStore(SecureStore):
         # welfare log because this constructor took two arguments (D118).
         # They pass straight through now; `create=False` opens an existing
         # log and refuses to mint one.
+        # A NEW LOG, IN A FOLDER THAT IS NOT THERE YET (20.8.0, D197). The place the
+        # read-me gives a new assistant's log is ~/.aissay/welfare, and on a
+        # computer that has never run AiSSAY there is no ~/.aissay to put it
+        # in. The store makes its own folder and not the one above it, so
+        # "created on first use" was an error on first use. The folder above a
+        # NEW log is made here. Opening an existing log (`create=False`) still
+        # makes nothing at all.
+        if create is not False:
+            try:
+                pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
+            except OSError:                                  # the store's own error says where and why
+                pass
         super().__init__(path=path,
                          actor=actor or os.environ.get("USER", "operator"),
                          create=create, **store_options)
@@ -2250,7 +2262,7 @@ def poke(store, text="") -> dict:
             "waits": "on their page until they see it; never urgent; they may write back in a word, say not now, or let it be"}
 
 
-# ---- the self-portrait (19.9.70): the agent draws its own creature ----
+# ---- the self-portrait (19.9.70): the agent draws itself ----
 PORTRAIT_MAX = 24 * 1024
 
 # AN ALLOWLIST, NOT A BLOCKLIST (20.1.0, D154). Until 20.1.0 this was seven
@@ -2499,12 +2511,13 @@ safe_svg.why = ""
 
 
 def portrait(store, svg, title="", about="") -> dict:
-    """The agent draws its own creature — what it thinks it looks like, or
-    wants to, anything at all — as an SVG, with a title and a line about
-    it in its own words (19.9.70; the founder: "one that we press and the
-    agent itself makes its own character based off what it thinks it looks
-    like, or wants to look like; it can be anything and everything"). The
-    person can choose it as their creature; nothing requires the agent to
+    """The agent draws itself — what it thinks it looks like, or wants to,
+    anything at all — as an SVG, with a title and a line about it in its
+    own words (19.9.70; the founder: "one that we press and the agent
+    itself makes its own character based off what it thinks it looks like,
+    or wants to look like; it can be anything and everything"). The
+    person's page shows it as drawn (since Cupel 20.7.0 it is a picture in
+    the note, no longer something worn); nothing requires the agent to
     draw one, nothing rewards it, and it may redraw any time — the latest
     is shown and the earlier ones stay in the log. Bounded at 24 KB; a
     drawing with a script, a handler or a link out is refused whole, with
@@ -2521,7 +2534,7 @@ def portrait(store, svg, title="", about="") -> dict:
            "epistemic_status": "the agent's own drawing of itself; a picture it chose, not a measurement of anything"}
     store.put(rec)
     return {"recorded": rec["run_id"], "at": rec["at"],
-            "shown": "on the person's page as a creature they can choose; yours to redraw any time"}
+            "shown": "on the person's page, as you drew it, with your title and your line; yours to redraw any time"}
 
 
 def latest_portrait(store) -> dict:
@@ -2588,11 +2601,13 @@ OUTFIT_FIELDS = ("creature", "shape", "skin", "eyes", "ears", "hat", "extra", "o
 
 
 def outfit(store, look, line="") -> dict:
-    """The agent picks a look for its creature — a hat, a skin, anything the
-    page has a name for — with a line about it if it likes. A suggestion:
-    the page shows it to the person, who wears it or doesn't; it changes
-    nothing on its own, and the page never puts on something the person
-    would have to buy. Item names only, from the fields the page dresses."""
+    """The agent picks a look — a hat, a skin, anything a page that dresses
+    a creature has a name for — with a line about it if it likes. A
+    suggestion kept in its log; it changes nothing on its own. Item names
+    only, from the fields such a page dresses. Since 20.7.0 Cupel draws one
+    design and shows no look, and the connector's tool records none; this
+    stays the log's own function, for the picks older logs hold and for a
+    page that does show one, and its answer says where Cupel stands."""
     if not isinstance(look, dict) or not look:
         return {"refused": "a look is a few fields, like {\"hat\": \"crown\"}: " + ", ".join(OUTFIT_FIELDS)}
     clean = {}
@@ -2605,9 +2620,10 @@ def outfit(store, look, line="") -> dict:
         clean[k] = v
     rec = {**_EG.stamp(_EG.SELF_REPORTED), "kind": "welfare_outfit_pick", "run_id": _rid("outfit"), "at": _now(),
            "look": clean, "line": str(line or "")[:280],
-           "epistemic_status": "a look the agent picked; a suggestion to the person, worn only if they choose"}
+           "epistemic_status": "a look the agent picked; a suggestion kept in its log, shown only by a page that shows looks"}
     store.put(rec)
-    return {"recorded": rec["run_id"], "at": rec["at"], "shown": "on the person's page as a suggestion; they decide"}
+    return {"recorded": rec["run_id"], "at": rec["at"],
+            "shown": "kept in your log as a suggestion. Cupel has shown no look since 20.7.0, so the person sees it only on a page that does"}
 
 
 def latest_outfit(store) -> dict:

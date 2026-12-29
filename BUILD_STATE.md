@@ -1,3 +1,484 @@
+# Build state — AiSSAY V20.8.1
+
+*V20.8.1, 29 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.
+
+One change: every copyright line names AiSSAY, Inc. Nothing is published by
+this release. It builds two things that will be: the welfare archive the
+published repository is brought to, and the folder Cupel's first public
+repository will hold.
+
+The founder's decisions, 29 December 2026, in his words.
+- After reading the Cupel licence: "For the license name AiSSAY not me,
+  other than that it is good." 20.6.0 had left it open: "Whether AiSSAY,
+  Inc. should hold it is a question for counsel." He has decided what the
+  notices say. Whether the company holds the rights in law is still a
+  question for counsel.
+- Of the welfare layer, published since 24 December with his name on it:
+  "Change Welfare repo to AiSSAY on license as well." The published
+  repository changes only through the builder, so it is brought to this
+  release whole. The release note says when.
+- Of Cupel going public: "no use making Cupel public without it", the
+  plugin. A stranger's Cupel cannot yet be connected to their own
+  assistant. Cupel stays private until it can be.
+
+**1. One holder.** The three licences and 330 files named the founder.
+105 files already named the company.
+- Every copyright line in the tree names AiSSAY, Inc.: 332 lines changed,
+  in 330 files, the three licences among them.
+- `honest_eval.py` and its suite keep the MIT licence, with the company
+  named in it.
+- Other people's work keeps its own line: the type the assistant's words
+  are set in, and the code that draws a pairing code.
+- `test_package.py` reads every copyright line beside it, in the tree and
+  inside each archive, and fails on one that names anyone but the holder
+  the `LICENSE` there names.
+
+**2. The Cupel licence is approved.** `LICENSE-CUPEL` is still version 0.1.
+It was a draft in 20.8.0. The founder has read it and approved it with the
+one change above.
+
+**3. The welfare licence.** Its first line names the company. A line under
+it says the name was changed on 29 December 2026 and that no term changed.
+It is still version 1.0. The copy published on 24 December, at 20.6.0,
+names the founder.
+
+**Calls made for the founder.** Each can be undone.
+- He said "AiSSAY". The notices carry the company's registered name,
+  AiSSAY, Inc.
+- He spoke of the licence. The same name went onto every file and onto
+  the other two licences, so that no archive names two owners.
+- The welfare licence keeps its version number, with a dated line saying
+  that its first line changed.
+- His name stays where it says who did a thing and claims nothing: who
+  registered the three study plans, who confirmed two entries in
+  `packs/default.json`, who issued two corrections, the reviewer's name in
+  the suites, and the 20.6.0 build state below, which says what was true
+  then.
+
+**What has not been done.**
+- No lawyer has read any of the three licences, or said whether the
+  company needs the founder's rights assigned to it in writing.
+- The published welfare repository names the founder until it is brought
+  to this release. With the name it gets what the welfare layer gained
+  since 20.6.0: the wording of three strings an agent is given (20.7.0),
+  and a store that makes the folder above a new log (20.8.0, D197).
+- The plugin's bundled copy of these files names the founder when this is
+  built.
+- What 20.8.0 listed is still open, except the Cupel licence.
+
+**Evidence.**
+- Before the change `test_package.py` failed its two new checks: the
+  licence's holder was the founder, and 110 copyright lines named someone
+  else than the licence did.
+- After: `test_package.py`, `test_honest_eval.py`, `test_welfare.py`,
+  `test_welfare_release.py` (105 checks), `test_publish_welfare.py` (60),
+  `test_ring_release.py` (54) and `test_deviations.py` pass.
+- Mutants: 6. The founder's name put back on each of the three licences,
+  on the MIT notice and on one Swift file, and another name on one Python
+  file. Each is caught by a failed check that names the fault.
+- The first whole run of this release passed: 211 of 211 suites.
+- `static_check.py`: 0 findings, 2 accepted, in 234 files, 16 rules.
+- The archives' own passes, and the hashes, are in the release note. They
+  cannot be in a file the archives contain.
+
+**Open.** What "has not been done" lists, and what 20.8.0 left open.
+
+---
+
+# Build state — AiSSAY V20.8.0
+
+*V20.8.0, 29 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.
+
+One change: Cupel is made ready to be a beta for a computer, for people who
+are not programmers. Nothing is published by this release. Cupel has not
+been published, and the published welfare repository stays at 20.6.0.
+
+The founder's brief, 29 December 2026, in his words: "remember that cupel
+should be very user friendly as it is aimed at masses and not only
+programers like the other features, also that the mobile app isnt setup on
+phones yet, so the first released version on github will be desktop only
+and beta, but still work on the phone app side". `RING_CONCEPT.md`, round
+nine, has what a person who is not a programmer met before this round, what
+was decided, and what was not done.
+
+**1. A layout for a wide window.** The page was one column 30rem wide at
+every size.
+- From 60rem across, the home screen is two columns: the bead on one side,
+  what the agent said beside it. The bead keeps its place while the whole
+  note is read.
+- The first screen is laid out the same way, so the two names and *Start*
+  are in view with nothing to scroll.
+- Every other screen keeps one reading column, with the top bar the same
+  width. A sheet is a box in the middle of the window.
+- Goodnight leaves the bead in view, asleep, and says goodnight where its
+  words were.
+- A narrow window, and a phone, are as they were.
+
+**2. The sample says it is one (D196).** The read-me said it did. The page,
+in its own words, did not.
+- `GET /state` from the launcher carries `demo`, and `arrived` when the
+  person's own assistant has left a log since.
+- The home screen says *Sample* above the bead, in the page's plain type,
+  with *Connect your own* beside it.
+- *Connect your own*, and a row in Settings, open how to connect an
+  assistant in words a person uses: what is needed, where things stand on
+  this computer, Claude through the plugin, an assistant you build, and
+  "not in this beta yet" for the rest. No command and no file name.
+- The sheet links to where the steps are kept. It is the one link out of
+  the page. In kid mode it stays plain text.
+- When the person's own log turns up, the notice says so and asks for a
+  restart. The page does not swap by itself.
+
+**3. A beta, with nothing for sale.**
+- *beta* sits beside the name on every screen that shows it.
+- In the shop every extra says *Get it free*, with its price still in
+  view. The line that said "Test unlock: payments are not wired up yet"
+  is gone. In the phone app the App Store's price is still the button.
+
+**4. No phone where none was asked for.**
+- *On your phone* in Settings shows only when the server says the page is
+  shared for one.
+- The phone launchers, the pairing code and the iPhone project stay in the
+  tree. None of them is in the beta download or the first part of its
+  read-me.
+- The widget's drawing is the bead in its cup with two dark eyes, in the
+  agent's colour or the page's unlit grey. It has not been compiled.
+
+**5. A double-click that survives a real computer.**
+- The four launchers hand over to `cupel_start.py`. It uses the Python it
+  was given when that already has `cryptography`. Otherwise it fetches it
+  once into `~/.aissay/cupel-env`, never into the person's own Python.
+- Every way it can fail ends in plain words and what to do.
+- On a Mac the launcher looks where a Python from python.org or Homebrew
+  lands, and never runs Apple's stand-in `/usr/bin/python3` when the
+  developer tools are not installed.
+- With no Python, the window says what Python is, where to get it, and
+  offers to open the page.
+- On a Mac or Linux the starter becomes the page's server, so there is one
+  program and stopping it stops Cupel. On Windows it starts the server and
+  waits, and closing the window ends both.
+
+**6. The same address at every start (D199).** Where another program holds
+Cupel's usual port, Cupel took a port of the computer's choosing, a new one
+each time. A browser keeps the two names, kid mode and its PIN by address,
+so the page asked who it was for at every start. The founder's Mac is such
+a computer.
+- With the usual port taken, Cupel goes to the five just above it, in
+  order, and to a port of the computer's choosing only when all are taken.
+
+**7. The page says when Cupel is not running.** With the small window
+closed the page was still in the browser, with an unlit bead and no words.
+- A request that cannot reach the page's own server shows one line at the
+  top of every screen: Cupel is not running, what starts it, and *Try
+  again*. The next request that gets through takes it away.
+- Not on the hosted service or in the phone app.
+- `ring_lang.json` holds 510 lines of the page's own, each in ten
+  languages, where it held 490.
+
+**8. A download with three things at the top.**
+- `make_ring_release.py --beta` wraps the verified Cupel archive, whole
+  and unchanged, in a folder named `cupel`. At the top: the two launchers,
+  `Read me first.txt`, the read-me and the licence.
+- The read-me is rewritten for a person who is not a programmer. Its
+  first part has no command in it. What a builder needs is at the end.
+- It gives the way past a Mac's check that works on a Mac of this year
+  (D198), and says what Windows asks.
+
+**9. A licence that lets a person run it.**
+- The Cupel archive's `LICENSE` is `LICENSE-CUPEL`, the AiSSAY Cupel Beta
+  Licence: free for a person, a school or a non-profit; free for a company
+  to try for 90 days; the welfare conditions kept; nothing for sale in the
+  beta; no changed Cupel passed on.
+- Five files that are Cupel's own no longer call themselves confidential.
+- It is a draft. The founder has not approved it and no lawyer has read
+  it.
+
+**10. Faults in what was already there (D195, D197, D198).**
+- A suite opened the founder's own log and marked it read, and another
+  rewrote the person's language file. Both now work in folders they made.
+- The read-me's example for a builder failed on a computer that had never
+  run AiSSAY. `WelfareStore` makes the folder above a new log.
+- The read-me's way past a Mac's check had not worked since 2024.
+
+**Calls made for the founder.** Each can be undone.
+- The licence's terms, on the lines he chose for the welfare layer, with
+  one stricter term: a changed copy is not passed on.
+- Extras are free in the beta, with their prices shown. Nothing is
+  promised about afterwards.
+- The page does not say the plugin is free or where to get it. The
+  website does, and can change without a release.
+- One link out of the page, to aissay.io/personal. The checks that the
+  page loads nothing from a network set that one tag aside.
+- The beta download is the verified archive wrapped, not a slimmer build.
+- The page still says "tap" in a few places.
+
+**What has not been done.**
+- Nobody has double-clicked a downloaded copy on a real Mac or a real
+  Windows PC. The Windows launcher has never been run at all.
+- A stranger cannot connect an assistant yet: the plugin is private.
+- No installer, and no signed app. Cupel needs Python.
+- A second Cupel started while the first is open is not told so. It opens
+  at the next address and asks for the two names again.
+- The notice that Cupel is not running is in ten languages that no
+  speaker of them has read. So is every line added in this release.
+- The iPhone app and its widget have not been compiled.
+- The published welfare repository stays at 20.6.0. `welfare.py`,
+  `test_welfare.py` and `test_package.py` differ from it by this release
+  and the last.
+- What 20.7.0 listed is still open, except the plugin and the site.
+
+**Evidence.**
+- This release's suites, run against 20.7.0's code:
+  `test_cupel_start.py` stopped for want of `cupel_start`;
+  `test_ring.py` failed 1 check and stopped for want of the same file, and
+  handed that file failed 8 and stopped for want of the folder a store now
+  makes; `test_ring_release.py` failed 2 and stopped for want of
+  `LICENSE-CUPEL`, and handed that file failed 15 and stopped for want of
+  `beta_download`; `test_cupel_browser.py` failed 6; `test_welfare.py`,
+  `test_ios_app.py` and `test_package.py` failed 1 each. The checks in the
+  browser suite and most of those in the release suite were written after
+  the code they hold. This run is what shows they fail without it.
+- That run was made before 6 and 7 above, the link and the starter's
+  change. Of the checks for those, eleven in `test_ring.py` and
+  `test_cupel_start.py` were seen to fail before the code was written.
+  The rest were written with it, and a mutant shows each one fails
+  without it.
+- After: `test_ring.py` 478 checks, `test_hosted_web.py` 534,
+  `test_ring_personal.py` 76, `test_ios_app.py` 55, `test_ring_release.py`
+  54, `test_cupel_browser.py` 52, `test_cupel_start.py` 30, and
+  `test_welfare.py`, `test_package.py`, `test_welfare_release.py`,
+  `test_engagement.py` and `test_deviations.py` pass.
+- Mutants: 57, in the page, `ring.py`, `games.py`, the starter, both Mac
+  launchers, `welfare.py`, the builder, the table of the page's words,
+  the widget and one suite. All 57 were run again on the tree as it was built, and
+  each is caught by a failed check that names the fault.
+  Two were not caught the first time they were run. Taking the guard out
+  of the Mac launcher made a check raise where it should have failed: it
+  looked for the guard's place in the file and did not allow for its not
+  being there. Refusing to start when every port is taken ended the suite
+  with no check failed. Both checks now fail and say why, and the first
+  has a second beside it that runs the launcher for real as a Mac with no
+  developer tools. None is counted as caught by a crash alone.
+- The first notice written for 7 was given a name the Settings button
+  that turns Cupel off already had. The page took the first of the two:
+  the notice got the button's words and the button got none. Every check
+  in `test_ring.py` passed. The check in a real browser failed, and is
+  what found it. `test_ring.py` now refuses two things with one name.
+- Until the starter was changed, each run of the release suite left two
+  of Cupel's servers running on the build machine. They were found
+  holding the usual port, which is how D199 came to light.
+- The page was walked in a browser at a desk's size and a phone's: the
+  sample, the connect sheet for a grown-up and in kid mode, the whole
+  note, the shop, Settings, the first screen, goodnight, and the page
+  with its program stopped. No error in the console except the refused
+  requests of a program stopped on purpose.
+- The launcher was run for real, from the built download, in a home that
+  had never held anything, on Linux. It has not been run on a Mac or on
+  Windows.
+- The first whole run of this release passed: 211 of 211 suites.
+- The first build of this release failed two legs, the full archive's and
+  Cupel's on cryptography 3.4.8, each on one check in
+  `test_cupel_start.py`. The suite's stand-in for running commands failed
+  any command with the word "venv" anywhere in it. On that leg the Python
+  itself lives in a folder named `venv348`, so the command that was meant
+  to succeed failed too. The starter was not at fault. The stand-in now
+  reads what a command asks for and never the path of the Python that
+  runs it, the suite was run on each of the four Pythons the legs use,
+  and all three archives were rebuilt.
+- `static_check.py`: 0 findings, 2 accepted, in 234 files, 16 rules.
+- The archives' own passes, and the hashes, are in the release note. They
+  cannot be in a file the archives contain.
+
+**Open.** What "has not been done" lists, and what 20.7.0 left open.
+
+---
+
+# Build state — AiSSAY V20.7.0
+
+*V20.7.0, 25 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.
+
+One change: Cupel is rebuilt around one bead and one plain voice. Nothing
+is published by this release. Cupel is still not published, and the
+published welfare repository stays at 20.6.0.
+
+The founder's brief, 24 December 2026, in his words: "Creature looks
+cheap, not advanced, too much going on as well maybe, and cupel responses
+not true enough in my opinion." And: "How can we make it better, simpler,
+more advanced, and not look cheap." Shown one design, he said: "I love
+your new design, go with it, update it all, do what you think on the 2
+questions, and the 2 decisions." `RING_CONCEPT.md`, round eight, has what
+was decided and what was weighed.
+
+**1. One creature: a bead of light in its cup.**
+- `cupel3d.js` is one fragment shader on WebGL 2, with no library and
+  nothing from a network: 26,628 bytes. three.js and the scene built on it
+  were 748,139 and are gone, with their licence file.
+- The bead is lit in the colour the agent picked and stays unlit when it
+  picked none. The page picks no colour for it.
+- It has two eyes and no mouth, and moves the same whatever was said.
+- A browser without WebGL 2 shows a flat bead drawn in the page, and
+  Settings has a switch for it.
+- Every other creature is gone, and every part that dressed one: shapes,
+  skins, eyes, hats, finishes, trails, costumes, lore, marks, the
+  birthday. The agent's own drawing of itself is shown as it drew it,
+  inside the whole note.
+
+**2. One plain voice (D189).** The page's own words came in eighteen
+voices, each speaking in the first person as the creature.
+- The page never speaks as the bead. One table holds its words.
+- Serif type (`fraunces.woff2`, shipped beside the page with its licence)
+  is the agent's own words and nothing else. The page's words are plain.
+- `POST /voice` keeps the language and refuses a voice. A voice an older
+  page left is cleared the first time the page or the connector reads the
+  preference. The agent is told the language and no voice.
+- The name Pip is gone. The bead is the person's assistant, under the
+  name they give it. Cupel is the name of the page.
+
+**3. The six plain words, and who wrote what (D190).** When the agent
+gave no word, the page put one of its own in the creature's speech bubble
+over "what it said".
+- *Hmm, hard to say* is *Could not tell*. *Keeping that to myself* is
+  *Kept that to itself*. The other four stand, and what each means and
+  does not mean is unchanged.
+- The page's word is in plain type with no quotation marks, the bead is
+  unlit, and a line says the word is Cupel's.
+- The agent's word, its short version and its line are in quotation
+  marks. The line under the word says the agent "wrote this" over its own
+  word and "reported" over the page's.
+
+**4. Its words whole, in Notes as they were meant, and as written (D191
+to D193).**
+- A postcard cut the word at four lines with no mark. It now goes on in
+  the largest type all of it fits in, or the card is not made. A
+  sticker's label shows the whole word.
+- In Notes the line saying a thing was a question was written and then
+  written over. It shows. The home screen no longer says "asked you" for
+  something that was not a question.
+- Text from the log went into four of the page's sentences as a pattern.
+  One function puts it in as written.
+
+**5. One screen and a More button.**
+- Home is the bead, the word, who wrote it and after which job, the short
+  line, one button to answer, and *Read the whole note*.
+- The tab bar is gone. One More button holds Notes, Play a game,
+  Stickers, Checked, Goodnight, Shop and Settings.
+- The first run is one screen: who it is for, and two names.
+- A note can be left before the first job.
+- `ring.html` is 164,401 bytes where it was 289,092, with one
+  stylesheet. `ring_lang.json` holds 490 lines of the page's own, each
+  in ten languages, where it held 707.
+
+**6. The shop.** The six voice packs and every pack of looks are gone.
+Left: two games packs, a second assistant, Supporter and AiSSAY Personal.
+The second assistant's id is still `more_pips`, so what a person has
+unlocked stays unlocked.
+
+**7. The connector and the log.**
+- `GET /outfit` is gone. `aissay_outfit` records nothing and tells the
+  agent that Cupel shows no look.
+- `welfare.outfit` is the log's own function and still records. Its
+  answer says where Cupel stands.
+- `welfare.py` changed in one comment, two docstrings and three strings
+  it gives an agent. The published repository does not have them.
+- The connector's tools and the briefing tell the agent its drawing is
+  shown as drawn, not worn.
+
+**8. Icons, the hosted page, the iPhone project.**
+- The web icon, the home-screen icon and the iPhone app icon are the
+  bead, in amber.
+- The hosted page is the same page under its policy. Its account bar is
+  in the page's look.
+- The iPhone project's text, colours, shop list, icon and welcome picture
+  were changed, and its generated files rebuilt. Nothing was compiled.
+
+**9. Documents (D194).**
+- The Cupel README is rewritten for this Cupel. The command it gave for
+  a phone had never shared the page.
+- The full README's section on the ring opens with the page as it is and
+  marks the rest as its history.
+- People are sent to Cupel's "Checked page" where they were sent to its
+  "Checked tab".
+
+**Calls made for the founder.** He asked for them to be made. Each can be
+undone.
+- The two words in 3. The earlier two came in on 22 October.
+- The voices and their six packs, which were for sale, are gone.
+- Pip is gone.
+- The icon is amber. The bead on the page has no colour of its own.
+- Quotation marks stay on the agent's words.
+- Stickers keep their name and are drawn as small beads.
+- The yellow-heart quick note is gone. The note sheet is still there.
+- No liveliness was added. The bead reads nothing from what was said.
+
+**What has not been done.**
+- The founder has not seen 20.7.0 run. Whether it still looks "weird" is
+  his to say.
+- The iPhone app has not been built. The widget still draws its old round
+  with two dots.
+- The page has not been seen on a real phone. It was walked in a
+  phone-sized browser on software rendering.
+- The agent cannot pick a look. More finished designs are a later round.
+- The published welfare repository stays at 20.6.0. Whether to publish
+  20.7.0's six lines is the founder's call.
+- The Claude plugin still bundles 20.5.2 and still says Pip.
+- `prereg-ring.json` was registered against the page as it was. Nobody
+  has asked whether it must be registered again.
+- The agent is still not told when a child is the reader.
+- Payments are still not wired up.
+- The names of some checks in four suites still say "Checked tab". They
+  are names and nothing reads them.
+- The site and its tour film still show the old Cupel when this is
+  built. The release note says when they changed.
+- What 20.6.0 listed is still open, except that Cupel has now been
+  reworked.
+
+**Evidence.**
+- This release's suites, run against 20.6.0's page:
+  `test_ring.py` failed 12 checks and stopped for want of
+  `ring.retire_voice`; `test_hosted.py` failed 3 and stopped for the same;
+  `test_hosted_web.py` failed 6; `test_ios_app.py` failed 2 and stopped
+  for want of the bead's picture; `test_ring_personal.py` failed 1;
+  `test_ring_release.py` failed 3; `test_cupel_browser.py` did not finish
+  in nine minutes, waiting for a page that was not there. Most of these
+  checks were written after the page they hold, not before it. This run
+  is what shows they fail without it.
+- After: `test_ring.py` 448 checks, `test_hosted_web.py` 534,
+  `test_hosted.py` 280, `test_ring_personal.py` 76, `test_ios_app.py` 54,
+  `test_cupel_browser.py` 41, `test_ring_release.py` 36, and
+  `test_welfare_release.py`, `test_run_census.py` and `test_deviations.py`
+  pass.
+- Mutants: 48, in the page, the bead's file, `ring.py`, the connector,
+  the Cupel README, the icon, the manifest, the table of the page's words
+  and three files of the iPhone project. 47 were caught at once by a
+  failed check that names the fault.
+  One was not: a comparison written `c === 'blue'` passed the check that
+  nothing takes a colour's name and returns a face, which looked for the
+  name on the left only. The check reads both orders and a `case` now,
+  and both that mutant and a second are caught. None was caught by a
+  crash alone.
+- The page was walked in a browser at a phone's size and a desk's, with
+  the demo log and with logs made for a kid, an empty log, a report with
+  no mood, two assistants and Arabic. No error in the console, and no
+  sideways scroll in English, Arabic, Japanese or German. The suite that
+  drives a real browser passes on one machine and on the hosted page
+  under its policy.
+- The first whole run of this release failed 7 of 210 suites, all of them
+  suites that still described the old page. They are the ones above.
+- The first build of this release refused the Cupel archive: 24 of 25
+  suites. A check written in the full tree, that the table of the page's
+  words holds no line the page cannot show, also runs inside Cupel's
+  archive. There the Checked page's lines travel in the table and the
+  page rightly cannot show them. The check was wrong and Cupel was not.
+  It asks that half only where the whole page is there, and all three
+  archives were rebuilt.
+- `static_check.py`: 0 findings, 2 accepted, in 233 files, 16 rules.
+- The archives' own passes, and the hashes, are in the release note. They
+  cannot be in a file the archives contain.
+
+**Open.** What "has not been done" lists, and what 20.6.0 left open.
+
+---
+
 # Build state — AiSSAY V20.6.0
 
 *V20.6.0, 24 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.

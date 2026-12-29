@@ -7294,6 +7294,334 @@ named here exists.
 - **Test:** `test_scale.py`: "a machine nobody has measured is given the
   room our own release legs run with".
 
+### D189 — the page that makes nothing up spoke for the agent, in eighteen voices
+
+- **Date:** 2026-12-24
+- **We believed:** the ring's one rule, in its README and at the foot of
+  its own page: it shows what the agent said, and "I never make any of it
+  up."
+- **What was true:** since 19.9.59 the page's own words came in voices,
+  eighteen of them by 20.6.0, and every voice spoke in the first person as
+  the creature: "Tap me!", "so I stay plain", "turn me off". The creature
+  was drawn in the agent's colour and carried the name the person gave
+  their assistant, so a person read those lines as their assistant
+  talking. Some went further. When the agent gave no colour, one voice
+  said it "couldn't be arsed to pick a colour" and another that it was
+  "plain, but still a legend": a reason and a character the agent never
+  gave. The copy check passed all of it. It looks for a sentence that
+  claims an inner state by name, and none of these does. Six voice packs
+  were for sale.
+- **How it surfaced:** the founder said Cupel's responses did not feel
+  true enough. Reading the page's own strings beside the agent's with
+  that sentence in mind.
+- **What changed:** one plain voice, and the page never speaks in the
+  first person for the bead. The voices and their packs are gone.
+  `POST /voice` keeps the language and refuses a voice, and a voice an
+  older page left behind is cleared the first time the page or the
+  connector reads the preference, so the agent is no longer told one
+  either. Serif type is kept for the agent's own words and nothing else.
+- **Class mechanism:** `test_ring.py` reads every string of the page's
+  own (`ring.lang_keys`) and fails on a first-person word outside a short
+  named list of the person's own buttons and notes. It reads words, not
+  meaning: a line that put a reason on the agent without saying "I" would
+  still pass it and the copy check both.
+- **Test:** `test_ring.py`: "nothing the page says in its own words is in
+  the first person" and "the page has one plain voice".
+
+### D190 — a word the software chose was shown in the speech bubble, labelled "what it said"
+
+- **Date:** 2026-12-24
+- **We believed:** `RING_CONCEPT.md` and the README: when the agent gives
+  no mood, the page shows "one of six plain words for what it reported",
+  operational words and never affective ones, and the software "never
+  supplies a mood it did not give".
+- **What was true:** the six words are the software's. The page put the
+  one it chose in the creature's speech bubble, the same place as the
+  agent's own word, with "what it said" under it. Two of the six were
+  written as speech: "Hmm, hard to say" and "Keeping that to myself". So
+  when an agent declined the questions, the person saw their assistant
+  say "Keeping that to myself", which it had not said.
+- **How it surfaced:** the same reading as D189, one screen later: the
+  home screen with a report that carried no mood.
+- **What changed:** the two words are "Could not tell" and "Kept that to
+  itself", written about the agent and never as it; what each means and
+  does not mean is unchanged. The page's word is set in the page's plain
+  type with no quotation marks, the bead stays unlit, and a line under it
+  says the word is Cupel's. The line saying who wrote it reads "reported"
+  there and "wrote this" only over the agent's own word. The earlier
+  words came in on 22 October, after the founder said the six read like a
+  form. These two were changed under his instruction to make the calls on
+  Cupel's wording, and he has been told and offered the old ones back.
+- **Class mechanism:** `test_ring.py` holds the six words to no first
+  person and no sound a speaker makes, and holds the page's plain word
+  out of the rule that draws quotation marks. Nothing checks a new plain
+  word for reading as speech in some other way: instance-only fix; class
+  open.
+- **Test:** `test_ring.py`: "the six plain words that stand in when it
+  gave no word are written about it, never as it" and "the page's plain
+  word for a report is never put in quotation marks".
+
+### D191 — a postcard cut the agent's word at four lines, with nothing to say so
+
+- **Date:** 2026-12-24
+- **We believed:** D134's rule, no cut anywhere on the agent's words, and
+  the postcard's own note in the page since 19.9.78: "The words go on
+  whole or not at all: a line too long for the card is left off, never
+  cut."
+- **What was true:** that held for the line. The word was drawn through
+  `.slice(0, 4)`: four lines at most, the rest dropped with no mark. A
+  postcard is the one thing here made to leave the page and be shown to
+  someone else.
+- **How it surfaced:** rebuilding the postcard for the bead and reading
+  the function line by line.
+- **What changed:** a postcard sets the word in the largest of four sizes
+  it fits in whole, carries the line only when all of it fits, and is not
+  made when it could carry neither: the page says the words are on Cupel,
+  whole. The sticker's thumbnail, which D134 kept with a visible
+  ellipsis, shows the whole word now as well.
+- **Class mechanism:** `test_ring.py` holds those two functions to no
+  slice of the agent's text. It does not find a cut written somewhere
+  else or some other way (a width with an ellipsis in a style, say):
+  instance-only fix; class open.
+- **Test:** `test_ring.py`: "the word is never cut to fit the card" and
+  "a sticker is a small bead in the colour it picked with its word under
+  it, whole".
+
+### D192 — in Notes, the line saying what kind of thing this is was written and then written over
+
+- **Date:** 2026-12-24
+- **We believed:** the page's own code and the Cupel README: a question
+  the agent asks outside a job waits on the Notes page with a line above
+  it saying the agent asked something, and a wish to talk is said the
+  same way.
+- **What was true:** the function that draws a note set that line as the
+  note's content and, fourteen lines on, set the content again. In 20.6.0
+  the line did not show; how many releases back that goes was not traced.
+  A question, a wish to talk and a thing raised in a report all looked
+  the same. On the home screen the button read "asked you something"
+  whenever anything waited for a reply, question or not. And where the
+  agent had added a second sentence, the page's own joining word
+  ("because", "what would've helped:") was run into the agent's sentence
+  as if it were part of it.
+- **How it surfaced:** looking at the Notes screen in a browser with a
+  question in the log, and not finding the line the code plainly wrote.
+- **What changed:** the line is said once above the note. The home
+  screen says something the agent raised is waiting, and keeps "asked
+  you" for a question it asked. What the agent added is its own block,
+  and the word between the two is the page's, in the page's type.
+- **Class mechanism:** `test_ring.py` counts the assignments in that one
+  function. A second function that sets and resets its own content would
+  not be seen: instance-only fix; class open.
+- **Test:** `test_ring.py`: "a question it asked, or that it would like
+  to talk, is said once above it" and "in Notes, what it ran into and
+  what it added are its words, each in its own block".
+
+### D193 — a dollar sign in the agent's text was read as an instruction
+
+- **Date:** 2026-12-24
+- **We believed:** the page shows the agent's words, a task's name and a
+  check's name exactly as the record holds them.
+- **What was true:** four sentences of the page's own took such text in
+  with JavaScript's `replace`, passing the text as the replacement. There
+  `$&`, `` $` ``, `$'` and `$$` are instructions. A task named "price in
+  $& terms" was shown with the page's placeholder pasted into it, and
+  "$$" was shown as "$". The record was untouched; the page showed
+  something else.
+- **How it surfaced:** reading, while moving those sentences to the new
+  page. No log seen so far holds such a text.
+- **What changed:** one function, `asWritten`, puts text from the log
+  into a sentence, and it passes the text through a function so nothing
+  in it is read as a pattern. The four sentences use it, and so does
+  the one written since.
+- **Class mechanism:** `test_ring.py` names the placeholders that carry
+  text from the log and fails if one is filled any other way. A new
+  placeholder is not on its list until someone adds it: instance-only
+  fix; class open.
+- **Test:** `test_ring.py`: "words from the log go into the page's
+  sentences as written".
+
+### D194 — the command the Cupel README gave for a phone did not share the page
+
+- **Date:** 2026-12-24
+- **We believed:** the Cupel README, "On a phone": start it with a code
+  and `--launch --host 0.0.0.0`, and the phone reaches it over the home
+  Wi-Fi.
+- **What was true:** `--launch` chooses the address itself and ignores
+  `--host`. The command as written served this computer only, with a
+  code, and a phone could not reach it. The way that does work, `--phone`
+  and the "Start Cupel on phone" launcher, came in 19.9.79 and the README
+  was not changed. The full README's section on the ring had drifted
+  further: it still described a first run of three cards, a set of tabs,
+  an archive root and a count of setup steps that had each been replaced
+  many versions before.
+- **How it surfaced:** rewriting the Cupel README for 20.7.0 and reading
+  `launch()` before repeating its command.
+- **What changed:** the README sends a person to "Start Cupel on phone",
+  and gives `--launch --phone` for choosing the code. The full README's
+  section now opens with the page as it is and marks the rest as its
+  history.
+- **Class mechanism:** `test_ring_release.py` holds the product README
+  to the working command. It does not run it, and nothing reads the full
+  README's prose against the page: instance-only fix; class open.
+- **Test:** `test_ring_release.py`: "the command it gives for a phone is
+  one that shares the page".
+
+### D195 — a suite opened the person's own log, and another rewrote their language file
+
+- **Date:** 2026-12-29 (found 2026-12-25)
+- **We believed:** a suite reads and writes what it made and nothing else.
+  `testenv.py` says so at length, and the ring's suite sets its own log
+  folder before it starts.
+- **What was true:** two things a suite did to a person's own files.
+  `test_ring.py` started the launcher twice with no place given, so the
+  launcher looked beside the code it was run from. On the founder's Mac a
+  real log sits there. The suite opened it, and reading a log marks it
+  read: two runs added 242 lines to that log's access record (25 December
+  2026, 14:42 UTC, actor "ring"). No report was changed and nobody was
+  shown anything, but the record now says the log was read at a time when
+  no person read it, and an access record cannot be edited. On every
+  machine the suite had run on before, nothing sat beside the code, so one
+  of those two checks ("with no log yet, the launcher serves the demo")
+  had only ever been a check of whatever happened to be next to it.
+  Separately, `test_cupel_browser.py` started two of Cupel's servers with
+  the real home folder. The page tells its server which language it is
+  read in, and the server keeps that in the person's home: a run of the
+  suite rewrote the person's own language file.
+- **How it surfaced:** by running. The first, when the suite was run in
+  the founder's code folder after 20.7.0 was copied there, and the demo
+  check failed because the launcher had found his log. The second, by
+  finding that file in the build machine's home while fixing the first.
+- **What changed:** both launches name the place to look, an empty folder
+  the suite made. The two servers in the browser suite get a home inside
+  the suite's own folder. Suites are no longer run in the founder's code
+  folder at all: what is copied there is checked by hash.
+- **Class mechanism:** `test_ring.py` reads every suite and fails on a
+  launch that names no place, and both suites compare the person's own
+  language file before and after they run. That closes the class for a
+  launch made in the suite's own process and for that one file. A child
+  process started from the tree's own folder, and any other file a
+  subject might write under the home folder, are held by nothing:
+  instance-only for those; class open.
+- **Test:** `test_ring.py`: "no suite starts the launcher without saying
+  where to look", "nothing in this suite has touched the person's own
+  language file"; `test_cupel_browser.py`: "this suite has not touched the
+  person's own language file".
+
+### D196 — the read-me said the sample "says so"; the page itself said nothing
+
+- **Date:** 2026-12-29
+- **We believed:** the Cupel README: "with no assistant connected yet,
+  Cupel shows a demo with a sample assistant, and says so."
+- **What was true:** the small window said so, the job's name began
+  "DEMO:", and the sample assistant's own note said it was a sample. The
+  page, in its own words, said nothing. A person who did not open the
+  whole note saw a word, a colour and the name they had just typed, with
+  nothing to tell them the assistant was made up, and nothing anywhere on
+  the page about how to reach their own. The server's state had no field
+  for it, so the page could not have said it.
+- **How it surfaced:** by reading the first screens the way a person who
+  is not a programmer meets them, after the founder said Cupel is for
+  everyone (29 December 2026).
+- **What changed:** the state the launcher serves says whether it is the
+  sample, and whether the person's own assistant has left a log since. The
+  home screen says "Sample" above the bead in the page's plain type, with
+  "Connect your own" beside it, which opens how to connect an assistant in
+  plain words. When the person's own log has arrived, the notice says that
+  and what to do.
+- **Class mechanism:** `test_ring.py` holds the two fields through the
+  launcher, and `test_cupel_browser.py` loads the sample in a browser and
+  reads the notice and what it opens. Nothing reads the read-me's other
+  sentences about what the page says against the page: instance-only fix;
+  class open.
+- **Test:** `test_ring.py`: "with no log yet, the state says in a field of
+  its own that this is the sample"; `test_cupel_browser.py`: "it says it
+  is a sample, above what the sample said".
+
+### D197 — the read-me's example for a builder failed on a computer that had never run AiSSAY
+
+- **Date:** 2026-12-29
+- **We believed:** the Cupel README, for a person connecting an assistant
+  of their own: `W.WelfareStore(os.path.expanduser("~/.aissay/welfare"))`,
+  with the comment "created on first use".
+- **What was true:** a store makes its own folder and not the folder above
+  it. On a computer that has never run AiSSAY there is no `~/.aissay`, and
+  the line raised an error on first use. `test_ring_release.py` had a
+  check called "the README's own example, run as written" that ran the
+  example with its path swapped for one whose folder the suite had already
+  made. The swap replaced the one part of the example that was wrong.
+- **How it surfaced:** by running. A new check made a log in a folder that
+  did not exist yet, and the store raised.
+- **What changed:** `WelfareStore` makes the folder above a new log.
+  Opening a log that is not there (`create=False`) still makes nothing.
+  The release suite runs the read-me's line to the letter, in a home that
+  has never held anything, checks that the line it ran is the read-me's
+  own, and then starts Cupel in that home to see that it shows that log.
+- **Class mechanism:** the example is now held to its own text. No general
+  mechanism runs every command a read-me gives as it is written:
+  instance-only fix; class open.
+- **Test:** `test_welfare.py`: "a new log is made with the folder above
+  it"; `test_ring_release.py`: "the README's example files a report the
+  ring reads, on a computer that has never run AiSSAY".
+
+### D198 — the read-me told a Mac user to right-click and choose Open, which a Mac of this year no longer accepts
+
+- **Date:** 2026-12-29
+- **We believed:** the Cupel README: "If the Mac asks whether to open it
+  the first time, right-click it and choose *Open*."
+- **What was true:** since macOS 15 (September 2024) that no longer gets
+  past the Mac's check. A person has to try to open the file, then go to
+  System Settings, Privacy & Security, and press Open Anyway, and type
+  their password (Apple's note to developers, 6 August 2024, and its Mac
+  User Guide). The read-me was written after that change and gave the old
+  way. A person following it on a current Mac would have been stopped at
+  the first double-click with an instruction that does nothing.
+- **How it surfaced:** by looking it up, while rewriting the first steps
+  for people who are not programmers. Not by running: nobody on this
+  project has yet opened a downloaded copy of Cupel on a Mac of this year.
+- **What changed:** the read-me and `Read me first.txt` give the current
+  way first and the old way for an older Mac, and say what Windows asks.
+  The release note says that a double-click on a downloaded copy has not
+  been tried on a real Mac or a real Windows PC.
+- **Class mechanism:** none is possible from here: these are another
+  company's screens. The suite holds the words the read-me uses, not
+  whether they are still the words on the screen:
+  instance-only fix; class open.
+- **Test:** `test_ring_release.py`: "it tells a person what the computer
+  will ask the first time, on a Mac of this year and an older one, and on
+  Windows, in the words those screens use".
+
+### D199 — "the two names you gave stay in your browser": where Cupel's port was taken, they were asked for again at every start
+
+- **Date:** 2026-12-29
+- **We believed:** the Cupel README: "The two names you gave stay in your
+  browser." And D128's fix, that when the usual port is taken "the next
+  free one" is an answer.
+- **What was true:** a browser keeps what a person told a page by the
+  page's address, port included: the two names, who Cupel is for, kid mode
+  and its PIN. When the usual port was taken Cupel asked the computer for
+  any free port, and got a different one at every start. To the browser
+  each start was a page it had never seen. On a computer where another
+  program holds that port, the page asked who it was for again every
+  time, and a kid could leave kid mode by starting Cupel again. The
+  founder's own Mac is such a computer (D128, D149).
+- **How it surfaced:** by accident, then by reading. This release's new
+  checks started Cupel through its starter and stopped the starter alone,
+  which left the page's server running (the starter is new in this release
+  and has been changed: it now becomes the server). Those left-over servers
+  held the usual port on the build machine, and a walk through the page
+  the way a person meets it landed on a different port each time.
+- **What changed:** with the usual port taken, Cupel goes to the few just
+  above it, the same ones in the same order at every start, and to a port
+  of the computer's choosing only when every one of those is taken too.
+- **Class mechanism:** `test_ring.py` holds the order and that two starts
+  in a row land on the same port. That keeps the address still where the
+  same program holds the usual port every time. Where that program comes
+  and goes, or a second Cupel is started beside the first, the address
+  still moves, and nothing carries what the browser kept from one address
+  to another: instance-only fix; class open.
+- **Test:** `test_ring.py`: "with the usual port taken, Cupel takes the
+  same next one at every start, so the browser still knows the person".
+
 ### Cross-references
 
 Security findings live in `THREAT_MODEL.md` section 6. Two of them are

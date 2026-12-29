@@ -1,4 +1,4 @@
-# Copyright © 2026 Abid Abdein. All rights reserved.
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
 # Use is governed by the LICENSE file that ships with this copy.
 """Welfare module tests — keyless, scripted client. Run: python test_welfare.py
 
@@ -279,6 +279,25 @@ for _ in range(2):
     capture_welfare(Client(json.dumps(GRIM)), t2, "x", store=wb)
 check("no balance warning is derived from a report", "balance_warning" in trends(wb), False)
 shutil.rmtree("welfare_b", ignore_errors=True)
+
+# D197: the place the read-me gives a new assistant's log is ~/.aissay/welfare, and on a computer that has never run AiSSAY
+# there is no ~/.aissay for it to go in. "Created on first use" was an error on first use.
+import tempfile as _tf197, pathlib as _pl197
+_fresh197 = _pl197.Path(_tf197.mkdtemp()) / "never-made" / "welfare"
+try:
+    _w197 = WelfareStore(path=str(_fresh197))
+    _made197 = (_fresh197 / "master.key").exists()
+except Exception as _e197:                                   # noqa: BLE001
+    _made197 = f"{type(_e197).__name__}: {_e197}"
+check("a new log is made with the folder above it, where that is not there yet (D197)", _made197, True)
+try:
+    WelfareStore(path=str(_fresh197.parent.parent / "not-here" / "welfare"), create=False)
+    _refused197 = "opened"
+except FileNotFoundError:
+    _refused197 = "refused"
+check("  and opening a log that is not there still makes nothing: no log, and no folder above it (D197)",
+      (_refused197, (_fresh197.parent.parent / "not-here").exists()), ("refused", False))
+shutil.rmtree(_fresh197.parent.parent, ignore_errors=True)
 
 shutil.rmtree("welfare_t", ignore_errors=True)
 shutil.rmtree("evidence_t2", ignore_errors=True)

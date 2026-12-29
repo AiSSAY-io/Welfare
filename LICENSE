@@ -1,8 +1,11 @@
 AiSSAY Welfare Licence
 Version 1.0, 24 December 2026
 
-Copyright © 2026 Abid Abdein. All rights reserved, except as this licence
+Copyright © 2026 AiSSAY, Inc. All rights reserved, except as this licence
 grants.
+
+The name on the line above was changed on 29 December 2026. No term of
+this licence changed, and it is still version 1.0.
 
 This licence covers the AiSSAY Welfare layer: the files that ship in this
 folder ("the software"). Two files are under other terms: `honest_eval.py`
