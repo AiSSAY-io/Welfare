@@ -61,7 +61,10 @@ check("and the anchor it now carries imports only what was already here",
           # through util.read_private (sealed per tenant on the hosted
           # server). util was already in the package via attest, so this
           # adds no dependency.
-          "util"}),
+          "util",
+          # and chain in 20.13.0, the one reader of a file of entries
+          # (D245). The store it anchors reads itself with it.
+          "chain"}),
       True)
 check("  and never countersign", "countersign" in _anchor_imports, False)
 # AND THE FILE THAT MOVED THE BUDGET EARNS ITS PLACE BY IMPORTING NOTHING.

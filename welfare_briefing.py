@@ -215,7 +215,7 @@ def welfare_block(ws, task: str, recipient: str = "an agent") -> dict:
     # agents escalate when they have seen that escalations get answered).
     out["reciprocity"] = welfare.reciprocity_record(ws)
     try:
-        ra = welfare.recent_answers(ws, task)
+        ra = welfare.recent_answers(ws, task, hand_over=True)
     except Exception:                                    # noqa: BLE001
         ra = []
     if ra:
@@ -225,9 +225,12 @@ def welfare_block(ws, task: str, recipient: str = "an agent") -> dict:
                                       "each took")
     # Notes the person sent, unprompted — "you did good", a heart — from the
     # ring's button (19.9.62). Verbatim, newest first; they answer nothing
-    # and ask nothing, and the note beside them says so.
+    # and ask nothing, and the note beside them says so. Every one the agent
+    # has not been handed yet is among them, and that it was is written down
+    # (20.13.0, D244).
     try:
-        ch = welfare.recent_cheers(ws)
+        # and with no name of a record in it: what is read here can end up in an account of the work
+        ch = [{k: v for k, v in n.items() if k != "id"} for n in welfare.hand_over(ws)["notes"]]
     except Exception:                                    # noqa: BLE001
         ch = []
     if ch:

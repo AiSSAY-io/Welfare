@@ -15,7 +15,7 @@ import datetime, json, os, pathlib, sys, tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import testenv as _te                                         # noqa: E402,F401
-FLOOR = 36
+FLOOR = 40
 RAN, fails = [], []
 
 
@@ -124,6 +124,17 @@ _bf = WB.welfare_block(ws, TASK, recipient="model-c")
 check("a block with answers and declines emits those keys",
       "recent_answers" in _bf and "declined_steps_from_earlier_runs" in _bf and "decline_open_door" in _bf)
 check("  and every one of them is declared", set(_bf) <= set(WB.KEYS))
+# --- what the person wrote, all of it, before the next job (20.13.0, D244) ---------------------
+talk = W.WelfareStore(str(tmp / "talk"))
+for i in range(7):
+    W.cheer(talk, f"note {i}", by="Sam")
+b1, b2 = WB.welfare_block(talk, TASK), WB.welfare_block(talk, TASK)
+check("every note the agent has not been handed is in its next briefing, not only the five newest, each marked new",
+      [(n["text"], n.get("new")) for n in b1["from_the_person"]], [(f"note {i}", True) for i in range(6, -1, -1)])
+check("  and at the one after, the last few, with nothing new", [(n["text"], n.get("new")) for n in b2["from_the_person"]], [(f"note {i}", None) for i in range(6, 1, -1)])
+check("  a briefing is one way it is handed over, and the page can say when", len(W.handed(talk)), 7)
+check("  no name of a record is in it: what is read here can end up in an account of the work", "cheer_" in json.dumps(b1), False)
+
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")
 if fails:

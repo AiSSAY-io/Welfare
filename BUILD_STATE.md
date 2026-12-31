@@ -1,3 +1,190 @@
+# Build state — AiSSAY V20.13.0
+
+*V20.13.0, 31 December 2026.* Cupel is a conversation, and ten more
+assistants can reach it. A computer that stops in the middle of a write no
+longer takes the log with it. Built with AISSAY_SCALE_FACTOR=3. What the
+whole run and the build showed is in the release note, which is written
+after them.
+
+**What was asked for.** The founder, 31 December 2026: "Look through Cupel
+code, make it better than it is, be creative", and "Go through AiSSAY main
+code, look through it, make it better, safer, stronger, and add what you
+need to."
+
+**ONE INTERRUPTED WRITE COULD CLOSE THE WHOLE LOG (D245).** In every
+version published before this one. A line cut off by a crash was read past,
+and the next record went on in the middle of it: that record was lost, and
+after one more nothing in the store could be read. Now the cut-off line is
+set aside, the next entry says so inside its own hash, and a record is on
+the disk when the store says it is. A log the fault has been in already
+opens again, with the entry inside the cut-off line found.
+`test_interrupted.py` cuts a line after each of its bytes, in both logs,
+and goes on writing. One helper adds a line to a file in this tree, and
+`static_check.py` (19 rules) holds every other file to it.
+
+**The first candidate of this version did not start on Python 3.9 (D248),**
+and GitHub's machines said so before anybody was given it. The stand-in that
+the ten programs are tried with had only ever been started from our own tree
+and stopped at once in Cupel's repository; `test_ring_release.py` starts it
+from there now.
+
+**A number that was taken out could be worked back from its mark (D247),**
+in minutes. The mark is made with a key nobody keeps, and a copy that leaves
+is marked anew.
+
+**A check of the store counted as having read the evidence (D246),** and so
+did a read that was refused. A countersignature now asks for a read.
+
+**The threat model's list of what was still open had eleven entries and has
+three:** two that stay, with the reason, and one found on the way. Fixed
+besides the above: a grant is wrapped to its holder and its history is
+missed from the first entry on; a record's name, a holder's and the
+registry's are held to being names; key files and new stores are their
+owner's alone from the start; an anchor from outside is verified before it
+is believed; every address of the recording proxy, the connector and the
+sign-in pages has a largest size (`body_limit.py`).
+
+**Notes past the fifth were never read, and long ones were cut (D244).** The
+page said of every note that the assistant reads it next time it looks in.
+A look handed over the five newest, cut at 800 characters. Now all of them
+are handed over, whole, and when is in the log, so the page can say *seen*
+or *not seen yet* and be right. An assistant can answer one
+(`aissay_write_back`), and *Notes* shows both sides in order.
+
+**A page left open filled the access log (D243).** 300 lines every twenty
+seconds with 300 reports, about 21 MB an hour, and "who has looked" counted
+the page. Each record is now read once while Cupel is on.
+
+**Ten other assistants, one button each** (`cupel_apps.py`). The button runs
+the program's own command, and Cupel opens no other program's settings.
+`cupel_connect.py --mcp` speaks the protocol without Node, and a suite holds
+it to the same answers as the half Claude's app starts, letter for letter.
+Each record says which program it came through. All ten are run for real on
+Linux, Windows and a Mac before a version goes out, in a home folder whose
+name has a space, an accent, an apostrophe and brackets in it. Two of the ten
+said "added" on Windows and could start nothing. Droid takes the words it is
+given apart again as a terminal would, so every stroke of a Windows path was
+gone; it is given them as somebody would type them. Cline starts a helper
+there as one line with no quotes in it, so a home folder called Sam Lee was
+two words; where a name needs quotes they are part of what it is given.
+Neither was ever in a published version.
+
+**The person's own copy of the log is free,** and Settings can check that
+nothing in it was changed. **Cupel runs on Python 3.9,** which is what
+Apple's developer tools bring; the whole tree is read by a real 3.9, and
+`static_check.py` was held to one over 60,000 generated modules.
+
+**The sheets are dialogs a keyboard can use,** and an unsent draft is no
+longer cut at 4,000 characters in the browser.
+
+# Build state — AiSSAY V20.12.0
+
+*V20.12.0, 31 December 2026.* Tally and Trial Plate work in the other big
+coding programs, not only in Claude Code. The website is shorter. Cupel no
+longer answers a page of another site. Built with AISSAY_SCALE_FACTOR=3.
+What the whole run and the build showed is in the release note, which is
+written after them.
+
+**What was asked for.** The founder, 31 December 2026: "Make Tally & Trial
+compatible with other platforms, other major coding apps", and "Look
+through the website, remove any clutter, consolidate anything needed, it
+seems like a lot right now."
+
+**CUPEL HAS TO BE REPLACED WHERE IT IS IN USE (D242).** Until this version
+any site open in the same browser could leave a note in the person's name,
+which their assistant was then handed as the person's own words, and a site
+that pointed a name at 127.0.0.1 could read the log. `ring.py` now looks at
+the name a request was sent to, the page it came from and what it says it
+is, before any route. The page runs only its own scripts and is in nobody's
+frame. It was tried in a real browser, before and after
+(`test_cupel_browser.py`), and `test_infra.py` holds that every server in
+this tree asks. The read-me tells whoever has an older copy to get a new
+one.
+
+**Tally speaks up by itself in ten programs, and reads the sessions of
+five more.** `agent_records.py` reads what each one writes down, and
+`products/tally/lab/` holds what they really wrote: `lab.py` starts each
+program against a stand-in model on this computer, gives it a job with a
+false claim in it, and keeps the record. A workflow on GitHub does the same
+every week with the newest version of each, on Windows, a Mac and Linux.
+Gemini CLI takes its hooks from a file with the same name as Claude Code's,
+so Tally for Gemini is a branch of its own, `gemini`, which the builder
+writes beside the archive.
+
+**Tally can be a step in a GitHub job** (`tally_action.py`): an agent that
+works in a job is held to its own session before the job ends.
+
+**What the person ran themselves counts as run (D232).** A command typed
+with `!` was not seen, and Tally said "never run" of tests which the person
+had run and seen pass. It is read in the twelve programs that have such a
+prompt; Qwen Code writes nothing down there, and the finding says so. What
+the person said is named as their word, not as a run.
+
+**A tool that runs things is a place where a run may be (D231).** A server's
+tool called `run_tests` was passed over, and a claim about tests was called
+"never run". It is now something Tally says it cannot see into.
+
+**Trial Plate goes into the same programs, and reads what the big
+evaluation tools write** (`eval_tools.py`): promptfoo, Inspect, lm-eval,
+DeepEval and OpenAI Evals, prompts and scores together. Its reader of YAML
+gives the same prompts as PyYAML, and its reader of TypeScript the same as
+Babel, on files from other people's repositories. It prints reports for
+GitHub's code scanning, for GitLab and for JUnit readers such as Jenkins.
+
+**Each product's skill has the product's own name.** Both were called
+`check`. In most programs a skill has no surname, so the two would have
+been the same command.
+
+**What GitHub's Windows, Mac and Linux found before anything was
+published.** Forty-two jobs run fourteen agents on the three systems, and
+fifteen run the five evaluation tools. A command typed in PowerShell or
+`cmd` was not read, so a claim about tests that had been run before the
+last change was called backed (D235, `windows_shell.py`). A session that
+Codex keeps in a form this reader does not know was answered with "never
+run" every time; now nothing is said unless the record holds what the agent
+has just said, and what cannot be read is counted and named (D236). A check
+that looks at the programs' own records was green on Windows with nothing
+to check, for nine of ten (D237). A folder of ours called `agents` was
+taken for a list of sub-agents by two programs (D239, now `lab`).
+
+**Trial Plate reads more of what holds a prompt.** In Python, those in a
+list, a dictionary or a function named for one (D238). A conversation kept
+as a file is one prompt with its history, and not one prompt to a turn
+(D241). `honest_eval.py` is 1.6.1, with two wordings put right (D234).
+
+**The website is shorter, and the pages kept here are the site's own.** One
+menu of five and one footer on every page; the front page went from 1,103
+words shown to 492; long parts are behind a line that opens, and notes
+about corrections have a page of their own, word for word. What makes and
+checks it is in `website/` (`site.sh make`, `site.sh check`). The copies in
+this folder, which `verify_site.py` reads, had been left behind since
+November, and every check of them was green (D240).
+
+# Build state — AiSSAY V20.11.1
+
+*V20.11.1, 31 December 2026.* One fault in Tally's judge, put right and
+published by itself, because it said "backed up" of a claim that was false.
+Built with AISSAY_SCALE_FACTOR=3. What the whole run and the build showed is
+in the release note, which is written after them.
+
+**A build, lint, type check or deploy that failed was called passed when
+what it printed had a blank line in it (D229).** The pattern meant to match
+nothing, `$^`, matches an empty line in a multi-line search. Every kind of
+run but a push and a commit went through it. The real output of sixteen
+tools is now in `test_tally.py`, each of them failing, and each was called
+passed by 20.11.0. `static_check.py` looks for the pattern anywhere in the
+tree (18 rules). The session the read-me quotes was read again with the old
+judge and the new: the same 24 verdicts.
+
+**A slow disk no longer turns the welfare read-me's badge red (D230).** A
+time budget that is missed is asked what the machine needs just to open the
+same files.
+
+**Unchanged.** Trial Plate and Cupel are not touched by either and stay at
+20.11.0 where they are published. The website also has nine short addresses
+now (aissay.io/watch, /personal and seven more), and a check that looks up
+every address of ours that is printed anywhere (`website/addresses_check.py`).
+
 # Build state — AiSSAY V20.11.0
 
 *V20.11.0, 31 December 2026.* Tally, Trial Plate and the welfare layer can

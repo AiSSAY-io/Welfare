@@ -284,6 +284,125 @@ def protect_file(path, quiet=False):
     return False
 
 
+def write_whole(path, data, private=True) -> None:
+    """Put a file in place whole, or leave the one that was there: written
+    beside it, on the disk before it is moved, and moved in one step. A
+    process that is stopped leaves the old file; so does a computer whose
+    power goes, which a rename alone does not promise. A private one is
+    the owner's from the moment it exists, and not a moment later: it was
+    created readable and then restricted until 20.13.0."""
+    import os as _os
+    import pathlib as _p
+    import threading as _t
+    p = _p.Path(path)
+    tmp = p.with_name(f"{p.name}.{_os.getpid()}-{_t.get_ident()}.tmp")      # one to a writer: two at once must not share it (D75)
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    try:
+        _os.unlink(tmp)                                  # one of our own number, left by a process that was stopped here
+    except OSError:
+        pass
+    fd = _os.open(str(tmp), _os.O_WRONLY | _os.O_CREAT | _os.O_EXCL | getattr(_os, "O_BINARY", 0), 0o600 if private else 0o666)
+    try:
+        with _os.fdopen(fd, "wb") as f:
+            f.write(data)
+            on_disk(f)
+        _os.replace(tmp, p)
+    except BaseException:
+        try:
+            _os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    try:                                                 # the move itself: a folder can be asked for that on a Mac and Linux
+        d = _os.open(str(p.parent), _os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        _os.fsync(d)
+    except OSError:
+        pass
+    finally:
+        _os.close(d)
+
+
+def on_disk(f) -> None:
+    """What was written to this open file is on the disk when this returns,
+    as far as the system says. AISSAY_FSYNC=off leaves it to the system, for
+    a load of records that can be loaded again."""
+    import os as _os
+    f.flush()
+    if _os.environ.get("AISSAY_FSYNC", "").strip().lower() != "off":
+        try:
+            _os.fsync(f.fileno())
+        except OSError:                                  # a place that has no such thing is still written to
+            pass
+
+
+def open_own(path, private=True):
+    """A file opened to add to, and the owner's alone if it is new."""
+    import os as _os
+    fd = _os.open(str(path), _os.O_WRONLY | _os.O_CREAT | _os.O_APPEND | getattr(_os, "O_BINARY", 0), 0o600 if private else 0o666)
+    return _os.fdopen(fd, "ab")
+
+
+def add_line(path, line, private=True, keep=False) -> None:
+    """One more line in a file of lines, and never in the middle of one.
+
+    A computer can stop while it writes. What was written straight after the
+    line it left was then part of that line, and one interrupted write cost
+    two entries, or, where the reader refuses a line it cannot read, all of
+    them (D245). So a line that was cut off is ended first: it costs itself.
+    `keep` waits until the line is on the disk. The one way in this tree to
+    add a line to a file; `static_check` holds the others to it."""
+    import pathlib as _p
+    data = (line if isinstance(line, bytes) else str(line).encode("utf-8")).rstrip(b"\r\n") + b"\n"
+    try:
+        with _p.Path(path).open("rb") as f:
+            size = f.seek(0, 2)
+            f.seek(max(0, size - 1))
+            cut = f.read(1) not in (b"", b"\n")
+    except FileNotFoundError:
+        cut = False
+    with open_own(path, private) as f:
+        f.write((b"\n" if cut else b"") + data)
+        if keep:
+            on_disk(f)
+
+
+def json_lines(path) -> tuple:
+    """(entries, unreadable): what a file of JSON lines holds, in its order,
+    and the numbers of the lines in it that are not JSON, which is what a
+    write that was stopped leaves. ([], []) where there is no such file."""
+    import json as _json
+    import pathlib as _p
+    out, unreadable = [], []
+    try:
+        text = _p.Path(path).read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return out, unreadable
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.strip():
+            try:
+                out.append(_json.loads(line))
+            except ValueError:
+                unreadable.append(n)
+    return out, unreadable
+
+
+# WHAT A NAME MAY NOT HAVE IN IT, WHERE IT BECOMES THE NAME OF A FILE.
+_NOT_A_NAME = re.compile(r"[/\\\x00-\x1f\x7f]|^\.|^\s|\s$")
+
+
+def as_name(name, what, most=200) -> str:
+    """`name`, if it can be the name of a file in the folder it is meant for
+    and in no other; else ValueError, naming `what` it was to be."""
+    if isinstance(name, str) and 0 < len(name) <= most and not _NOT_A_NAME.search(name):
+        return name
+    raise ValueError(f"{str(name)[:80]!r} cannot be {what}: one to {most} characters, with no slash, no backslash, no "
+                     f"control character, no dot at its start and no space at either end")
+
+
 def code_version(default="dev"):
     """The version string, as its FIRST LINE.
 
@@ -690,7 +809,6 @@ def set_file_sealer(sealer) -> None:
 def write_private(path, data: bytes) -> None:
     """Write a private file, sealed when a sealer claims the path. Written
     to a sibling and renamed into place, so a reader never sees half."""
-    import os as _os
     import pathlib as _p
     p = _p.Path(path)
     if isinstance(data, str):
@@ -699,9 +817,7 @@ def write_private(path, data: bytes) -> None:
     if s is not None and s.applies(p):
         data = s.seal(p, data)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_bytes(data)
-    _os.replace(tmp, p)
+    write_whole(p, data)
 
 
 def read_private(path) -> bytes:

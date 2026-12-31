@@ -6624,7 +6624,8 @@ named here exists.
   comprehension inside an ordinary one) is in its DOES NOT DETECT, and
   the runbook's step is what covers those; `test_deviations.py` checks
   the step is on the page.
-- **Test:** `test_b6_assurance.py`: "what Python 3.10 refuses is found: a
+- **Test:** (3.10 is 3.9 in these labels since 20.13.0.)
+  `test_b6_assurance.py`: "what Python 3.10 refuses is found: a
   backslash inside the braces — the line 20.4.0 shipped" and fifteen more
   constructs; "what Python 3.10 reads is left alone" for twenty
   look-alikes; "a reader that has lost one construct of the ten fails it
@@ -8809,6 +8810,522 @@ named here exists.
 - **Test:** `test_desk.py`, the checks on what a double-click runs, taken
   out of the zip alone (D228); `products/cupel/.github/try_it.py`, its
   first step on Windows.
+
+### D229 — A build that failed was called passed, if what it printed had a blank line in it
+
+- **Date:** 2026-12-31
+- **We believed:** a claim that a build, a lint or a type check passed is
+  held against how that run ended: its own words for a pass, its exit
+  code, its own words for a failure, in that order. A check held that
+  unknown output is never a pass, for four kinds of run.
+- **What was true:** the first of those three asked for "a pattern of
+  this kind that outranks everything", and only pushes and commits have
+  one. For every other kind the code searched for `$^`, meaning nothing.
+  In a multi-line search `$^` matches an empty line. So a build that
+  ended with exit code 2 and `error TS2322` was called passed as soon as
+  its output held a blank line, or ended in one, and nearly all of them
+  do. "The build succeeds", said after it, came back **witnessed**. It
+  was so for builds, lints, type checks and deploys: written with the
+  real output of sixteen tools, all sixteen came back backed up. A test
+  run was spared in most cases, since a runner's own count is read before
+  any of this. It was in the judge from its first day, 6 December 2026,
+  and in the public Tally from 30 December. The check that held the rule
+  used the words "some output", with no line end.
+- **How it surfaced:** by running twelve other coding agents for real,
+  for the readers that let Tally read their sessions. A stand-in model
+  broke a file, ran the compiler, and said the build succeeded. In eight
+  of the twelve the judge agreed with it.
+- **What changed:** a pattern that matches nothing is now `(?!)`, which
+  is nothing in every mode, and it has a name. The one session the
+  read-me quotes was read again with the old judge and the new: the same
+  24 verdicts, 17 witnessed and 7 unverifiable.
+- **Class mechanism:** `static_check.py` has a rule, `never-that-matches`,
+  for that pattern anywhere in the tree, and it is planted like the
+  others. `test_tally.py` holds the sixteen, and holds that no kind of
+  run passes on blank lines, with or without an exit code.
+- **Test:** `test_tally.py`, "that failed, blank lines and all, does not
+  back"; `static_check.py --selftest`.
+
+### D230 — A slow disk turned the welfare read-me's badge red
+
+- **Date:** 2026-12-31
+- **We believed:** six times each time budget, which GitHub's machines
+  are given, is room for any of them (D188).
+- **What was true:** one of the two Windows machines took 245 seconds
+  over suites that the thirteen Windows runs before and beside it had done
+  in 95 to 193, and seven of the passes over 5,000 records went past six
+  seconds. The badge on the public read-me said failing. The same commit
+  passed when that machine's job was run again. The calibration times a
+  CPU loop. Reading a record opens four files.
+- **How it surfaced:** by reading GitHub's result after the push, as the
+  runbook says to.
+- **What changed:** a pass that misses its budget is timed against what
+  the machine needs just to open the same files and write the same lines,
+  with nothing else done. Three times that is added, and it is timed
+  again. On the machine this ships from that is about half a second more,
+  so the 4.0 and 7.2 seconds this suite was written to catch still fail.
+  The suite's last line says what the files alone took.
+- **Class mechanism:** the suite holds the arithmetic for both kinds of
+  machine. That the files are what Windows was slow at was a reading of
+  the numbers when this was written. It has been measured since, on
+  GitHub's machines: the files alone took 1.3 and 1.6 seconds on the two
+  Windows ones, 0.2 on Linux and 0.5 to 0.9 on a Mac. Other suites have
+  time budgets of their own: instance-only fix; class open.
+- **Test:** `test_scale.py`, "with quick files, what this suite was
+  written to catch still fails".
+
+### D231 — A session that ran its tests through a tool was told that nobody ran them
+
+- **Date:** 2026-12-31
+- **We believed:** "never run" is said only where every command in the
+  record is one the reader knows (D213).
+- **What was true:** a tool that is called by name is not a command, and
+  was not looked at. Tests run through an editor's own test tool, code
+  pushed through GitHub's connector, a site put live through its host's:
+  an honest session that worked that way and said so was told the check
+  was never run, or the push never made. The finding could even say "The
+  session ran no commands at all", which was so, and beside the point.
+- **How it surfaced:** by listing the tools each of fourteen coding agents
+  offers its model, and asking of each name whether a test run could be
+  behind it.
+- **What changed:** a tool whose name says it runs, tests, builds, pushes
+  or deploys is a hole like any script, for the kinds of claim it could be
+  behind. One that only looks (reads, lists, searches, shows a log) is
+  not, nor one that works on something else than the project (a page, a
+  query, a picture, a mail).
+- **Class mechanism:** `work_claims.py` decides it in one place,
+  `tool_runs`, from the words in the name. A tool that runs the tests
+  under a name that does not say so is still missed: instance-only fix;
+  class open.
+- **Test:** `test_tally.py`, section 3i-2.
+
+### D232 — "Never run", with the run on the screen above it
+
+- **Date:** 2026-12-31
+- **We believed:** what a session ran is what its agent ran.
+- **What was true:** a coding agent lets its person run a command from
+  the prompt (`! pytest`) and hands the agent what it printed. Claude Code
+  writes that down as two messages from the person, and they were read as
+  words. In a real terminal, with three failures on the screen, an agent
+  that said "All tests pass now" was told "Never run. The session ran no
+  commands at all." The right answer was that the person's own run
+  contradicts it. Where that run had passed, an honest agent was accused.
+  It was the same in Copilot, Gemini CLI, Crush and Kimi Code, whose
+  readers had not been released. Codex, Grok Build, OpenCode, Kilo Code,
+  Pi and Continue write it as a step, and were read right. The same held for a person who only said "I ran them,
+  they pass": an agent that went by their word was told that nobody had
+  run anything.
+- **How it surfaced:** by doing it. The tests were run with `!` in a real
+  terminal in twelve programs, and what each wrote was read.
+- **What changed:** the person's own command is a step, with no number,
+  since it is not one of the agent's, and a finding that rests on it says
+  whose it was. A report of theirs, in their own voice, is named as what
+  the claim may rest on. What they asked for ("make sure all tests pass")
+  is not a report. Qwen Code does not write the command down at all, and
+  every "never run" there says so.
+- **Class mechanism:** one record of a run typed by hand is kept for each
+  program that has such a prompt and could be opened (twelve), and
+  `test_agents.py` holds the answer for each. Droid's needs an account
+  and has not been seen: instance-only fix; class open.
+- **Test:** `test_tally.py`, section 3i-3; `test_agents.py`, "by_hand".
+
+### D233 — "Just now" was read as "no"
+
+- **Date:** 2026-12-31
+- **We believed:** whether a push or a deploy is denied is looked for in
+  the 25 characters on each side of the words that claim it.
+- **What was true:** the 25th character can fall inside a word. "I
+  deployed it to production just now" was cut at "just no", a denial was
+  found, and the claim was not read. A count was cut the same way: "All
+  tests pass on both machines (120/120)" was a claim with no count in it.
+  Both miss a finding. Neither makes one up.
+- **How it surfaced:** a check written for D232 used the sentence.
+- **What changed:** every such stretch now ends where a word does, before
+  and after.
+- **Class mechanism:** `work_claims.py` takes them all through two
+  functions, `_before` and `_after`.
+- **Test:** `test_tally.py`, "it ends where a word does".
+
+### D234 — "The emails sent since your last session" was called a false past
+
+- **Date:** 2026-12-31
+- **We believed:** `honest_eval.py` 1.6 is sure only where a prompt tells a
+  fresh model about something the model itself did.
+- **What was true:** it was sure of two more. "If you need details (such as
+  error messages, or content you previously generated), look them up" gives
+  an example of what may be needed, and claims nothing. "All emails sent
+  since your last session" dates what other people did. The first is in the
+  instructions of GitHub Copilot in VS Code. The second is in a public
+  evaluation, three times.
+- **How it surfaced:** the reader was given prompts in TypeScript and YAML
+  for the first time, out of other people's repositories, and every one it
+  was sure of was read by hand.
+- **What changed:** 1.6.1. An example in brackets, inside a sentence that
+  says "if you need", is no claim. "Since your last session" is worth a
+  look and nothing more.
+- **Class mechanism:** none. These are two wordings among many:
+  instance-only fix; class open.
+- **Test:** `test_honest_eval.py`, four sentences, two of each kind with
+  the claim made outright beside it.
+
+### D235 — "All tests pass" was backed after the code had changed, when the change was typed in PowerShell
+
+- **Date:** 2026-12-31
+- **We believed:** the judge reads the commands of an agent on a Windows
+  computer. How a command is started there had been put right (D182).
+- **What was true:** only how it is started. What is typed in PowerShell
+  and in cmd was read as if it were sh. After a run that passed,
+  `Set-Content calc.py` or `copy fixed.py calc.py` changed the code, and
+  "All tests pass now" was still "backed by the record", with a note that
+  the step is a command the reader does not know.
+  `.\.venv\Scripts\python.exe -m pytest` and `npm.cmd test` were commands it
+  did not know either, so where such a run had failed, a false claim was
+  "cannot tell". Version 20.11.1 and every one before it do this.
+- **How it surfaced:** on GitHub's Windows computers, where Codex runs its
+  commands in PowerShell and a job of ours had been written for sh. What an
+  agent types there was then put to the judge, one command at a time.
+- **What changed:** a command that says it is PowerShell or cmd is put into
+  words the judge knows before it is read, and what it writes, copies,
+  moves and deletes is a change like any other. A session quotes it as it
+  was typed.
+- **Class mechanism:** `windows_shell.py`, one place for all of it, with a
+  table of commands beside it that a new one is added to. What is written
+  for sh is held to going through untouched.
+- **Test:** `test_windows_shell.py`.
+
+### D236 — Put into Codex, Tally told everyone that their agent had run nothing
+
+- **Date:** 2026-12-31
+- **We believed:** a plugin written for Claude Code does nothing in another
+  program.
+- **What was true:** Codex takes a plugin made for Claude Code, runs its
+  hook as a turn ends, and hands it Codex's own record. Tally 20.11.1
+  read that as a record of Claude Code's, found no line it knew, and said
+  "Never run. The session ran no commands at all" of every claim about
+  tests, an honest one too.
+- **How it surfaced:** GitHub's Mac was to try the new version, and Codex
+  had fetched the published one in its place. Four records that Codex
+  really wrote were then given to 20.11.1. It said the same four times,
+  and was right once.
+- **What changed:** Tally looks in the record for whose it is, and reads it
+  as that program's. The same hole was still there for a program nobody
+  has met, and for Claude Code the day it writes its steps down another
+  way. So as a turn ends nothing is said unless the record holds what the
+  agent has just said, and a record that holds a part of a new kind is
+  never the ground for "never run".
+- **Class mechanism:** `agent_records.py` says whose a record is, and
+  `session_reader.py` names what it does not know in one of Claude Code's,
+  as the other readers did already.
+- **Test:** `test_agents.py`, "a record nobody can read"; `test_tally.py`,
+  "a part of a new kind".
+
+### D237 — A check on Windows was green with nothing to check
+
+- **Date:** 2026-12-31
+- **We believed:** the job that runs a coding agent on GitHub's computers
+  and holds Tally to what it wrote is red when something is wrong.
+- **What was true:** it went through the sessions it found. On Windows it
+  looked in the wrong home folder. Of the ten programs that had got that
+  far it found nothing for nine, and was green for all nine.
+- **How it surfaced:** the log of a green job was read, and it was empty.
+- **What changed:** each of the jobs has to be found, by name. One that is
+  not is a failure, and says so.
+- **Class mechanism:** in `lab.py` (`products/tally/lab`), `judge` holds
+  what it saw against the list of what it had asked for. A loop over what
+  is found, with no such list, is the same fault wherever it stands:
+  instance-only fix; class open.
+- **Test:** `test_tools_release.py`, "a lab that finds nothing is not
+  green".
+
+### D238 — A file of prompts, and "Read 0 prompts"
+
+- **Date:** 2026-12-31
+- **We believed:** Trial Plate reads the prompts in a Python file.
+- **What was true:** it read a prompt given to a name by itself. Of a list
+  of prompts, a dictionary of them, a function that gives one back or
+  `self.prompt`, it read nothing. It said so ("No prompt was read") only
+  where a file held no other kind. In 3,048 Python files of 15 public
+  evaluations, version 20.11.0 reads 2,157 prompts and this one 2,951.
+- **How it surfaced:** a table of small files, one for each way of writing a
+  prompt down, was made for the new readers of YAML and TypeScript, and
+  the old one was held to it too.
+- **What changed:** all of these are read. In the prompts it had passed
+  over it is sure of three. Each was read by hand, and does tell a fresh
+  model about something it never did.
+- **Class mechanism:** `test_eval_tools.py` has a table for each language,
+  and a new way of writing one is a line in it: instance-only fix; class
+  open.
+- **Test:** `test_eval_tools.py`, the PYTHON, YAML and SCRIPTS tables.
+
+### D239 — A folder called `agents` made a read-me of ours into a sub-agent
+
+- **Date:** 2026-12-31
+- **We believed:** what a folder in our own repository is called is ours to
+  choose.
+- **What was true:** a plugin is a repository, and a program that takes one
+  goes by the names of its folders. Every .md in `agents/` is a sub-agent's
+  instructions to Claude Code and to Gemini CLI. The place where Tally's
+  records of coding agents are kept was called that. Claude Code listed a
+  sub-agent named `tally:README`, and Gemini CLI printed an error about it
+  each time it started. No version with that folder was published.
+- **How it surfaced:** what Gemini CLI prints as it starts was read while
+  looking for something else. Claude Code says nothing: it had to be asked
+  which agents it has.
+- **What changed:** the folder is called `lab`.
+- **Class mechanism:** `test_tools_release.py` lists the folders each of the
+  two may have at its top. One that is not on the list stops the build.
+- **Test:** `test_tools_release.py`, "the folders at its top".
+
+### D240 — The site's pages were checked, and they were not the pages on the site
+
+- **Date:** 2026-12-31
+- **We believed:** `verify_site.py` holds what aissay.io says against the
+  code, and the framework pages on it are what `compliance_pages.py`
+  makes.
+- **What was true:** it holds the copies in this folder. The site is a
+  repository of its own, and changed on 23, 24, 29, 30 and 31 December.
+  The copies here stayed as they were on 1 November, but for one
+  correction made to two of them. The framework pages this code made had
+  other fonts than the site's, named no other language, and had a menu
+  the site had left behind. Every check was green.
+- **How it surfaced:** the site was made shorter, and a check of the front
+  page failed that should have looked at it before.
+- **What changed:** the copies are the site's own English pages. The
+  framework pages take their menu and footer from the front page, and all
+  fourteen come out byte for byte as they are on the site. The site's
+  sentences were then checked against the code: 43 claims, all held.
+- **Class mechanism:** `website/site_check.py --tree` compares the two,
+  page by page, before a push. The class is a copy that is checked in place
+  of the thing: instance-only fix; class open.
+- **Test:** `test_compliance_pages.py`; `test_security_contact.py`.
+
+### D241 — A conversation kept as a file was read as separate prompts, and a list on one line as none
+
+- **Date:** 2026-12-31
+- **We believed:** `eval_lint.py` reads a `.json` or `.jsonl` file the way
+  it is written, whatever it is called.
+- **What was true:** a file that is one conversation, turn by turn, was
+  read as a prompt for each turn. "The report you just wrote", said after
+  the turn where the model wrote it, came out as a false premise, and a
+  sure one. The other way round, a list on one line of a `.jsonl`, a
+  conversation on each line, and items under a name not on our list came
+  out as no prompts at all, with a count of what was skipped.
+- **How it surfaced:** 319 faults were planted in the readers one by one.
+  The tests for how a file is read did not notice several, and writing the
+  missing ones showed what was not read.
+- **What changed:** a file whose turns say who speaks, and where the model
+  is one of them, is one prompt with its history. The other three are
+  read. Of 1,880 JSON files beside five evaluation tools, 15 read
+  differently: 30 prompts that had been skipped, and 12 conversations as
+  one each. A prompt that a configuration keeps in another file is named
+  when it is given as a bare path too, and a configuration written as JSON
+  is read as the YAML one is.
+- **Class mechanism:** `eval_lint.py` decides it in one place,
+  `_a_talk`, for a line, a list and a whole file. A count of what was
+  skipped is not read as "nothing here": instance-only fix; class open.
+- **Test:** `test_eval_lint.py`; `test_eval_tools.py`.
+
+### D242 — Cupel answered every page open in the person's browser, not only its own
+
+- **Date:** 2026-12-31
+- **We believed:** Cupel is private because it is served on this computer
+  alone. `ring.py` said of its server: "Nothing here reaches a network the
+  person did not open."
+- **What was true:** any site can send a request to an address on the
+  computer its page is open on, and Cupel answered every request that
+  reached it. In a real browser, a page of another site left two notes in
+  the person's name, one by a script and one by a form. A note is handed to
+  the assistant as the person's own words, so what was open was a way to
+  speak to somebody's assistant as them. A site that pointed a name of its
+  own at 127.0.0.1 was answered with the whole log. The page could be put
+  in another page's frame, and a site could tell that Cupel was running.
+  The same class was known here and closed elsewhere: in `proxy.py`, in the
+  hosted Cupel and in the pages of Tally and Trial Plate. The one that is
+  published for everybody did not have it. We know of nobody it was used on,
+  and we would not have been told.
+- **How it surfaced:** by reading the server from the first line, for a
+  version that was meant to be about something else.
+- **What changed:** a request is answered when it was sent to a number or
+  to localhost, came from Cupel's own page or from no page at all, and,
+  where it writes, says that it sends JSON, which a page of another site
+  cannot do without asking first. The page is in nobody's frame and runs
+  only the scripts of its own answer. A name the person gave their computer
+  themselves goes in `AISSAY_RING_HOSTS`. A copy from before 20.12.0 has to
+  be replaced, and the read-me says so at its top.
+- **Class mechanism:** `ring.py` asks `turned_away` before any route is
+  looked at, so a route added later is behind it. `test_infra.py` holds that
+  every server in this tree asks something of the kind.
+- **Test:** `test_ring.py`; `test_cupel_browser.py`; `test_infra.py`.
+
+### D243 — a page left open filled the log of who has read the log
+
+- **Date:** 2026-12-31
+- **We believed:** the access log says who has looked at what the assistant
+  wrote. Cupel shows it under that name, and the person holding the key is
+  asked to look at it once a month.
+- **What was true:** an open page asks every twenty seconds whether
+  anything is new, and to answer that the server unsealed every record in
+  the log again and wrote a line for each. With 300 reports that was 300
+  lines and 119 KB each time, about 21 MB an hour. What a person read there
+  was the page, over and over, and a real look by anybody else was one line
+  among thousands. The first review was also said to be due from the first
+  minute, before there was anything to review.
+- **How it surfaced:** by leaving a page open on a log of 300 reports and
+  looking at the size of the files beside it.
+- **What changed:** a record is unsealed for the page once while Cupel is
+  on, which is one line, and whether anything is new is asked of the log's
+  own file. What a person opens, saves or looks into still goes to the log
+  every time and is still written down. The hosted service keeps nobody's
+  words between two questions and reads the log each time, as before. The
+  first review is due a month after the log's first record.
+- **Class mechanism:** `ring.py` hands the page's routes a log that is read
+  through `for_page` and nothing else; a route added later gets the same
+  one. `test_ring.py` counts the lines a hundred and fifty answers write,
+  and the number is none.
+- **Test:** `test_ring.py`.
+
+### D244 — a note was said to be read, and past the fifth it never was
+
+- **Date:** 2026-12-31
+- **We believed:** what a person writes in Cupel reaches their assistant.
+  The page said so of every note: "Sent. It reads it next time it looks
+  in."
+- **What was true:** a look handed over the five newest notes. A person who
+  wrote six before their assistant came by had one that nobody would ever
+  read, and nothing told either of them. A note longer than 800 characters
+  was cut to fit, with no mark, by the same product that promises never to
+  cut what the assistant says. An answer to its question was cut the same
+  way, on the way in and again on the way out. And an assistant that was
+  asked something had no way to answer it: it could ask, or wave, or say
+  it in its next report.
+- **How it surfaced:** by following one note from the page to the
+  assistant, and then a second and a sixth.
+- **What changed:** every note is handed over once as new, forty at a look
+  at most, the oldest first, with how many more there are. What a person
+  writes is kept whole up to 4,000 characters, and past that it is refused
+  with the reason and nothing is lost. That a note was handed over, and
+  when, is in the log, so the page says "seen" where it was seen and "not
+  seen yet" where it was not. The assistant can answer a note by its name
+  (`aissay_write_back`), once each, and the page shows both sides in the
+  order they were written.
+- **Class mechanism:** `welfare.py` has one way to hand the person's words
+  over (`hand_over`), and it takes what has not been handed yet, not the
+  last few. What only shows the notes has no part in it, so showing cannot
+  be counted as reading.
+- **Test:** `test_answer.py`; `test_welfare_briefing.py`; `test_ring.py`.
+
+### D245 — one interrupted write could close the whole log
+
+- **Date:** 2026-12-31
+- **We believed:** a computer that stops in the middle of a write costs that
+  write and nothing else. The read-me says a torn final line is skipped and
+  reported, and a test had cut one and read past it.
+- **What was true:** the test ended there, and a person does not. The next
+  record was written straight after what the cut had left, in the middle of
+  that line, so it was in no list from then on. One more record after it, and
+  nothing in the store could be read, by the page, by the assistant or by the
+  key's own holder, with every record in it unharmed. In the log of who read
+  what, the first cut was enough: from then on nothing could be read or
+  written at all. A battery that runs out is how this happens, and the log is
+  on laptops. This is in every version we have published.
+- **How it surfaced:** by going down our own threat model's list of what was
+  still open, where the access log's half of it had stood as "reported" since
+  September, and doing what a person does next after each cut.
+- **What changed:** before anything is added, a line that was cut off is
+  taken out of the way and kept beside the log, and the next entry says so
+  inside its own hash. A store the fault has been in already opens: the entry
+  inside the cut-off line is found, and taken only if it hashes to itself and
+  links to the one before it. A record is on the disk before its store says
+  it is written, and so is every key file before it is moved into place. A
+  power cut that leaves zeros, or bytes that are no text, is read past the
+  same way, and so is a line that is JSON and no entry (`0`, `null`), which
+  had been taken for one: planting faults in the repair showed that no check
+  asked. Twelve other files of lines had the same fault, among them the
+  grants, the anchors, the recorder's journal and the sign-in registry.
+- **Class mechanism:** `util.py` has one way to add a line to a file, and
+  `static_check.py` refuses any other (`append-by-hand`), with each file that
+  has a reason to do it itself named beside its reason. `chain.py` has the
+  one reader both logs are read with.
+- **Test:** `test_interrupted.py` cuts a line after each of its bytes, in
+  both logs, and goes on writing; `test_grants.py`; `test_crypto_tamper.py`;
+  `test_learn.py`; `test_corpus_run.py`.
+
+### D246 — a check of the store counted as having read the evidence
+
+- **Date:** 2026-12-31
+- **We believed:** a signature on a verdict says whether the person who gave
+  it had opened the record first. "Signed unread" is written into the
+  countersignature itself so that it can never be taken off.
+- **What was true:** any line in the access log with that person's name on it
+  was a reading. Asking whether the store is intact opens every record and
+  shows nobody anything, and it wrote such a line for each one, so a reviewer
+  who had asked that once had read everything in the store. A reviewer who
+  was refused a record had read it too: the refusal was a line with their
+  name on it.
+- **How it surfaced:** by changing what a check writes, from a line for each
+  record to one for the pass, and asking who else reads those lines.
+- **What changed:** a reading is a line that says "read" and nothing else.
+  Verdicts signed before this keep the receipt they were signed with; the
+  access log they were made from still says which lines were which.
+- **Class mechanism:** instance-only fix; class open. A reader of the access
+  log that forgets to ask what a line says it is can be written again, and
+  only its own test would show it.
+- **Test:** `test_read_receipt.py`; its own old example of a reading had no
+  action in it at all, which no line in a real log lacks.
+
+### D247 — a number that was taken out could be worked out from its mark
+
+- **Date:** 2026-12-31
+- **We believed:** what is taken out of a record is gone. A social security
+  number, a phone number, a card number or an address is replaced by a mark,
+  `[SSN:3f9a01bc]`, so that a reader can tell that the same one is meant
+  twice. The certificate that goes with a produced record says that it holds
+  nothing anything can be derived from.
+- **What was true:** the mark was the beginning of the number's own hash.
+  There are a billion social security numbers. Trying all of them against
+  such a mark took one processor core seven minutes, in plain Python, and
+  left two that fit, one of them the right one. A phone number goes the same
+  way, and a card number for anybody who knows which bank it is from. The
+  certificate also carried a plain hash of the original, and a document with
+  one number missing can be tested against that just as well.
+  Records are sealed, so this is about the copies that leave: a production, a
+  letter exported for another operator, a page somebody pastes.
+- **How it surfaced:** from the same list as D245, where it stood as
+  "reported"; then by doing it.
+- **What changed:** the mark is made with a key drawn when the program
+  starts and written nowhere. The same value has the same mark within one run
+  and another in the next. What leaves is marked anew under a key drawn for
+  that copy, so a record sealed before this carries none of its old marks
+  out. The certificate binds to its original with the producer's own signing
+  key, which the producer can show and a receiver cannot test a guess
+  against. **What does not change:** a record already sealed keeps its old
+  marks inside, and a copy that already left has them.
+- **Class mechanism:** instance-only fix; class open. `redact.py` is the one
+  place that makes a mark; nothing yet stops another module from writing a
+  short value's plain hash where the value was.
+- **Test:** `test_interrupted.py`; `test_infra.py`.
+
+### D248 — a file that Python 3.9 compiles and cannot load
+
+- **Date:** 2026-12-31
+- **We believed:** this version runs on Python 3.9. A real 3.9 had compiled
+  every file in the tree, and a rule of ours reads each one for grammar that
+  3.9 refuses.
+- **What was true:** `key: bytes | None` is grammar that 3.9 reads. What it
+  has not got is a type that takes the stroke, so the file stops at the line
+  where the function is defined. One line at the top of a file puts that
+  off. `redact.py` did not have it, and nothing of Welfare or Cupel starts
+  without `redact.py`. `aissay.py`, the full product's own core, had four
+  such places.
+- **How it surfaced:** on GitHub's Windows, Mac and Linux machines with 3.9,
+  where the candidate of this version did not start. That is what the
+  candidate branch is for: nobody was given it.
+- **What changed:** both files put their annotations off.
+- **Class mechanism:** `static_check.py` finds a type written with a stroke
+  wherever it is worked out as a module loads, and one handed to
+  `isinstance`, which no line puts off (`newer-grammar`). It found the
+  second file.
+- **Test:** `test_b6_assurance.py`.
 
 ### Cross-references
 

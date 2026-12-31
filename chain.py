@@ -71,3 +71,88 @@ def verify_chain(rows, label, problems):
                             f"entry has been altered")
         prev = e["entry_hash"]
     return prev
+
+
+# -- lines that a computer did not finish writing (20.13.0, D245) ----------
+#
+# A file of entries is added to, a line at a time, and a computer can stop
+# in the middle of one. What is left is the beginning of a line. The rule
+# for reading is that such a line costs itself: what stands before it and
+# what comes after it are entries, and hold or fail as entries.
+
+def is_entry(e) -> bool:
+    """Whether what a line holds is an entry of a chain: it says what stands
+    before it and what it hashes to. `0`, `null` and somebody's `{"a": 1}`
+    are JSON too, and were taken for one."""
+    return isinstance(e, dict) and isinstance(e.get("prev_hash"), str) and isinstance(e.get("entry_hash"), str)
+
+
+def after_torn(line: str, tip: str | None = None) -> dict | None:
+    """The whole entry at the end of a line that begins with a torn one, or
+    None. Until 20.13.0 the entry after an interrupted write went on in the
+    middle of its line, and so it is in stores that were written to since.
+    Taken only where it hashes to itself and, given `tip`, links to it: no
+    torn text does that by chance, and nothing else is taken."""
+    read, at = json.JSONDecoder().raw_decode, line.find("{", 1)
+    while at > 0:
+        try:
+            e, end = read(line, at)
+        except ValueError:
+            e, end = None, 0
+        if isinstance(e, dict) and not line[end:].strip() and tip in (None, e.get("prev_hash")) \
+                and e.get("entry_hash") == _sha(_canonical({k: v for k, v in e.items() if k not in ("entry_hash", "actor_sig")})):
+            return e
+        at = line.find("{", at + 1)
+    return None
+
+
+def read_entries(text: str) -> dict:
+    """What a file of entries holds, in its order: {"entries", "joined",
+    "torn", "unreadable"}. `joined` counts the entries found behind a torn
+    line, `torn` says that the last line is one and nothing came after it,
+    and `unreadable` numbers any other line that is no entry. Such a line is
+    not an interrupted write: the caller decides what it is."""
+    lines = [(n, l) for n, l in enumerate(text.splitlines(), 1) if l.strip()]
+    out, joined, torn, unreadable = [], 0, False, []
+    for i, (n, l) in enumerate(lines):
+        try:
+            e = json.loads(l)
+        except ValueError:
+            e = None
+        if is_entry(e):
+            out.append(e)
+            continue
+        after = after_torn(l, out[-1]["entry_hash"] if out else GENESIS)
+        if after is not None:
+            joined += 1
+            out.append(after)
+        elif i == len(lines) - 1:
+            torn = True
+        else:
+            unreadable.append(n)
+    return {"entries": out, "joined": joined, "torn": torn, "unreadable": unreadable}
+
+
+def verify_lines(text: str) -> dict:
+    """A log whose every line names the hash of the line before it (`prev`):
+    who was given access, who tried to open the store. Read as lines, so a
+    line cut off as it was written is counted and is not a break.
+
+    Two programs can add to such a log in the same moment, and then both
+    name the same line. That is not a removal, so what is asked of a line is
+    that it names one that stands before it. A line taken out, from the
+    middle or from the beginning, or changed, is named by the next one and
+    is not there. LIMIT: lines taken off the END leave nothing behind that
+    names them, and no check of this file alone can show that."""
+    seen, cut, at = set(), [], 0
+    for at, line in enumerate([l for l in text.splitlines() if l.strip()], 1):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            e = None
+        if not isinstance(e, dict):
+            cut.append(at)
+        elif (e.get("prev") or "") not in (seen or {""}) and not (e.get("prev") == "" and at <= 2):
+            return {"intact": False, "entries": at, "broke_at": at - 1, "cut_off": cut}
+        seen.add(_sha(line.encode("utf-8")))
+    return {"intact": True, "entries": at, "cut_off": cut}

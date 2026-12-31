@@ -74,7 +74,7 @@ UTC = datetime.timezone.utc
 # the whole cryptography library. On iOS that library is 3.4.8, from 2021,
 # because nothing newer builds there. A SHA-256 should not need it. See
 # D50.
-from chain import GENESIS, _sha, _canonical, verify_chain    # noqa: F401
+from chain import GENESIS, _sha, _canonical, after_torn, is_entry, read_entries, verify_chain, verify_lines    # noqa: F401
 
 # What a record declares itself to be, evidence-wise. Imported rather than
 # spelled out here so the vocabulary lives in one file and a rename is one
@@ -357,12 +357,17 @@ class SecureStore:
                 f"next copy lands inside it. If this is a new store, make it "
                 f"explicitly:  python3 -c \"from store import SecureStore; "
                 f"SecureStore('{self.dir}', create=True)\"")
-        self.dir.mkdir(exist_ok=True)
+        # A NEW STORE IS ITS OWNER'S ALONE (20.13.0). The keys always were.
+        # The chain and the access log held no content and were readable by
+        # anybody with an account on the computer: when things happened, and
+        # the reasons people gave for reading. An existing store is left as
+        # its operator set it.
+        self.dir.mkdir(mode=0o700, exist_ok=True)
         self.chain_path = self.dir / "chain.jsonl"
         self.access_path = self.dir / "access.jsonl"
         self.keys_path = self.dir / "keys.json"
         self.blobs = self.dir / "blobs"
-        self.blobs.mkdir(exist_ok=True)
+        self.blobs.mkdir(mode=0o700, exist_ok=True)
         self.actor = actor or getpass.getuser()
         # The actor is whatever the caller typed, or the OS username. That is
         # a claim about who is reading, not proof of it — and in a store whose
@@ -603,7 +608,7 @@ class SecureStore:
                 f"generate a new key over them: it would decrypt nothing. "
                 f"Restore the key, or open the store with its provider.")
         key = AESGCM.generate_key(bit_length=256)
-        kf.write_bytes(base64.urlsafe_b64encode(key))
+        util.write_whole(kf, base64.urlsafe_b64encode(key))      # the owner's alone from the moment it exists, and on the disk
         util.protect_file(kf)
         print(f"[store] generated master key at {kf} — back this up, losing it loses everything")
         return key
@@ -646,7 +651,7 @@ class SecureStore:
         try:
             prev = ""
             if p.exists():
-                lines = [l for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+                lines = [l for l in p.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip()]
                 if lines:
                     prev = hashlib.sha256(lines[-1].encode()).hexdigest()
             entry = {
@@ -661,8 +666,7 @@ class SecureStore:
                          "obtain. No passphrase or derivative of one is "
                          "stored here."),
             }
-            with p.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(entry, sort_keys=True) + "\n")
+            util.add_line(p, json.dumps(entry, sort_keys=True))
             util.protect_file(p)
         except Exception as e:                           # noqa: BLE001
             # Logging must never block a legitimate unlock — but it must not
@@ -783,7 +787,7 @@ class SecureStore:
         key = AESGCM.generate_key(bit_length=256)
         salt, nonce = os.urandom(16), os.urandom(12)
         ct = AESGCM(_derive(salt)).encrypt(nonce, key, b"aissay-mk")
-        kf.write_bytes(base64.urlsafe_b64encode(salt + nonce + ct))
+        util.write_whole(kf, base64.urlsafe_b64encode(salt + nonce + ct))
         util.protect_file(kf)
         print(f"[store] generated a master key wrapped under your passphrase "
               f"at {kf}.\n         Losing the passphrase loses the store; "
@@ -878,7 +882,7 @@ class SecureStore:
                              "over them")
         key = AESGCM.generate_key(bit_length=256)
         doc = self._kms_wrap_doc(key, secrets.token_hex(16))
-        kf.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+        util.write_whole(kf, json.dumps(doc, indent=2))
         util.protect_file(kf)
         self._log_unlock(True, "kms:created")
         return key
@@ -917,7 +921,7 @@ class SecureStore:
         dk = Scrypt(salt=salt, length=32, n=2 ** 15, r=8, p=1).derive(
             pw.encode())
         blob = salt + nonce + AESGCM(dk).encrypt(nonce, key, b"aissay-mk")
-        wrapped.write_bytes(base64.urlsafe_b64encode(blob))
+        util.write_whole(wrapped, base64.urlsafe_b64encode(blob))
         util.protect_file(wrapped)
         # Verify before touching the original. A wrap that cannot be read
         # back is worse than no wrap: it looks done and locks the store.
@@ -1004,10 +1008,12 @@ class SecureStore:
         # renamed it into place, and the other's `os.replace` raised
         # FileNotFoundError on a file that had just been moved out from
         # under it. Reproduced with three concurrent writers. See D75.
-        tmp = self.keys_path.with_suffix(f".json.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(k, indent=2), encoding="utf-8")
-        util.protect_file(tmp)
-        os.replace(tmp, self.keys_path)
+        # AND ON THE DISK BEFORE IT IS MOVED (20.13.0). A process that is
+        # stopped was provided for; a computer whose power goes was not. The
+        # move can reach the disk before what was moved does, and then every
+        # record's key is an empty file.
+        util.write_whole(self.keys_path, json.dumps(k, indent=2))
+        util.protect_file(self.keys_path)
         # the registry this process just wrote is the registry it will read
         # next; another process's write changes the file key and re-reads
         self._keys_cache = (self._fkey(self.keys_path), dict(k))
@@ -1029,8 +1035,9 @@ class SecureStore:
         mean, and a ceremony's first act is to write that down."""
         if isinstance(e, str):
             return {"wrapped": e, "key_id": None, "blob": f"{run_id}.bin"}
+        # (the registry names files in one folder, and only there)
         return {"wrapped": e["wrapped"], "key_id": e.get("key_id"),
-                "blob": e.get("blob") or f"{run_id}.bin"}
+                "blob": util.as_name(e.get("blob") or f"{run_id}.bin", "the file of a record in this store", 260)}
 
     def _master_for(self, declared: str | None) -> bytes:
         """The key a record DECLARES it is wrapped under. Never a guess."""
@@ -1072,10 +1079,8 @@ class SecureStore:
         return st
 
     def _write_state(self, st: dict) -> None:
-        tmp = self._state_path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(st, indent=2), encoding="utf-8")
-        util.protect_file(tmp, quiet=True)
-        os.replace(tmp, self._state_path)
+        util.write_whole(self._state_path, json.dumps(st, indent=2))
+        util.protect_file(self._state_path, quiet=True)
 
     def _check_key_declaration(self) -> None:
         """Refuse a key this store does not declare. A retired key — from a
@@ -1200,18 +1205,18 @@ class SecureStore:
         name = self.key_provider
         p = self._next_key_path()
         if name == "disk":
-            p.write_bytes(base64.urlsafe_b64encode(key))
+            util.write_whole(p, base64.urlsafe_b64encode(key))
         elif name == "passphrase":
             from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
             salt, nonce = os.urandom(16), os.urandom(12)
             dk = Scrypt(salt=salt, length=32, n=2 ** 15, r=8, p=1).derive(
                 self._passphrase.encode())
-            p.write_bytes(base64.urlsafe_b64encode(
+            util.write_whole(p, base64.urlsafe_b64encode(
                 salt + nonce + AESGCM(dk).encrypt(nonce, key, b"aissay-mk")))
         elif name == "kms":
             cur = self._kms_doc(self._current_key_path())
-            p.write_text(json.dumps(self._kms_wrap_doc(key, cur["store_id"]),
-                                    indent=2), encoding="utf-8")
+            util.write_whole(p, json.dumps(
+                self._kms_wrap_doc(key, cur["store_id"]), indent=2))
         else:
             return                        # env: never written here
         util.protect_file(p, quiet=True)
@@ -1297,9 +1302,7 @@ class SecureStore:
                                "composition": {"scheme": "single"}},
                    "new_key": {"key_id": new_id,
                                "composition": {"scheme": "single"}}}
-            tmp = self._ceremony_path.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(cer, indent=2), encoding="utf-8")
-            os.replace(tmp, self._ceremony_path)
+            util.write_whole(self._ceremony_path, json.dumps(cer, indent=2))
             self._append({"type": "key_ceremony", **cer})
             self._next_master = nk
             return cer
@@ -1615,23 +1618,76 @@ class SecureStore:
         self._status_cache = None
         return out
 
+    # -- a write the computer did not finish (20.13.0, D245) ----------------
+    #
+    # A line that was cut off at the end of the chain was read past, on
+    # purpose, so that one interrupted write would not lock every record.
+    # The next write then went on in the middle of that line. So the first
+    # record after a crash was in no list, and the one after it left a
+    # malformed line behind it, after which nothing in the store could be
+    # read at all. In the access log the first was already enough.
+    #
+    # So before anything is added, what was cut off is taken out of the way
+    # and kept beside the log, and the next entry says that it was, inside
+    # its own hash. And a line this fault has already joined is taken apart
+    # when it is read (`chain.after_torn`).
+    #
+    # Everywhere else a cut-off line is only ended (`util.add_line`). Taking
+    # it out shortens the file, and that is for whoever holds the write lock.
+
+    def _set_aside(self, path: pathlib.Path) -> dict | None:
+        """Under the write lock, before a line is added to `path`. None when
+        the file ends in a whole entry, which is nearly always; else what
+        was set aside: {"bytes", "sha256"}. The last line is read, and not
+        only the end of it: a computer whose power went can leave a file as
+        long as it should be, with nothing in the end of it."""
+        try:
+            with path.open("rb+") as f:
+                size = at = f.seek(0, 2)
+                tail = b""
+                while at and b"\n" not in tail.rstrip(b"\r\n"):
+                    step = min(at, 65536)
+                    at -= step
+                    f.seek(at)
+                    tail = f.read(step) + tail
+                torn = tail[tail.rstrip(b"\r\n").rfind(b"\n") + 1:]
+                if not torn.strip(b"\r\n"):
+                    return None
+                text = torn.decode("utf-8", "replace")
+                try:
+                    whole = is_entry(json.loads(text))
+                except ValueError:
+                    whole = after_torn(text) is not None
+                if whole:
+                    if torn[-1:] != b"\n":               # only the end of its line was missing
+                        f.seek(0, 2)
+                        f.write(b"\n")
+                    return None
+                note = {"bytes": len(torn), "sha256": _sha(torn)}
+                with util.open_own(path.with_suffix(".torn.jsonl")) as side:
+                    side.write((json.dumps({"at": _now(), "log": path.name, **note,
+                                            "base64": base64.b64encode(torn).decode()}) + "\n").encode("ascii"))
+                    util.on_disk(side)
+                f.truncate(size - len(torn))
+                util.on_disk(f)
+                return note
+        except FileNotFoundError:
+            return None
+
     def _parse_entries(self) -> list:
         self._torn_tail = False
+        self._joined = 0
         type(self)._parse_count += 1
         self._parse_count = type(self)._parse_count
         if not self.chain_path.exists():
             return []
-        lines = [l for l in self.chain_path.read_text(encoding="utf-8").splitlines() if l.strip()]
-        out = []
-        for i, l in enumerate(lines):
-            try:
-                out.append(json.loads(l))
-            except json.JSONDecodeError:
-                if i == len(lines) - 1:
-                    self._torn_tail = True
-                    break
-                raise
-        return out
+        # (what a power cut leaves need not be text, and is then no entry)
+        r = read_entries(self.chain_path.read_text(encoding="utf-8", errors="replace"))
+        if r["unreadable"]:
+            raise ValueError(f"INTEGRITY FAILURE: line {r['unreadable'][0]} of {self.chain_path.name} is no entry, and "
+                             f"entries follow it. An interrupted write does not leave that; something else wrote there")
+        self._torn_tail, self._joined = r["torn"], r["joined"]
+        return r["entries"]
 
     def _tip(self) -> str:
         if self._chain_tip_cache is None:
@@ -1641,6 +1697,11 @@ class SecureStore:
 
     def _append(self, entry: dict) -> dict:
         with self._lock():
+            if self._fsize(self.chain_path) != getattr(self, "_chain_size", -1):
+                torn = self._set_aside(self.chain_path)
+                if torn:
+                    entry["after_torn"] = torn
+                    self._chain_tip_cache = None
             entry["prev_hash"] = self._tip()
             entry["entry_hash"] = _sha(_canonical({k: v for k, v in entry.items() if k != "entry_hash"}))
             # THE CACHE FOLLOWS THE APPEND. Every put re-parsed the whole
@@ -1654,8 +1715,9 @@ class SecureStore:
             pre = self._fkey(self.chain_path)
             cached = getattr(self, "_entries_cache", None)
             line = json.dumps(entry, default=str)
-            with self.chain_path.open("a", encoding="utf-8") as f:
-                f.write(line + "\n")
+            with util.open_own(self.chain_path) as f:
+                f.write((line + "\n").encode("utf-8"))
+                util.on_disk(f)                          # sealed means it is on the disk, not on its way there
             self._chain_tip_cache = entry["entry_hash"]
             self._chain_size = self._fsize(self.chain_path)
             if cached is not None and cached[0] == pre and pre is not None:
@@ -1675,15 +1737,25 @@ class SecureStore:
         if self._access_tip_cache is None:
             self._access_tip_cache = GENESIS
             if self.access_path.exists():
-                lines = [l for l in self.access_path.read_text(encoding="utf-8").splitlines() if l.strip()]
-                if lines:
-                    self._access_tip_cache = json.loads(lines[-1])["entry_hash"]
+                lines = [l for l in self.access_path.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip()]
+                if lines:                                # the last of them is an entry: `_set_aside` has seen to that
+                    try:
+                        last = json.loads(lines[-1])
+                    except ValueError:                   # behind a line that was cut off, as an older version left it
+                        last = after_torn(lines[-1])
+                    self._access_tip_cache = last["entry_hash"]
         return self._access_tip_cache
 
-    def _log_access(self, action, run_id, note=""):
+    def _log_access(self, action, run_id, note="", **more):
         with self._lock():
+            torn = None
+            if self._fsize(self.access_path) != getattr(self, "_access_size", -1):
+                torn = self._set_aside(self.access_path)
+                if torn:
+                    self._access_tip_cache = None
             e = {"at": _now(), "actor": self.actor, "action": action,
                  "run_id": run_id, "note": note, "prev_hash": self._access_tip(),
+                 **({"after_torn": torn} if torn else {}), **more,
                  "actor_attribution": ("signed" if self._identity_key
                                        else "self-asserted"),
                  # Why this read is unattributed, when it is. "declined"
@@ -1728,8 +1800,8 @@ class SecureStore:
                 from attest import _b64
                 e["actor_sig"] = _b64(
                     self._identity_key.sign(e["entry_hash"].encode()))
-            with self.access_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(e) + "\n")
+            with util.open_own(self.access_path) as f:
+                f.write((json.dumps(e) + "\n").encode("utf-8"))
             self._access_tip_cache = e["entry_hash"]
             self._access_size = self._fsize(self.access_path)
 
@@ -1744,6 +1816,11 @@ class SecureStore:
         # See D69 and evidence_grade.py.
         evidence_grade.require(record)
         run_id = record["run_id"]
+        # A NAME BECOMES A FILE'S NAME. Every source here mints its own, so
+        # nothing is known to have sent a bad one, and a store that puts a
+        # record wherever its name says is one import away from it (threat
+        # model, 20; 20.13.0).
+        util.as_name(run_id, "a record's name")
         # ONE CRITICAL SECTION FOR THE WHOLE WRITE.
         #
         # The lock used to be taken inside `_append` alone, so the chain was
@@ -1782,9 +1859,7 @@ class SecureStore:
         dek = AESGCM.generate_key(bit_length=256)
         nonce = secrets.token_bytes(12)
         ct = AESGCM(dek).encrypt(nonce, plaintext, run_id.encode())
-        blob_tmp = self.blobs / f"{run_id}.bin.tmp"
-        blob_tmp.write_bytes(nonce + ct)
-        os.replace(blob_tmp, self.blobs / f"{run_id}.bin")
+        util.write_whole(self.blobs / f"{run_id}.bin", nonce + ct)
 
         self._ensure_declared()
         keys = self._keys()
@@ -2224,8 +2299,27 @@ class SecureStore:
                             "interrupted; the last append may not have been recorded")
 
         access_rows = self.access_log()
+        if self._access_read["torn"]:
+            problems.append("access log has a torn (incomplete) final line — a write was "
+                            "interrupted; the last read may not have been recorded")
+        for n in self._access_read["unreadable"]:
+            problems.append(f"line {n} of the access log is no entry, and entries follow it")
+        # who tried to open the store: a log of its own, and until 20.13.0
+        # nothing read it back
+        opened = self.dir / "unlock_attempts.jsonl"
+        unlocks = verify_lines(opened.read_text(encoding="utf-8", errors="replace")) if opened.exists() else None
+        if unlocks and not unlocks["intact"]:
+            problems.append(f"the log of who tried to open this store: line {unlocks['broke_at'] + 1} names a line "
+                            f"that is not there. A line before it was taken out or changed")
         self._verify_chain(access_rows, "access", problems)
         sigs = access_signature_summary(access_rows, problems)
+        # A write that the computer did not finish, and that was set aside
+        # since. Said, and not a fault: the entry that names it is sealed,
+        # and what was cut off is beside the log (D245).
+        cut = [{"log": log, "entry": i, **e["after_torn"]}
+               for log, rows in (("chain", entries), ("access", access_rows))
+               for i, e in enumerate(rows) if isinstance(e.get("after_torn"), dict)]
+        joined = getattr(self, "_joined", 0)
 
         checked = 0
         status = self._status_map(entries)
@@ -2247,14 +2341,6 @@ class SecureStore:
                 # audit it exists to support. The read is still logged,
                 # exactly as before, because it still happened.
                 self._plaintext(e["run_id"], cur)
-                # Its own action, not "read". The store decrypted the
-                # record and threw it away; nobody saw content. Logging it
-                # as a read made every pack count the store's self-checks
-                # among the reads a policy governs, which is how a control
-                # ends up reading "partially evidenced" forever because of
-                # work nobody did.
-                self._log_access("verify_read", e["run_id"],
-                                 "integrity verification")
                 checked += 1
             except Exception as ex:
                 # An exception with no message printed "run_x: " and
@@ -2266,8 +2352,24 @@ class SecureStore:
                     f"sealing, or its key is wrong")
                 problems.append(f'{e["run_id"]}: {_why}')
 
+        # Its own action, not "read". The store decrypted each record and
+        # threw it away; nobody saw content. Logging it as a read made every
+        # pack count the store's self-checks among the reads a policy
+        # governs, which is how a control ends up reading "partially
+        # evidenced" forever because of work nobody did.
+        #
+        # AND ONE LINE FOR THE WHOLE OF IT (20.13.0). It was a line for each
+        # record, so checking a store of 5,000 wrote 5,000 lines, and the log
+        # of who has read what filled with nobody. The line says how many
+        # were opened, and as of which entry of the chain, which is what a
+        # line each said between them.
+        if checked:
+            self._log_access("verify_read", "*", "integrity verification",
+                             records=checked, as_of=tip)
         return {"entries": len(entries), "records_verified": checked,
                 "chain_tip": tip, "intact": not problems, "problems": problems,
+                "interrupted_writes": cut, "joined_lines": joined,
+                **({"unlock_log": unlocks} if unlocks else {}),
                 "access_signatures": sigs}
 
     # -- listing / export -------------------------------------------------
@@ -2297,16 +2399,28 @@ class SecureStore:
             recs.append(self.get(row["run_id"], reason="export"))
         (d / "records.json").write_text(json.dumps(recs, indent=2, default=str), encoding="utf-8")
         util.protect_file(d / "records.json")
-        (d / "chain.jsonl").write_text(self.chain_path.read_text(encoding="utf-8") if self.chain_path.exists() else "", encoding="utf-8")
-        (d / "access.jsonl").write_text(self.access_path.read_text(encoding="utf-8") if self.access_path.exists() else "", encoding="utf-8")
+        # the chain as it is on the disk, unless a line of it was joined to a torn one (D245): then as it reads, entry by entry
+        self._entries()
+        (d / "chain.jsonl").write_text("".join(json.dumps(e, default=str) + "\n" for e in self._entries()) if getattr(self, "_joined", 0) or self._torn_tail
+                                       else self.chain_path.read_text(encoding="utf-8") if self.chain_path.exists() else "", encoding="utf-8")
+        # the log of reads as it is, byte for byte: one spoiled line in it (`verify` names it) must not keep a customer from leaving
+        (d / "access.jsonl").write_bytes(self.access_path.read_bytes() if self.access_path.exists() else b"")
         self._log_access("export", "*", f"{len(recs)} records")
         return d, len(recs)
 
     def access_log(self, run_id=None):
+        """Who did what, oldest first; for one record, what touched it, a
+        check of the whole store among them (its entry names no record and
+        says how many it opened)."""
+        self._access_read = {"torn": False, "unreadable": []}
         if not self.access_path.exists():
             return []
-        rows = [json.loads(l) for l in self.access_path.read_text(encoding="utf-8").splitlines() if l.strip()]
-        return [r for r in rows if run_id is None or r["run_id"] == run_id]
+        # A line that is no entry is passed over and not hidden: `verify`
+        # names it, and the entry after it does not link. A log of who read
+        # what must not be able to stop anybody from reading it.
+        r = self._access_read = read_entries(self.access_path.read_text(encoding="utf-8", errors="replace"))
+        return [e for e in r["entries"] if run_id is None or e["run_id"] == run_id
+                or (e["run_id"] == "*" and e["action"] == "verify_read")]
 
 
 def main(argv=None):

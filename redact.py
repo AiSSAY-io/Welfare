@@ -23,7 +23,8 @@ sufficient for privileged material — the real control is that records stay
 inside the customer's environment.
 """
 
-import re, hashlib
+from __future__ import annotations
+import re, hashlib, hmac, secrets
 
 PATTERNS = [
     ("EMAIL",    re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]{2,}\b")),
@@ -57,8 +58,43 @@ def _luhn_ok(digits: str) -> bool:
     return total % 10 == 0
 
 
+# WHAT WAS TAKEN OUT MUST NOT BE IN WHAT IS LEFT (20.13.0, D247).
+#
+# The mark that stands in a value's place, `[SSN:3f9a01bc]`, is there so that
+# a reader can tell that the same number is meant twice. It was the beginning
+# of the value's own hash. There are a billion social security numbers, and
+# trying every one of them against such a mark takes minutes, so the mark was
+# the number for anybody who cared to work it out: a phone number and a card
+# number the same way.
+#
+# So the mark is made with a key that this program draws when it starts, that
+# is written nowhere and goes when the program ends. The same value has the
+# same mark within one run of the program, and in another run another.
+_KEY = secrets.token_bytes(32)
+_MARK = re.compile(r"\[(EMAIL|SSN|CARD|IBAN|APIKEY|PHONE|LONGID):[0-9a-f]{8}\]")
+
+
+def _mark(label: str, value: str, key: bytes) -> str:
+    return f"[{label}:{hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:8]}]"
+
+
+def remark(obj, key: bytes | None = None):
+    """The same text with every mark in it made anew, under a key drawn for
+    this call alone. For what leaves: a record sealed before 20.13.0 still
+    carries the old marks, and its copy must not. Two equal marks stay equal."""
+    key = key or secrets.token_bytes(32)
+    if isinstance(obj, str):
+        return _MARK.sub(lambda m: _mark(m.group(1), m.group(0), key), obj)
+    if isinstance(obj, (list, tuple)):
+        return [remark(x, key) for x in obj]
+    if isinstance(obj, dict):
+        return {remark(k, key) if isinstance(k, str) else k: remark(v, key) for k, v in obj.items()}
+    return obj
+
+
 def scrub(text: str):
-    """Replace matches with a stable token. Returns (clean_text, counts)."""
+    """Replace matches with a mark that is the same for the same value, for
+    as long as this program runs. Returns (clean_text, counts)."""
     if not isinstance(text, str):
         return text, {}
     counts = {}
@@ -67,8 +103,7 @@ def scrub(text: str):
             if label == "CARD" and not _luhn_ok(re.sub(r"\D", "", m.group(0))):
                 return m.group(0)          # digits, but not a card number
             counts[label] = counts.get(label, 0) + 1
-            h = hashlib.sha256(m.group(0).encode()).hexdigest()[:8]
-            return f"[{label}:{h}]"
+            return _mark(label, m.group(0), _KEY)
         text = rx.sub(sub, text)
     return text, counts
 

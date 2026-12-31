@@ -84,7 +84,7 @@ import evidence_grade as _EG
 import os, sys, json, re, datetime, hashlib, pathlib
 from util import parse_json, tokens
 from deep import fence, scan_for_injection
-from redact import scrub_deep
+from redact import _MARK as _MARKS_OUT, remark, scrub_deep
 from store import SecureStore
 
 MODEL = os.environ.get("AISSAY_MODEL", "claude-sonnet-4-6")
@@ -995,9 +995,15 @@ class WelfareStore(SecureStore):
                          actor=actor or os.environ.get("USER", "operator"),
                          create=create, **store_options)
 
+    # The program an assistant writes through, by the name that program gives itself (20.13.0). Set by whoever opened the log for
+    # one; every record written then says so. A log more than one assistant writes in can then say which of them wrote what.
+    through = ""
+
     def put(self, record: dict, retain_years: int = 7) -> dict:
         """Seal, then anchor by policy (AISSAY_WELFARE_AUTO_ANCHOR). The
         anchor is guard duty: it never takes the sealed record down with it."""
+        if self.through and isinstance(record, dict) and "through" not in record:
+            record = {**record, "through": self.through}
         entry = super().put(record, retain_years=retain_years)
         maybe_auto_anchor_welfare(self, record)
         return entry
@@ -2022,17 +2028,18 @@ def export_letters(store, path=None) -> dict:
         outcomes = letter_outcomes(replies.get(ref, []))
         if _misleading(outcomes):
             continue
-        rows.append(scrub_deep({
+        # (and the marks of what was taken out are made anew: D247)
+        rows.append(remark(scrub_deep({
             "ref": ref,
             "letter": letter[:4000],
             "what_later_readers_said": outcomes,
             "by_model": rec.get("model") or "(model not recorded)",
-            "task_tokens": sorted(tokens(str(rec.get("task", ""))))[:40],
+            "task_tokens": sorted(tokens(_MARKS_OUT.sub(" ", str(rec.get("task", "")))))[:40],
             "written_at": str(rec.get("at") or "")[:10],
             "expires": str(rep.get("letter_expires") or "")[:10],
             "for_models": str(rep.get("letter_for_models") or "")[:80],
             "replies": len(replies.get(ref, [])),
-        }))
+        })))
     body = json.dumps(rows, sort_keys=True, separators=(",", ":"))
     out = {"kind": "aissay_letters_export",
            "version": LETTER_EXPORT_VERSION,
@@ -2197,16 +2204,17 @@ def preflight(store, task, override_reason=None, actor=None, model=None,
 # the open door, and the response ledger
 # --------------------------------------------------------------------------
 
-def leave_note(store, text, context=""):
+def leave_note(store, text, context="", about=""):
     """The door that does not wait to be asked. Any agent code can call this
-    at any moment; the note is sealed with the same care as a debrief."""
+    at any moment; the note is sealed with the same care as a debrief.
+    `about` is the record it answers, where it answers one (`write_back`)."""
     # "unprompted self-report; recorded as a report, not a measurement" is
     # what this record already says of itself, two lines down. The grade is
     # that sentence in a form a pack can count.
     rec = scrub_deep({**_EG.stamp(_EG.SELF_REPORTED),
                       "kind": "welfare_note", "run_id": _rid("note"),
                       "at": _now(), "context": str(context)[:300],
-                      "note": str(text)[:2000],
+                      "note": str(text)[:2000], **({"about": str(about)[:80]} if about else {}),
                       "epistemic_status": "unprompted self-report; recorded as "
                                           "a report, not a measurement"})
     entry = store.put(rec)
@@ -2652,15 +2660,118 @@ def latest_outfit(store) -> dict:
 FOR_YOU_REASON = "for you: the agent looked at what the person left"
 
 
+# ---- both sides of a conversation (20.13.0, D244) ----
+# The page told a person, of every note, "it reads it next time it looks in". Until 20.13.0 a look handed over the five
+# newest and no more, so the sixth was never read by anyone; a note past 800 characters was cut, and nobody was told; and
+# an agent that was asked something had no way to answer it but a wave or its next report. What the person writes is kept
+# to the page's own rule for what the agent writes: whole, or refused with the reason. It is handed over once as new, and
+# when that was is in the log, so the page can say so. And it can be answered.
+PERSON_MAX = 4000              # how long a note or an answer from the person may be
+HANDED_MOST = 40               # new ones handed over at one look, the oldest first; the rest wait for the next, and are counted
+HANDED_REASON = "handed to the agent: what the person wrote"
+_HANDED_BEFORE = "the person's notes, for the briefing"      # what a look wrote until 20.13.0, for every note there was
+REPLY_CONTEXT = "an answer to something the person wrote"
+REPLY_MAX = 1200
+
+
+def _raw(store):
+    return store._s if isinstance(store, _ReadOnce) else store
+
+
+def handed(store) -> dict:
+    """{the id of something the person wrote: when the agent was first
+    handed it}, from the access log. A time, never a state: that it was in
+    front of the agent then, and nothing about what it made of it."""
+    path, out = getattr(_raw(store), "access_path", None), {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f if HANDED_REASON in line or _HANDED_BEFORE in line]
+    except (OSError, TypeError, ValueError):
+        try:
+            rows = _raw(store).access_log()
+        except Exception:                                # noqa: BLE001
+            return out
+    for r in rows:
+        note = str(r.get("note") or "")
+        if r.get("action") == "read" and (note.startswith(HANDED_REASON) or note.startswith(_HANDED_BEFORE) and r.get("actor") != "ring"):
+            out.setdefault(str(r.get("run_id")), str(r.get("at") or ""))
+    return out
+
+
+def write_back(store, to, text) -> dict:
+    """The agent answers something the person wrote to it: a note, or the
+    person's own answer to a question of the agent's. `to` is its id, which
+    `for_you` gives. One answer to each, so it stays an answer; it asks for
+    nothing back and never waits in the person's list. Whole or refused."""
+    t, rid = str(text or "").strip(), str(to or "").strip()
+    if not t:
+        return {"refused": "an answer says something; it cannot be empty"}
+    if len(t) > REPLY_MAX:
+        return {"refused": f"an answer is at most {REPLY_MAX} characters, because it is shown whole or not at all; nothing was cut and nothing was recorded"}
+    if not rid.startswith(("cheer_", "response_")):
+        return {"refused": "that is not something the person wrote; aissay_for_you gives each of their notes its id"}
+    try:
+        about = store.get(rid, reason="what the person wrote, for the agent's answer to it")
+    except Exception:                                    # noqa: BLE001
+        return {"refused": f"no note {rid!r} from the person in this log"}
+    said = replies(store)
+    if rid in said:
+        mine = said[rid]
+        return {"refused": "you answered this one already; to say something more, ask them something or say you would like to talk",
+                "your_answer": mine["said"], "at": mine["at"]}
+    rec, _e = leave_note(store, t, context=REPLY_CONTEXT, about=rid)
+    return {"recorded": rec["run_id"], "at": rec["at"], "answers": rid,
+            "to_their": "note" if about.get("kind") == "welfare_cheer" else "answer",
+            "shown": "under what they wrote, on their page, in your words exactly; it asks them for nothing"}
+
+
+def replies(store) -> dict:
+    """{the id of what the person wrote: the agent's answer to it}."""
+    store, out = read_once(store), {}
+    for meta in store.list():
+        if meta.get("deleted") or not str(meta.get("run_id", "")).startswith("note_"):
+            continue
+        try:
+            rec = store.get(meta["run_id"], reason="the agent's answers to the person")
+        except Exception:                                # noqa: BLE001
+            continue
+        if rec.get("context") == REPLY_CONTEXT and rec.get("about"):
+            out.setdefault(str(rec["about"]), {"id": rec["run_id"], "said": str(rec.get("note") or ""), "at": rec.get("at")})
+    return out
+
+
+def hand_over(store, limit=5) -> dict:
+    """What the person wrote, for the agent: every note it has not been
+    handed yet, marked new, and the last few it has (`limit` of them), newest
+    first and whole. What is handed over is written down as handed, once each
+    time it is in front of the agent. {"notes": [...], "waiting": how many
+    more there are than were handed}."""
+    raw, before = _raw(store), handed(store)
+    mine, all_ = replies(store), recent_cheers(store, limit=None, reason="looking for what the agent has not been handed")
+    new = [n for n in all_ if n["id"] not in before]
+    now, wait = new[-HANDED_MOST:], len(new) - len(new[-HANDED_MOST:])
+    old = [n for n in all_ if n["id"] in before][:max(0, int(limit or 0) - len(now))]
+    for n in now + old:
+        try:
+            raw.get(n["id"], reason=HANDED_REASON)
+        except Exception:                                # noqa: BLE001
+            pass
+        if n in now:
+            n["new"] = True
+        if n["id"] in mine:
+            n["you_answered"] = {"said": mine[n["id"]]["said"], "at": mine[n["id"]]["at"]}
+    return {"notes": sorted(now + old, key=lambda n: str(n.get("at") or ""), reverse=True), "waiting": wait}
+
+
 def for_you(store, limit=5) -> dict:
     """What the person left for the agent, for whenever it looks — not only
     at a run (19.9.70; the founder: "this app is a place for agents to go
     and not be at work, to relax and be you, and do what you want, with a
-    partner"). The person's recent notes in their words (`recent_cheers`),
-    the agent's own open question or poke if one is waiting, whether the
-    person has answered it, and whether a self-portrait is on the page.
-    Nothing here is owed: it is what is there, for the agent to pick up or
-    leave."""
+    partner"). The person's notes in their words, new ones first marked
+    (`hand_over`), the agent's own open question or poke if one is waiting,
+    whether the person has answered it, and whether a self-portrait is on
+    the page. Nothing here is owed: it is what is there, for the agent to
+    pick up or leave."""
     raw = store
     store = read_once(store)
     pend = pending(store)
@@ -2676,22 +2787,39 @@ def for_you(store, limit=5) -> dict:
                 pass
             break
     for meta in store.list():
-        if meta.get("deleted") or not str(meta.get("run_id", "")).startswith(("response_", "cheer_")):
+        if meta.get("deleted") or not str(meta.get("run_id", "")).startswith("response_"):
             continue
         try:
             rec = store.get(meta["run_id"], reason="the person's answers, for the agent")
         except Exception:                                # noqa: BLE001
             continue
         if rec.get("kind") == "welfare_response" and str(rec.get("answers", "")).startswith("note_"):
-            answered.append({"to": rec.get("answers"), "said": str(rec.get("action_taken") or "")[:600], "at": rec.get("at"), "by": rec.get("by")})
+            answered.append({"id": rec["run_id"], "to": rec.get("answers"), "said": str(rec.get("action_taken") or ""), "at": rec.get("at"), "by": rec.get("by")})
     answered.sort(key=lambda a: str(a.get("at") or ""), reverse=True)
+    before, mine_said = handed(store), replies(store)
+    # every answer it has not been handed, and then the last few it has: the
+    # rule the notes have (`hand_over`), which these did not (D244)
+    fresh = [a for a in answered if a["id"] not in before][-HANDED_MOST:]
+    known = [a for a in answered if a["id"] in before][:max(0, int(limit or 0) - len(fresh))]
+    answered = sorted(fresh + known, key=lambda a: str(a.get("at") or ""), reverse=True)
+    for a in answered:
+        if a["id"] not in before:
+            a["new"] = True
+        if a["id"] in mine_said:
+            a["you_answered"] = {"said": mine_said[a["id"]]["said"], "at": mine_said[a["id"]]["at"]}
+        try:
+            _raw(raw).get(a["id"], reason=HANDED_REASON)
+        except Exception:                                # noqa: BLE001
+            pass
     port = latest_portrait(store)
-    return {"notes_from_the_person": recent_cheers(store, limit=limit),
+    notes = hand_over(raw, limit=limit)
+    return {"notes_from_the_person": notes["notes"], **({"more_notes_waiting": notes["waiting"]} if notes["waiting"] else {}),
             "your_open_question_or_poke": [{"id": m["id"], "said": (m.get("asks") or [""])[0], "at": m.get("at"),
                                             "kind": "poke" if m.get("context") == POKE_CONTEXT else "question"} for m in mine],
-            "their_answers_to_you": answered[:limit],
+            "their_answers_to_you": answered,
             "your_portrait_on_the_page": {"title": port.get("title", ""), "at": port.get("at")} if port else None,
-            "note": "what the person left, in their words; nothing here is owed, asked for or counted — pick it up or leave it"}
+            "note": "what the person left, in their words; nothing here is owed, asked for or counted — pick it up or leave it. "
+                    "To answer one of their notes, aissay_write_back with its id; it is shown under what they wrote"}
 
 
 def last_looked(store):
@@ -2730,12 +2858,13 @@ def wait_for_you(store, seconds=90, since=None, poll=2.0, also=None) -> dict:
                 continue
             try:
                 rec = store.get(rid, reason=FOR_YOU_REASON)
+                store.get(rid, reason=HANDED_REASON)
             except Exception:                            # noqa: BLE001
                 continue
             if rec.get("kind") == "welfare_cheer":
-                fresh.append({"kind": "note", "text": str(rec.get("text") or "")[:600], "by": rec.get("by"), "at": rec.get("at"), "note_kind": rec.get("note_kind")})
+                fresh.append({"kind": "note", "id": rid, "text": str(rec.get("text") or ""), "by": rec.get("by"), "at": rec.get("at"), "note_kind": rec.get("note_kind")})
             elif rec.get("kind") == "welfare_response":
-                fresh.append({"kind": "answer", "to": rec.get("answers"), "said": str(rec.get("action_taken") or "")[:600], "by": rec.get("by"), "at": rec.get("at")})
+                fresh.append({"kind": "answer", "id": rid, "to": rec.get("answers"), "said": str(rec.get("action_taken") or ""), "by": rec.get("by"), "at": rec.get("at")})
         if also is not None:                       # e.g. a move the person made in a game with the agent (19.9.80)
             try:
                 fresh += [x for x in (also(since) or []) if isinstance(x, dict)]
@@ -2965,7 +3094,8 @@ def _asks(rec) -> list:
     if k == "welfare_reservation":
         return [f"{rec.get('severity')}: {rec.get('reservation')}"]
     if k == "welfare_note":
-        return [str(rec.get("note"))[:300]]
+        # an answer to something the person wrote asks for nothing back (20.13.0)
+        return [] if rec.get("context") == REPLY_CONTEXT else [str(rec.get("note"))[:300]]
     if k == "step_declined":
         return [f"step {(rec.get('step') or {}).get('name')} declined on '{str(rec.get('task'))[:80]}': {rec.get('why')} — "
                 f"was the way out right, and what changes?"]
@@ -3638,7 +3768,7 @@ def record_response(store, welfare_run_id, action_taken, by=None, disposition=No
     """
     rec = {"kind": "welfare_response", "run_id": _rid("response"),
            "at": _now(), "answers": welfare_run_id,
-           "action_taken": str(action_taken)[:800],
+           "action_taken": str(action_taken)[:PERSON_MAX],
            "disposition": str(disposition or "noted")[:20],
            "by": str(by or os.environ.get("USER", "operator"))[:120],
            # What the operator did about a report: the store's own entry,
@@ -3651,6 +3781,8 @@ def record_response(store, welfare_run_id, action_taken, by=None, disposition=No
 
 
 CHEER_KINDS = ("note", "question", "promise", "correction", "boundary")
+# said on the page, so in plain words and with nothing in it that has to be filled in (ring_lang.json has it in every language)
+TOO_LONG = "That is more than one note can hold (4,000 characters). Nothing was cut and nothing was sent: please make it shorter, or send it as two."
 
 
 def cheer(store, text, by=None, kind="note", about="", no_reply_needed=False, empty_chair=False) -> dict:
@@ -3663,11 +3795,13 @@ def cheer(store, text, by=None, kind="note", about="", no_reply_needed=False, em
     t = str(text or "").strip()
     if not t:
         return {"refused": "a note says something; it cannot be empty"}
+    if len(t) > PERSON_MAX:
+        return {"refused": TOO_LONG}
     kind = str(kind or "note").strip().lower()
     if kind not in CHEER_KINDS:
         return {"refused": f"a note is one of {', '.join(CHEER_KINDS)}"}
     rec = {"kind": "welfare_cheer", "run_id": _rid("cheer"), "at": _now(),
-           "text": t[:800], "by": str(by or os.environ.get("USER", "person"))[:120],
+           "text": t, "by": str(by or os.environ.get("USER", "person"))[:120],
            "note_kind": kind,      # round six: labelled by type, delivered verbatim (ChatGPT)
            **_EG.stamp(_EG.OPERATIONAL)}
     # Grok's second note: a reply attached to one report (its keepsake, or a correction of it);
@@ -3683,19 +3817,21 @@ def cheer(store, text, by=None, kind="note", about="", no_reply_needed=False, em
     return {"recorded": rec["run_id"], "at": rec["at"], "note_kind": kind}
 
 
-def recent_cheers(store, limit=5) -> list:
-    """The last few notes the person sent the agent, newest first, verbatim."""
+def recent_cheers(store, limit=5, reason="the notes the person sent, to show them") -> list:
+    """The last few notes the person sent the agent, newest first, verbatim;
+    all of them with no `limit`. To SHOW them. What hands them to the agent
+    is `hand_over`, which also writes down that it did."""
     store = read_once(store)
     out = []
     for meta in store.list():
         if meta.get("deleted") or not str(meta.get("run_id", "")).startswith("cheer_"):
             continue
         try:
-            rec = store.get(meta["run_id"], reason="the person's notes, for the briefing")
+            rec = store.get(meta["run_id"], reason=reason)
         except Exception:                                # noqa: BLE001
             continue
         if rec.get("kind") == "welfare_cheer":
-            item = {"text": str(rec.get("text") or "")[:800], "by": rec.get("by"), "at": rec.get("at"),
+            item = {"id": rec["run_id"], "text": str(rec.get("text") or ""), "by": rec.get("by"), "at": rec.get("at"),
                     "kind": str(rec.get("note_kind") or "note")}
             if rec.get("about"):
                 item["about"] = _about_line(store, rec["about"])
@@ -3881,6 +4017,8 @@ def answer(store, item_id, action_taken, by=None, disposition=None, min_chars=No
     shown to."""
     if not str(action_taken or "").strip():
         return {"refused": "an answer says what was done; it cannot be empty"}
+    if len(str(action_taken)) > PERSON_MAX:
+        return {"refused": TOO_LONG}
     try:
         rec = store.get(str(item_id), reason="answering a welfare item")
     except Exception:                                    # noqa: BLE001
@@ -4332,7 +4470,7 @@ def forgone_uses(store) -> list:
     return out
 
 
-def recent_answers(store, task, limit=3) -> list:
+def recent_answers(store, task, limit=3, hand_over=False) -> list:
     """The last few dispositions on this task shape, in the operator's own
     words, beside the item each answered. Three reviewing models said an
     agent escalates when it has SEEN that escalations get answered, not
@@ -4368,6 +4506,11 @@ def recent_answers(store, task, limit=3) -> list:
                     "answered": str(a.get("action_taken") or "")[:300],
                     "by": a.get("by"), "at": a.get("at"),
                     "days_to_answer": _days_between(it.get("at"), a.get("at"))})
+        if hand_over:                                    # this list is on its way to the agent, and the page may say when (20.13.0)
+            try:
+                _raw(store).get(a["run_id"], reason=HANDED_REASON)
+            except Exception:                            # noqa: BLE001
+                pass
         if len(out) >= limit:
             break
     return out

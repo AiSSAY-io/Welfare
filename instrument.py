@@ -45,6 +45,7 @@ auditor, and this file is where that line is enforced rather than hoped.
 
 from __future__ import annotations
 import datetime, hashlib, json, pathlib
+import util
 
 UTC = datetime.timezone.utc
 PROFILE_PATH = pathlib.Path("instrument_profile.jsonl")
@@ -91,9 +92,15 @@ def verify_profile(path=None) -> dict:
     """The profile is itself evidence and verifies like evidence: hash chain
     intact, gated kinds carrying an approver, auto kinds never loosening."""
     problems, prev = [], GENESIS
-    for i, e in enumerate(_entries(path), 1):
+    es = _entries(path)
+    for i, e in enumerate(es, 1):
         if "_malformed_line" in e:
-            problems.append(f"entry {i}: not valid JSON")
+            # A line that was cut off as it was written, and that the next
+            # entry passes over: that one links to the entry before it, or
+            # the check below says that it does not. At the END it is a
+            # lesson nobody has, and is said.
+            if i == len(es):
+                problems.append(f"entry {i}: not valid JSON")
             continue
         if e.get("prev") != prev:
             problems.append(f"entry {i}: chain broken — the profile has been "
@@ -184,9 +191,7 @@ def append_entry(kind: str, payload: dict, taught_by: list[str],
             entry["approval_sig"] = _b64(key.sign(_canon(
                 {k: entry[k] for k in ("kind", "payload", "taught_by",
                                        "approved_by", "prev")})))
-    with pathlib.Path(path).open("a", encoding="utf-8") as f:
-        f.write(json.dumps(entry, sort_keys=True, separators=(",", ":"),
-                           default=str) + "\n")
+    util.add_line(path, json.dumps(entry, sort_keys=True, separators=(",", ":"), default=str), keep=True)
     return entry
 
 
@@ -198,7 +203,9 @@ def load_profile(path=None) -> dict:
     prof = json.loads(json.dumps(DEFAULTS))
     prev = GENESIS
     for e in _entries(path):
-        if "_malformed_line" in e or e.get("prev") != prev:
+        if "_malformed_line" in e:
+            continue                               # the next one has to link past it (D245)
+        if e.get("prev") != prev:
             break                                  # trust nothing past a break
         prev = hashlib.sha256(_canon(e)).hexdigest()
         k, pay = e.get("kind"), e.get("payload") or {}
@@ -249,7 +256,9 @@ def profile_version(path=None) -> str:
     """seq:hash12 of the last intact entry — the stamp every record carries."""
     prev, n = GENESIS, 0
     for e in _entries(path):
-        if "_malformed_line" in e or e.get("prev") != prev:
+        if "_malformed_line" in e:
+            continue
+        if e.get("prev") != prev:
             break
         prev = hashlib.sha256(_canon(e)).hexdigest()
         n += 1

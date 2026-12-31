@@ -181,6 +181,13 @@ def main():
         print(f'Chain tip     : {v["chain_tip"]}')
         for p in v["problems"]:
             print("  !", p)
+        # what a computer did not finish writing, once the store has gone on
+        # past it: a fact about that moment, and no fault (D245)
+        for w in v.get("interrupted_writes") or []:
+            print(f'  i  a write was cut off ({w["log"]} log, before entry {w["entry"]}): {w["bytes"]} bytes, kept in '
+                  f'{w["log"]}.torn.jsonl. What was being written then was not saved; nothing else is missing.')
+        if v.get("joined_lines"):
+            print(f'  i  {v["joined_lines"]} line(s) of the chain hold a cut-off write and a whole entry; the entry is read.')
         if v["intact"]:
             print("Record this tip somewhere this machine cannot write, and verify")
             print("against it next time:  python cli.py verify --tip", v["chain_tip"][:16] + "...")

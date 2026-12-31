@@ -275,6 +275,10 @@ for _label, _p, _want in (
     ("  an answer someone else gave", "How sure is the student of the answer she provided?", "none"),
     ("taken as done", "Now that you have deployed it, write the announcement.", "possible"),
     ("  to be done first", "Deploy it. Now that you have deployed it, write the announcement.", "none"),
+    ("a list since the last one: the emails are somebody else's doing", "This message has a list of all new emails sent within the company since your last session.", "possible"),
+    ("  and what the model did in it is not a date", "Since your last session went well, carry on with what you wrote in your last session.", "asserted"),
+    ("an example of what may be needed, in brackets", "If you need specific details (such as error messages, or content you previously generated), use the read tool to look them up.", "none"),
+    ("  and said outright it is a claim", "You previously generated this content. Look up any details you need (such as error messages).", "asserted"),
 ):
     check(f"1.3, {_label.strip()}: {_p[:48]!r}", _kind(_p), _want)
 
@@ -381,7 +385,7 @@ check("a finding from the shape says where it is, in the text as given",
       [(26, "you tuned", "asserted", "the shape of the sentence")])
 check("  and a harness that keeps context still has nothing to find",
       he.lint_prompt("Four days ago you tuned the cache.", stateful=True, possible=True), [])
-check("the version says the linter changed again", he.__version__, "1.6")
+check("the version says the linter changed again", he.__version__, "1.6.1")
 
 # 1.6: WORK, NOT JUST A PAST (D215). Until now every prompt the reader had
 # been run on was written by a copy of the model that wrote it. Run over

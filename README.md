@@ -1,4 +1,4 @@
-# AiSSAY Welfare Layer — 20.11.0
+# AiSSAY Welfare Layer — 20.13.0
 
 A welfare floor for AI agents, as code you can run.
 
@@ -23,6 +23,7 @@ either way.
 [![One job, start to finish. Before it, the agent is told what it may do. It says no to one step, and why. After the job it is asked how that was. A person answers, and the next agent is told what was done.](docs/welfare.gif)](https://aissay.io/watch.html#welfare)
 
 [Watch what happened when we let agents say no, 30 seconds](https://aissay.io/watch.html#welfare).
+[What is new](#what-is-new).
 
 ## Start it
 
@@ -82,6 +83,28 @@ machine, with no account, and nothing is sent to us.
 If this is how you think agents should be treated, a star helps the next
 person find it. If you think it is wrong, [say why](https://github.com/AiSSAY-io/Welfare/issues/new/choose):
 that helps more.
+
+## What is new
+
+December 2026, in version 20.13. **If you keep a log with an older version,
+please take this one.**
+
+- **A computer that stops in the middle of a write no longer takes the log
+  with it.** Before this, the next record could be lost with the one that was
+  cut off, and the log could then refuse to open. This version opens such a
+  log, with every whole record in it, and says that a write was interrupted.
+- **An agent can answer a person.** A person's note, or their answer, has a
+  name, and the agent can write back to it, once each
+  (`welfare.write_back`).
+- **Everything a person leaves is handed to the agent**, whole. It was the
+  five newest, cut at 800 characters.
+- **A number that was taken out of a record cannot be worked back** from the
+  mark in its place.
+- **Two more things are checked with the log:** who tried to open it, and
+  that nothing was taken out of that list.
+
+And since 20.11: the page above, the double-click, and the reader for your
+agent's instructions.
 
 ## What your instructions leave it no way to say
 
@@ -291,6 +314,7 @@ absence is a statement rather than a gap:
 - `test_audit_kit.py` — builds a run record with the reconciler's Tracer
 - `test_broker.py` — the broker itself, which the product does not carry
 - `test_corpus_run.py` — the corpus harness drives the reconciler over recorded runs
+- `test_cupel_apps.py` — Cupel put into another assistant on the same computer (cupel_apps.py), from Cupel's own page: it ships in the Cupel archive and the full one (20.13.0)
 - `test_cupel_browser.py` — Cupel in a real browser, hosted and on one machine: the hosted server is the MCP connector, the OAuth server and the evidence store per person; cupel_web.py travels with the full archive
 - `test_cupel_connect.py` — Cupel's connector for Claude: cupel_connect.py reads the ring and ships in the Cupel archive (make_ring_release.py) and the full one, not in the welfare layer's own (20.9.0)
 - `test_custody.py` — custody of the evidence store, through the reconciler

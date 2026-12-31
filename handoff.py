@@ -73,7 +73,7 @@ import sys
 import uuid
 
 import evidence_grade as _EG
-from redact import scrub_deep
+from redact import remark, scrub_deep
 from store import SecureStore, store_path
 from util import tokens
 import util  # read_private: a signing key may be sealed (hosted server)
@@ -329,7 +329,7 @@ def write_handoff(store, spec: dict, actor: str = "") -> dict:
     }
     for k in LISTS:
         body[k] = _as_list(spec.get(k))
-    body = scrub_deep(body)
+    body = remark(scrub_deep(body))      # it goes to somebody else: no mark an older version made goes with it (D247)
     body["sha256"] = content_hash(body)
     sig, key_id = _sign(getattr(store, "dir", "evidence"), body["sha256"])
     body["signature"] = sig
@@ -396,7 +396,7 @@ def receive_handoff(store, handoff_id: str, by_agent, accepted: bool,
             "checks and edits": "the receiver's own account",
         },
     }
-    body = scrub_deep(body)
+    body = remark(scrub_deep(body))      # it goes to somebody else: no mark an older version made goes with it (D247)
     body["sha256"] = content_hash(body)
     sig, key_id = _sign(getattr(store, "dir", "evidence"), body["sha256"])
     body["signature"] = sig

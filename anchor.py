@@ -60,6 +60,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey, Ed25519PublicKey)
 
 from attest import ensure_keys, _b64, _unb64, _key_id
+from chain import after_torn
 
 UTC = datetime.timezone.utc
 GENESIS = "0" * 64
@@ -96,8 +97,7 @@ class FileTarget:
 
     def deliver(self, line: str):
         self.dir.mkdir(parents=True, exist_ok=True)
-        with (self.dir / LEDGER_NAME).open("a", encoding="utf-8") as f:
-            f.write(line + "\n")
+        util.add_line(self.dir / LEDGER_NAME, line, private=False, keep=True)
         return f"file:{self.dir / LEDGER_NAME}"
 
 
@@ -150,13 +150,15 @@ def _entry_hashes(path: pathlib.Path) -> list[str]:
     if not path.exists():
         return []
     hashes = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         line = line.strip()
         if line:
             try:
                 hashes.append(json.loads(line).get("entry_hash", ""))
-            except json.JSONDecodeError:
-                hashes.append("")            # malformed line: never matches
+            except (ValueError, AttributeError):
+                # the entry behind a line that was cut off counts as the
+                # entry it is (D245); any other such line never matches
+                hashes.append((after_torn(line) or {}).get("entry_hash", ""))
     return hashes
 
 
@@ -214,8 +216,7 @@ def anchor_now(store, targets=None, note: str = "") -> dict:
     anchor = {"payload": payload, "sig": _b64(key.sign(body))}
     line = json.dumps(anchor, sort_keys=True, separators=(",", ":"))
 
-    with ledger_p.open("a", encoding="utf-8") as f:
-        f.write(line + "\n")
+    util.add_line(ledger_p, line, keep=True)
 
     delivered, failed = [], []
     for t in (targets or []):
@@ -443,10 +444,28 @@ def verify_anchors(store, external: str | None = None) -> dict:
                 foreign += 1
                 continue          # another store's anchor, not our history
             if normal not in local_lines:
+                # VERIFIED BEFORE IT IS BELIEVED (20.13.0). The key id is
+                # public, so anybody who can write to a shared place could
+                # put a line there under it, and it was read as this
+                # store's own missing history. It is, if it is signed.
+                ours = obj.get("payload") or {}
+                try:
+                    pub.verify(_unb64(obj.get("sig", "")), _canonical(ours))
+                except Exception:                            # noqa: BLE001
+                    problems.append(
+                        f"a line in the external copy (seq {ours.get('seq')}) claims this store's key and its "
+                        f"signature does not verify. It is not evidence that anything is missing here: it was "
+                        f"damaged there, or somebody else wrote it")
+                    continue
+                gone = ours.get("kind") != "fork_acknowledgement" and ours.get("chain_tip") not in (None, GENESIS) \
+                    and ours.get("chain_tip") not in positions
                 problems.append(
                     "an anchor in the external copy is missing from the local "
                     "ledger — the local ledger has been pruned; the external "
-                    "copy is authoritative")
+                    "copy is authoritative"
+                    + (f". And what it witnessed (seq {ours.get('seq')}, {ours.get('at')}) is nowhere in this chain: "
+                       f"the entries up to it were replaced or cut off as well, or this is an older copy of the store"
+                       if gone else ""))
 
     # A rewrite and a fork both break verification, and they are not the same
     # event. If the earliest anchors match and every later one is missing, the
@@ -678,8 +697,7 @@ def acknowledge_fork(store, reason: str, targets=None, reviewer: str = "") -> di
         r_key = Ed25519PrivateKey.from_private_bytes(util.read_private(r_priv))
         entry["reviewer_sig"] = _b64(r_key.sign(_canonical(payload)))
     line = json.dumps(entry, sort_keys=True, separators=(",", ":"))
-    with ledger_p.open("a", encoding="utf-8") as f:
-        f.write(line + "\n")
+    util.add_line(ledger_p, line, keep=True)
     delivered = []
     for t in (targets or []):
         try:
@@ -750,9 +768,8 @@ def restore_ledger(store, external: str) -> dict:
 
     kept.sort(key=lambda kv: kv[0])
     if kept:
-        with ledger_p.open("a", encoding="utf-8") as f:
-            for _seq, line in kept:
-                f.write(line + "\n")
+        for _seq, line in kept:
+            util.add_line(ledger_p, line)
     return {"restored": len(kept), "foreign_ignored": foreign,
             "unverifiable_skipped": bad,
             "note": "imported from the external witness, signature-checked and "

@@ -1,5 +1,5 @@
 {
-  "version": "20.11.0",
+  "version": "20.13.0",
   "modules": [
     "anchor",
     "attest",
@@ -47,6 +47,7 @@
     "test_desk.py",
     "test_honest_eval.py",
     "test_instructions_check.py",
+    "test_interrupted.py",
     "test_letter_guard.py",
     "test_outcomes.py",
     "test_package.py",
@@ -97,6 +98,7 @@
     ".gitattributes",
     ".github/ISSUE_TEMPLATE/something-is-wrong.yml",
     ".github/ISSUE_TEMPLATE/what-is-missing.yml",
+    ".github/workflows/again.yml",
     ".github/workflows/tests.yml",
     "Start Welfare.bat",
     "Start Welfare.command",
@@ -133,6 +135,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -142,6 +145,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -173,6 +179,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -197,6 +204,17 @@
         "witness"
       ]
     },
+    "test_cupel_apps.py": {
+      "reason": "Cupel put into another assistant on the same computer (cupel_apps.py), from Cupel's own page: it ships in the Cupel archive and the full one (20.13.0)",
+      "needs": [
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
+        "games",
+        "kid_safety",
+        "ring"
+      ]
+    },
     "test_cupel_browser.py": {
       "reason": "Cupel in a real browser, hosted and on one machine: the hosted server is the MCP connector, the OAuth server and the evidence store per person; cupel_web.py travels with the full archive",
       "needs": [
@@ -207,6 +225,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -216,6 +235,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -246,6 +268,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -253,6 +276,7 @@
     "test_cupel_connect.py": {
       "reason": "Cupel's connector for Claude: cupel_connect.py reads the ring and ships in the Cupel archive (make_ring_release.py) and the full one, not in the welfare layer's own (20.9.0)",
       "needs": [
+        "cupel_apps",
         "cupel_connect",
         "cupel_start",
         "games",
@@ -287,6 +311,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -296,6 +321,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -326,6 +354,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -375,6 +404,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -384,6 +414,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -414,6 +447,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -428,6 +462,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -437,6 +472,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -469,6 +507,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -483,6 +522,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -492,6 +532,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -522,6 +565,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -536,6 +580,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -545,6 +590,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -576,6 +624,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -590,6 +639,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -599,6 +649,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -631,6 +684,7 @@
         "support_table",
         "tool_check",
         "tools_ledger",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -645,6 +699,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -654,6 +709,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -684,6 +742,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]
@@ -735,6 +794,9 @@
     "test_ring.py": {
       "reason": "the ring is Cupel's: ring.py, games.py and kid_safety.py ship in the Cupel archive (make_ring_release.py) and the full one, not in the welfare layer's own, which is published (20.6.0)",
       "needs": [
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "games",
         "kid_safety",
         "ring"
@@ -750,6 +812,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -761,7 +824,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
         "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -797,6 +862,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims",
         "zstd_min"
@@ -901,6 +967,7 @@
         "arithmetic",
         "assay_chat",
         "aws_kms",
+        "body_limit",
         "bootstrap",
         "broker",
         "calibration",
@@ -910,6 +977,9 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_apps",
+        "cupel_connect",
+        "cupel_start",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -942,6 +1012,7 @@
         "share_link",
         "study_complexity",
         "support_table",
+        "windows_shell",
         "witness",
         "work_claims"
       ]

@@ -17,7 +17,7 @@ import testenv as _te                                         # noqa: E402
 # THIS SUITE DRIVES THE COMMAND LINE AS A CHILD PROCESS. A declaration that
 # executes — `static_check` rule 11 looks for this call.
 _te.require_child_execution("test_answer")
-FLOOR = 75
+FLOOR = 98
 RAN, fails = [], []
 
 
@@ -225,6 +225,88 @@ check("  the command writes it", (out.returncode, (tmp / "b.svg").read_text(enco
 out = subprocess.run([PY, str(HERE / "welfare.py"), "--badge", str(tmp / "c.svg"), "--store", str(tmp / "no-log")],
                      capture_output=True, text=True, env=env)
 check("  and makes no log where there is none", (out.returncode != 0, (tmp / "no-log").exists()), (True, False))
+
+# --- BOTH SIDES OF A CONVERSATION (20.13.0, D244) ------------------------
+# The page said of every note a person sent, "it reads it next time it looks
+# in". A look handed over the five newest, so the sixth was never read by
+# anyone; a note past 800 characters was cut and nobody was told; and an
+# agent that was asked something had no way to answer it.
+conv = W.WelfareStore(str(tmp / "conv"))
+agent = W.WelfareStore(str(tmp / "conv"), actor="assistant")
+sent = [W.cheer(conv, f"note {i}", by="Sam")["recorded"] for i in range(9)]
+looked = W.for_you(agent)["notes_from_the_person"]
+check("nine notes and one look: all nine are handed over, newest first, and each is marked new",
+      ([n["text"] for n in looked], [n.get("new") for n in looked]), ([f"note {i}" for i in range(8, -1, -1)], [True] * 9))
+check("  each has the name of its record, which is what an answer to it is given",
+      [n["id"] for n in looked], sent[::-1])
+check("  when each was handed over is in the log, once for each", (sorted(W.handed(conv)), all(t for t in W.handed(conv).values())), (sorted(sent), True))
+_first = dict(W.handed(conv))
+looked = W.for_you(agent)["notes_from_the_person"]
+check("  at the next look nothing is new, and the last five are still there to see",
+      ([n["text"] for n in looked], [n.get("new") for n in looked]), ([f"note {i}" for i in range(8, 3, -1)], [None] * 5))
+check("  and when a note was first handed over does not move", W.handed(conv) == _first)
+W.cheer(conv, "one more", by="Sam")
+looked = W.for_you(agent)["notes_from_the_person"]
+check("  a note sent since is the one marked new, with the last few beside it",
+      [(n["text"], n.get("new")) for n in looked], [("one more", True), ("note 8", None), ("note 7", None), ("note 6", None), ("note 5", None)])
+_page = [n["id"] for n in W.recent_cheers(conv, limit=50)]
+check("what shows the notes to the person hands nothing to anyone",
+      (len(_page), W.recent_cheers(W.WelfareStore(str(tmp / "conv")), limit=3)[0]["text"], len(W.handed(conv))), (10, "one more", 10))
+many = W.WelfareStore(str(tmp / "many"))
+for i in range(W.HANDED_MOST + 5):
+    W.cheer(many, f"n{i:02d}", by="Sam")
+a1, a2 = W.for_you(many), W.for_you(many)
+check(f"more than {W.HANDED_MOST} at once: the oldest {W.HANDED_MOST} first, how many more there are is said, and the next look has the rest",
+      ([n["text"] for n in a1["notes_from_the_person"]][::-1] == [f"n{i:02d}" for i in range(W.HANDED_MOST)], a1.get("more_notes_waiting"),
+       [n["text"] for n in a2["notes_from_the_person"] if n.get("new")][::-1], a2.get("more_notes_waiting")),
+      (True, 5, [f"n{i:02d}" for i in range(W.HANDED_MOST, W.HANDED_MOST + 5)], None))
+
+whole = "å" * W.PERSON_MAX
+long_ = W.cheer(conv, whole, by="Sam")
+check("a note as long as a note may be is handed over whole", W.for_you(agent)["notes_from_the_person"][0]["text"] == whole)
+_n = len(conv.list())
+check("  one letter longer is refused in plain words, and nothing of it is kept", (W.cheer(conv, whole + "x", by="Sam"), len(conv.list())), ({"refused": W.TOO_LONG}, _n))
+q = W.ask_person(agent, "Was the plan right?")
+check("  an answer is held to the same, both ways",
+      (W.answer(conv, q["recorded"], whole + "x", by="Sam", min_chars=1), "recorded" in W.answer(conv, q["recorded"], whole, by="Sam", disposition="noted", min_chars=1),
+       W.for_you(agent)["their_answers_to_you"][0]["said"] == whole), ({"refused": W.TOO_LONG}, True, True))
+_ans = W.for_you(agent)["their_answers_to_you"][0]
+check("  an answer to it is marked new at the first look and not at the next", (_ans.get("new"), _ans["id"].startswith("response_")), (None, True))
+
+back = W.write_back(agent, sent[8], "  Glad you wrote.  ")
+check("AN AGENT CAN ANSWER WHAT IT WAS ASKED: by the name of the note, in its own words",
+      (back.get("answers"), back.get("to_their"), W.replies(conv)[sent[8]]["said"]), (sent[8], "note", "Glad you wrote."))
+check("  its answer asks the person for nothing: it is on no list of what waits, and the count of what is owed does not move",
+      (back["recorded"] in [i["id"] for i in W.pending(conv)], W._asks(conv.get(back["recorded"]))), (False, []))
+check("  it sees at its next look that it has answered, and what it said",
+      [n.get("you_answered", {}).get("said") for n in W.for_you(agent)["notes_from_the_person"] if n["id"] in (sent[8], long_["recorded"])], [None, "Glad you wrote."])
+again = W.write_back(agent, sent[8], "And another thing.")
+check("  one answer to each: a second is refused, with the first beside it", ("refused" in again, again.get("your_answer")), (True, "Glad you wrote."))
+check("  it can answer the person's own answer as well", W.write_back(agent, _ans["id"], "Then I will keep to it.").get("to_their"), "answer")
+_n = len(conv.list())
+check("  refused, and nothing recorded: no words, too many, a note that is not there, and anything the person did not write",
+      ([sorted(W.write_back(agent, *a)) for a in ((sent[7], " "), (sent[7], "y" * (W.REPLY_MAX + 1)), ("cheer_nothing", "hello"), (q["recorded"], "hello"), ("", "hello"), (None, None))], len(conv.list())),
+      ([["refused"]] * 6, _n))
+check("  what is as long as an answer may be is shown whole", "recorded" in W.write_back(agent, sent[7], "y" * W.REPLY_MAX) and W.replies(conv)[sent[7]]["said"] == "y" * W.REPLY_MAX)
+asked = W.WelfareStore(str(tmp / "asked"))
+for i in range(7):                                              # one question open at a time, seven in a row before it looks again
+    W.answer(asked, W.ask_person(asked, f"question {i}?")["recorded"], f"answer {i}", by="Sam", disposition="noted", min_chars=1)
+_got = [W.for_you(asked)["their_answers_to_you"] for _ in range(2)]
+check("the person's answers are handed over like their notes: every one it has not had, and then the last few",
+      [[(a["said"], a.get("new")) for a in g] for g in _got],
+      [[(f"answer {i}", True) for i in range(6, -1, -1)], [(f"answer {i}", None) for i in range(6, 1, -1)]])
+fresh = W.wait_for_you(agent, seconds=0, since="2000-01-01T00:00:00")
+check("waiting for the person hands over what they wrote whole, with the name to answer it by",
+      (sorted({x["kind"] for x in fresh["arrived"]}), any(x.get("text") == whole and x["id"] == long_["recorded"] for x in fresh["arrived"]),
+       any(x.get("said") == whole and x["id"] == _ans["id"] for x in fresh["arrived"])), (["answer", "note"], True, True))
+# WHICH PROGRAM IT CAME BY. Since 20.13.0 Cupel can be added to more than one, and they write in one log
+by_codex = W.WelfareStore(str(tmp / "conv"), actor="assistant"); by_codex.through = "codex-mcp-client"
+r1 = W.record_report(by_codex, {"nothing_to_report": True}, task="t")
+r2 = W.record_report(agent, {"nothing_to_report": True}, task="t")
+n1, _ = W.leave_note(by_codex, "by the other door")
+check("a log opened for a program says so on everything written through it, and a log opened for none says nothing",
+      (conv.get(r1["id"]).get("through"), conv.get(n1["run_id"]).get("through"), "through" in conv.get(r2["id"])), ("codex-mcp-client", "codex-mcp-client", False))
+check("  and the log is still as it was written", conv.verify()["intact"])
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

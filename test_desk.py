@@ -131,14 +131,17 @@ check("a file is held under its own bare name, inside the folder made for it, wh
       (["a.jsonl", "a.jsonl"], True))
 check("  two with one name are both kept", [p.read_bytes() for p in paths[:2]], [b"one", b"two"])
 shutil.rmtree(folder)
-before = {p.name for p in pathlib.Path(folder.parent).glob("aissay-desk-*")}
+alone = tempfile.mkdtemp(prefix="aissay-desk-alone-")            # (a page open on this computer makes such folders too: look where only this does)
+usual, tempfile.tempdir = tempfile.tempdir, alone
 try:
     desk.held([{"name": "a", "data": "not base64 at all!"}, {"name": "b", "data": 5}])
     raised = False
 except Exception:
     raised = True
-check("  one that cannot be read leaves no folder behind",
-      (raised, {p.name for p in pathlib.Path(folder.parent).glob("aissay-desk-*")} - before), (True, set()))
+finally:
+    tempfile.tempdir = usual
+check("  one that cannot be read leaves no folder behind", (raised, os.listdir(alone)), (True, []))
+os.rmdir(alone)
 D.http.shutdown()
 D.http.server_close()
 

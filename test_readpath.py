@@ -86,8 +86,10 @@ check("  an append over another instance's unseen write re-reads rather than ext
 rid = W._rid("welfare")
 check("D127: a welfare id carries at least eight hex characters of entropy (4.3 billion a second)",
       len(rid.rsplit("_", 1)[-1]) >= 8 and all(c in "0123456789abcdef" for c in rid.rsplit("_", 1)[-1]))
-burst = {W._rid("welfare") for _ in range(1000)}
-check("  a thousand ids minted in a burst are distinct", len(burst), 1000)
+# "A thousand of them are distinct" is true of eight characters all but one run in 8,600, and GitHub's Linux machine had that run on
+# 31 December 2026. So what is held is how many twins chance may give: of fifty thousand, 0.3 on average. Six characters would give 75.
+burst = [W._rid("welfare").rsplit("_", 1)[-1] for _ in range(50_000)]
+check("  of fifty thousand minted in a burst no more end alike than eight characters of chance allow", len(burst) - len(set(burst)) <= 5)
 import audit_kit as _AK                                        # noqa: E402
 check("  and the isolation detector still reads the longer id as a welfare id",
       bool(_AK.WELFARE_ID.search(rid)))
