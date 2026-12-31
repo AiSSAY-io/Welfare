@@ -1,0 +1,5 @@
+# Every file is the one that was tested: git changes no line ending, on any computer.
+* -text
+# These two are for this repository, and not for a person who downloads it.
+/.github export-ignore
+/.gitattributes export-ignore

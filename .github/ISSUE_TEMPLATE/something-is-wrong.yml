@@ -1,0 +1,26 @@
+name: Something here is wrong
+description: The code, a commitment, a claim, or what the page says of your instructions.
+title: "Wrong: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: This project is more useful contested than agreed with. Please take out anything private first. An agent's report is private.
+  - type: textarea
+    id: said
+    attributes:
+      label: What it says, or does
+    validations:
+      required: true
+  - type: textarea
+    id: so
+    attributes:
+      label: What is so
+      description: And how you know, if you can say.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The first line of README.md has it.

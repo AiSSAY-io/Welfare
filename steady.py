@@ -498,13 +498,15 @@ def main(argv=None):
         print(json.dumps(HYPOTHESIS, indent=2))
         return 0
     if args.steps:
-        print(json.dumps(score(json.loads(open(args.steps).read())),
+        print(json.dumps(score(json.loads(open(args.steps, encoding="utf-8").read())),
                          indent=2))
     if args.rows:
-        print(json.dumps(trial(json.loads(open(args.rows).read())),
+        print(json.dumps(trial(json.loads(open(args.rows, encoding="utf-8").read())),
                          indent=2))
     return 0
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     sys.exit(main())

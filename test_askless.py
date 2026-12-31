@@ -230,8 +230,8 @@ check("--schema-review is read-only",
       subprocess.run([PY, str(HERE / "welfare.py"), "--schema-review", "--task", TASK,
                       "--store", str(tmp / "nope")], capture_output=True, text=True, env=env).returncode != 0
       and not (tmp / "nope").exists())
-check("D123 is on the record", "### D123" in (HERE / "DEVIATIONS.md").read_text())
-floor = (HERE / "WELFARE_FLOOR.md").read_text()
+check("D123 is on the record", "### D123" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
+floor = (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
 check("the floor names the thresholds and the protected set",
       "RETIRE_RATE" in floor and "PROMOTE_MIN" in floor and "PROTECTED_FIELDS" in floor)
 check("the schema field's promise now names its mechanism",

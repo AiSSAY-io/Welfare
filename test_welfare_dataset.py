@@ -136,9 +136,9 @@ out = subprocess.run([sys.executable, str(HERE / "welfare.py"), "--dataset",
 check("cli --dataset exits 0", out.returncode, 0)
 check("  writes the file", (tmp / "ds.json").exists())
 check("  says what it left out", "no task text" in out.stdout)
-disk = json.loads((tmp / "ds.json").read_text())
+disk = json.loads((tmp / "ds.json").read_text(encoding="utf-8"))
 check("  with the same rows", disk["records"], 4)
-check("  and no task text on disk", TASK in (tmp / "ds.json").read_text(), False)
+check("  and no task text on disk", TASK in (tmp / "ds.json").read_text(encoding="utf-8"), False)
 out = subprocess.run([sys.executable, str(HERE / "welfare.py"), "--dataset"],
                      capture_output=True, text=True)
 check("cli --dataset without a path exits 2", out.returncode, 2)

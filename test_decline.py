@@ -82,7 +82,7 @@ check("  as a wdecl_ record", d[0]["run_id"].startswith("wdecl_"))
 check("  at task-shape grain", d[0]["grain"], "task shape")
 check("  and not in the work side's profile",
       (HERE / "instrument_profile.jsonl").exists() and "model-a" in
-      (HERE / "instrument_profile.jsonl").read_text(), False)
+      (HERE / "instrument_profile.jsonl").read_text(encoding="utf-8"), False)
 check("the same model on the same shape is no longer asked", W.should_ask(ws, "model-a", TASK), False)
 check("  another model is", W.should_ask(ws, "model-b", TASK))
 check("  and another shape is", W.should_ask(ws, "model-a", "summarise the vendor invoices"))
@@ -192,8 +192,8 @@ out = subprocess.run([PY, str(HERE / "welfare.py"), "--forgone", "--text", "x", 
                       "--store", str(tmp / "w2")], capture_output=True, text=True, env=env)
 check("cli --forgone seals", out.returncode == 0 and "counts it" in out.stdout)
 
-check("D117 is on the record", "### D117" in (HERE / "DEVIATIONS.md").read_text())
-floor = (HERE / "WELFARE_FLOOR.md").read_text()
+check("D117 is on the record", "### D117" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
+floor = (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
 check("the floor says where a decline lives and who lifts it",
       "decline" in floor and "ask-again" in floor)
 

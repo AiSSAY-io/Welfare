@@ -256,6 +256,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     try:
         raise SystemExit(main())
     except BrokenPipeError:

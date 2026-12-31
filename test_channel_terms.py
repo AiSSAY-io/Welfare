@@ -121,8 +121,8 @@ check("a document with no signature is refused",
                     )["verdict"], "NOT VERIFIED")
 # The command a reader runs. Exit 0 only over the operator's key.
 _tf = pathlib.Path(tempfile.mkdtemp())
-(_tf / "terms.json").write_text(_json.dumps(s))
-(_tf / "forged.json").write_text(_json.dumps(_forged))
+(_tf / "terms.json").write_text(_json.dumps(s), encoding="utf-8")
+(_tf / "forged.json").write_text(_json.dumps(_forged), encoding="utf-8")
 (_tf / "attest.pub").write_bytes(_pub)
 import contextlib as _cl, io as _io                          # noqa: E402
 def _cli(*a):
@@ -165,7 +165,7 @@ check("and the old audit_kit shape",
                               '.verify(sig, d)')), 1)
 check("but not a key the reader supplied",
       _carried_key_checks("Ed25519PublicKey.from_public_bytes(pub_bytes)"), [])
-_offenders = {f.name: _carried_key_checks(f.read_text(errors="replace"))
+_offenders = {f.name: _carried_key_checks(f.read_text(errors="replace", encoding="utf-8"))
               for f in sorted(HERE.glob("*.py"))
               if not f.name.startswith("test_")}
 check("no module checks a signature against a key the signed thing carries",
@@ -229,7 +229,7 @@ check("the unverifiable is in what the agent sees",
       "cannot check" in p)
 check("and so is the carve-out", "critical pattern" in p)
 
-src = (HERE / "channel_terms.py").read_text()
+src = (HERE / "channel_terms.py").read_text(encoding="utf-8")
 check("the module names the attack it answers",
       "trace condition pointed at itself" in src)
 check("and that there is no interior repair",

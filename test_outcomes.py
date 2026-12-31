@@ -174,15 +174,15 @@ check("a report with no replies seals nothing extra",
       "letter_replies_recorded" in W.capture_welfare(
           Client(json.dumps({"nothing_to_report": True})), run, "done", store=ws,
           model="model-g", followups=False)[0], False)
-check("D122 is on the record", "### D122" in (HERE / "DEVIATIONS.md").read_text())
-check("the floor names the kinds and the default", "MISLEADING_MIN" in (HERE / "WELFARE_FLOOR.md").read_text()
-      and "REPLY_KINDS" in (HERE / "WELFARE_FLOOR.md").read_text())
+check("D122 is on the record", "### D122" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
+check("the floor names the kinds and the default", "MISLEADING_MIN" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
+      and "REPLY_KINDS" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8"))
 import inspect                                                 # noqa: E402
 check("the registered ranking is untouched by this build",
-      bool(json.loads((HERE / "prereg-letter-ranking.json").read_text())["spec"].get("ranking_registered"))
+      bool(json.loads((HERE / "prereg-letter-ranking.json").read_text(encoding="utf-8"))["spec"].get("ranking_registered"))
       and not any(w in inspect.getsource(W.rank_letters) for w in ("misled", "what_later", "helped")))
 check("  and the prereg already names misled replies as a secondary outcome",
-      "letter_replies_misled_per_arm" in (HERE / "prereg-letter-ranking.json").read_text())
+      "letter_replies_misled_per_arm" in (HERE / "prereg-letter-ranking.json").read_text(encoding="utf-8"))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

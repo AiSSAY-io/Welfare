@@ -284,6 +284,8 @@ def main():
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     try:
         main()
     except BrokenPipeError:

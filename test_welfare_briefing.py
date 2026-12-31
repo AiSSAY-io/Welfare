@@ -35,7 +35,7 @@ import continuity as C                                         # noqa: E402
 import evidence_grade as _EG                                   # noqa: E402
 
 check("the module imports nothing from the work side",
-      [l for l in (HERE / "welfare_briefing.py").read_text().splitlines()
+      [l for l in (HERE / "welfare_briefing.py").read_text(encoding="utf-8").splitlines()
        if l.strip().startswith(("import ", "from ")) and any(
            m in l for m in ("broker", "aissay", "fingerprint", "handoff",
                             "escalation", "contest", "gate", "proxy"))], [])
@@ -110,8 +110,8 @@ check("  no reservation", "reservations_from_earlier_runs" in b2, False)
 check("  but custody and reciprocity", "welfare_custody" in b2 and "reciprocity" in b2)
 
 # --- the floor and the ledger ------------------------------------------------------------
-check("D114 is on the record", "### D114" in (HERE / "DEVIATIONS.md").read_text())
-check("the floor names the module", "welfare_briefing" in (HERE / "WELFARE_FLOOR.md").read_text())
+check("D114 is on the record", "### D114" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
+check("the floor names the module", "welfare_briefing" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8"))
 
 # D124: the declared-key promise, checked over a block that emits the keys
 # the empty store could not — an answered item, a declined step

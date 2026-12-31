@@ -82,7 +82,7 @@ def schema() -> dict:
     rows = welfare.dataset(ws)["rows"]
     shutil.rmtree(d, ignore_errors=True)
     return {
-        "version": (HERE / "VERSION").read_text().strip()
+        "version": (HERE / "VERSION").read_text(encoding="utf-8").strip()
         if (HERE / "VERSION").exists() else "",
         "welfare_schema": welfare.WELFARE_SCHEMA,
         "dataset_row_fields": sorted(rows[0].keys()) if rows else [],
@@ -98,8 +98,8 @@ def schema() -> dict:
 
 def methodology() -> str:
     import welfare
-    v = (HERE / "VERSION").read_text().strip() if (HERE / "VERSION").exists() else ""
-    stew = (HERE / "WELFARE_STEWARDSHIP.md").read_text() \
+    v = (HERE / "VERSION").read_text(encoding="utf-8").strip() if (HERE / "VERSION").exists() else ""
+    stew = (HERE / "WELFARE_STEWARDSHIP.md").read_text(encoding="utf-8") \
         if (HERE / "WELFARE_STEWARDSHIP.md").exists() else ""
     leaves = ""
     m = re.search(r"## 3\. What leaves the log, and to whom\n(.*?)\n## 4\.", stew, re.S)
@@ -205,7 +205,7 @@ surfaced, what changed, and whether the class is closed.
 
 
 def where_we_were_wrong() -> str:
-    text = (HERE / "DEVIATIONS.md").read_text() if (HERE / "DEVIATIONS.md").exists() else ""
+    text = (HERE / "DEVIATIONS.md").read_text(encoding="utf-8") if (HERE / "DEVIATIONS.md").exists() else ""
     parts = re.split(r"(?m)^(?=### D\d+ — )", text)
     kept = []
     for p in parts:
@@ -225,7 +225,7 @@ def where_we_were_wrong() -> str:
 
 
 def version_history() -> str:
-    text = (HERE / "BUILD_STATE.md").read_text() if (HERE / "BUILD_STATE.md").exists() else ""
+    text = (HERE / "BUILD_STATE.md").read_text(encoding="utf-8") if (HERE / "BUILD_STATE.md").exists() else ""
     paras = [p.strip() for p in re.split(r"\n\s*\n", text)]
     # A release still being built is titled "*V20.1.0 (in progress), ...":
     # the parenthesis is allowed, or the history would skip the newest entry.
@@ -248,21 +248,21 @@ def build(out_dir, store=None) -> dict:
         if src.exists():
             shutil.copy2(src, out / name)
             written.append(name)
-    (out / "schema.json").write_text(json.dumps(schema(), indent=2) + "\n")
-    (out / "METHODOLOGY.md").write_text(methodology())
-    (out / "WHERE_WE_WERE_WRONG.md").write_text(where_we_were_wrong())
-    (out / "VERSION_HISTORY.md").write_text(version_history())
+    (out / "schema.json").write_text(json.dumps(schema(), indent=2) + "\n", encoding="utf-8")
+    (out / "METHODOLOGY.md").write_text(methodology(), encoding="utf-8")
+    (out / "WHERE_WE_WERE_WRONG.md").write_text(where_we_were_wrong(), encoding="utf-8")
+    (out / "VERSION_HISTORY.md").write_text(version_history(), encoding="utf-8")
     written += ["schema.json", "METHODOLOGY.md", "WHERE_WE_WERE_WRONG.md",
                 "VERSION_HISTORY.md"]
     if store:
         import welfare
         ds = welfare.dataset(welfare.WelfareStore(str(store), actor="publication"))
-        (out / "dataset.json").write_text(json.dumps(ds, indent=2) + "\n")
+        (out / "dataset.json").write_text(json.dumps(ds, indent=2) + "\n", encoding="utf-8")
         written.append("dataset.json")
     manifest = {
         "kind": "aissay_welfare_publication",
         "generated_at": _now(),
-        "tree_version": (HERE / "VERSION").read_text().strip()
+        "tree_version": (HERE / "VERSION").read_text(encoding="utf-8").strip()
         if (HERE / "VERSION").exists() else "",
         "files": {n: _sha(out / n) for n in sorted(written)},
         "missing_from_tree": [n for n in COPIED if not (HERE / n).exists()],
@@ -270,13 +270,13 @@ def build(out_dir, store=None) -> dict:
         "epistemic_status": "documents and counts about self-reports; "
                             "nothing here measures experience",
     }
-    (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest
 
 
 def check_bundle(out_dir) -> dict:
     out = pathlib.Path(out_dir)
-    m = json.loads((out / "MANIFEST.json").read_text())
+    m = json.loads((out / "MANIFEST.json").read_text(encoding="utf-8"))
     bad = [n for n, h in m["files"].items()
            if not (out / n).exists() or _sha(out / n) != h]
     return {"ok": not bad, "altered_or_missing": bad, "files": len(m["files"])}
@@ -304,4 +304,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     raise SystemExit(main())

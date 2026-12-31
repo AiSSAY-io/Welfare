@@ -75,7 +75,7 @@ def _entries(path=None) -> list[dict]:
     if not pathlib.Path(path).exists():
         return []
     out = []
-    for i, ln in enumerate(pathlib.Path(path).read_text().splitlines(), 1):
+    for i, ln in enumerate(pathlib.Path(path).read_text(encoding="utf-8").splitlines(), 1):
         ln = ln.strip()
         if not ln:
             continue
@@ -184,7 +184,7 @@ def append_entry(kind: str, payload: dict, taught_by: list[str],
             entry["approval_sig"] = _b64(key.sign(_canon(
                 {k: entry[k] for k in ("kind", "payload", "taught_by",
                                        "approved_by", "prev")})))
-    with pathlib.Path(path).open("a") as f:
+    with pathlib.Path(path).open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry, sort_keys=True, separators=(",", ":"),
                            default=str) + "\n")
     return entry

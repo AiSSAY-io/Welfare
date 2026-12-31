@@ -1,3 +1,5 @@
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
+# Use is governed by the LICENSE file that ships with this copy.
 """
 continuity.py — welfare v2: what a stateless mind can inherit.
 
@@ -322,7 +324,7 @@ def should_ask_welfare(model: str, override: bool = False,
     # silently evaporates. The state has to be established from the file.
     if path and path.exists():
         try:
-            raw = path.read_text()
+            raw = path.read_text(encoding="utf-8")
             for line in raw.splitlines():
                 if line.strip():
                     json.loads(line)

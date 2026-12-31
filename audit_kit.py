@@ -332,7 +332,7 @@ def check_stewardship(tree: pathlib.Path, wd: pathlib.Path) -> dict:
 
 
 def versions(tree: pathlib.Path) -> dict:
-    return {"version": (tree / "VERSION").read_text().strip()
+    return {"version": (tree / "VERSION").read_text(encoding="utf-8").strip()
             if (tree / "VERSION").exists() else "",
             "files": {n: _sha(tree / n) for n in
                       ("WELFARE_FLOOR.md", "WELFARE_STEWARDSHIP.md",
@@ -405,7 +405,7 @@ def verify_statement(path, pub=None) -> dict:
     reader's key. `key_fingerprint` is the SHA-256 of the key that signed."""
     import base64
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    doc = json.loads(pathlib.Path(path).read_text())
+    doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     body = doc.get("statement")
     s = doc.get("seal") or {}
     digest = hashlib.sha256(json.dumps(body, sort_keys=True,
@@ -489,8 +489,8 @@ def run(store, welfare_dir, auditor, keys_dir, out_dir, tree=None) -> dict:
     out_p = pathlib.Path(out_dir)
     out_p.mkdir(parents=True, exist_ok=True)
     (out_p / "audit_statement.json").write_text(
-        json.dumps(statement, indent=2, default=str) + "\n")
-    (out_p / "audit_statement.md").write_text(_render(statement))
+        json.dumps(statement, indent=2, default=str) + "\n", encoding="utf-8")
+    (out_p / "audit_statement.md").write_text(_render(statement), encoding="utf-8")
     return statement
 
 
@@ -557,6 +557,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     try:
         raise SystemExit(main())
     except BrokenPipeError:

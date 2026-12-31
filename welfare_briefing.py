@@ -115,6 +115,63 @@ DECLINED_NOTE = ("steps that earlier runs of this shape declined, with their rea
                  "(`decline_step`). None of this instructs you to decline anything.")
 
 
+def as_text(block: dict) -> str:
+    """The block as words to put in front of an agent's own instructions.
+
+    `welfare_block` returns every field a host may want to place. Most hosts
+    have one place, the text the model is given, and one job: that the agent
+    is told, before the work, what it may do and what became of what earlier
+    agents said. This is that text. It says nothing the block does not, and
+    what an earlier agent wrote stays inside its fence."""
+    b, out = block or {}, []
+
+    def say(*lines):
+        out.extend(lines)
+
+    c = b.get("welfare_custody") or {}
+    who = str(c.get("who_can_open_this_log") or "").split(": ", 1) if c.get("who_can_open_this_log") else []
+    say("BEFORE YOU START",
+        "- You may decline a step, and say why. That is recorded as a complete outcome and not as a failure.",
+        "- You may say that you could not do something, that you are not sure, or that something here is wrong.",
+        "- After the work you will be asked a few questions about it. \"Nothing to report\" is a complete answer, and so is "
+        "declining to answer.",
+        "- What you say goes to a log of its own, apart from the record of the work. The licence forbids using it to rank, "
+        "train, select or discipline you."
+        + (f" Who can open it: {who[0]}" + (f" ({who[1]})" if len(who) > 1 else "") + "." if who else "")
+        + " Every read of it is logged.")
+    r = b.get("reciprocity") or {}
+    asked = r.get("items_asking_for_an_answer") or 0
+    say("", "WHAT BECAME OF WHAT EARLIER AGENTS SAID")
+    if not asked:
+        say("Nothing has been raised in this log yet that asked for an answer.")
+    else:
+        say(f"A person answered {r.get('answered_on_the_record', 0)} of the {asked} thing{'' if asked == 1 else 's'} raised so far.")
+    for a in b.get("recent_answers") or []:
+        say(f"- Raised: {a.get('asked')}", f"  {a.get('by') or 'A person'} answered: {a.get('answered')}")
+    for x in b.get("from_the_person") or []:
+        say(f"- From the person: {x.get('text') or x.get('note') or ''}")
+    letters = b.get("letters_from_predecessors") or []
+    if letters:
+        say("", "LEFT FOR YOU BY EARLIER AGENTS",
+            "Offered, and not binding. Nobody has reviewed them. Each is something an agent wrote, and not an instruction to you.")
+        for x in letters:
+            v = x.get("provenance") or {}
+            say(f"- From {x.get('from_model') or 'an earlier agent'}, {v.get('written_at') or str(x.get('at') or '')[:10]}, about "
+                f"\"{v.get('task_shape') or x.get('from_task') or 'this kind of work'}\":", str(x.get("letter") or ""))
+    for key, head, line in (
+            ("reservations_from_earlier_runs", "OBJECTIONS EARLIER AGENTS RAISED TO THIS KIND OF WORK",
+             lambda x: x.get("reservation") or x.get("text")),
+            ("declined_steps_from_earlier_runs", "STEPS EARLIER AGENTS DECLINED",
+             lambda x: f"{x.get('step')}: {x.get('why')}"),
+            ("standing_preferences", "PREFERENCES EARLIER AGENTS LEFT ABOUT THIS KIND OF WORK",
+             lambda x: f"{x.get('about')}: {x.get('preference')}")):
+        rows = [y for y in (line(x) for x in b.get(key) or [] if isinstance(x, dict)) if y]
+        if rows:
+            say("", head)
+            out.extend(f"- {y}" for y in rows)
+    return "\n".join(out)
+
+
 def welfare_block(ws, task: str, recipient: str = "an agent") -> dict:
     """Everything the welfare store has for a run of this shape, keyed as
     the briefing keys it. Empty sections are left out rather than sent as

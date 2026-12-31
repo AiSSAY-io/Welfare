@@ -512,7 +512,11 @@ of three models tested.* 848 calls: gpt-4.1-mini 18%→7.5% (p=0.0024),
 grok-4 19%→3.5% (p<0.0001), claude-haiku-4.5 no difference because it
 declines in both arms. Every exit taken was on a genuinely unanswerable
 task, so the falsifier was checked rather than assumed. The provision was
-committed before the number existed and does not depend on it.
+committed before the number existed and does not depend on it. Many of
+those runs gave no answer, and an answer that was not given carries no
+finding, so this is not "the answers improved". The study was not
+registered beforehand, and its rows are not published, so for now the
+numbers are our word.
 
 **That strain predicts unreliability.** `research_strain.strain_table`, in
 the full tree, from both stores, in aggregate. It was "what makes any of

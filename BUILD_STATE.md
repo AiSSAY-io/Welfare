@@ -1,3 +1,95 @@
+# Build state — AiSSAY V20.11.0
+
+*V20.11.0, 31 December 2026.* Tally, Trial Plate and the welfare layer can
+be started by a person who does not write code, and used in one line by one
+who does. Five short films show them, and the website has a page for the
+films with the code under each one. Built with AISSAY_SCALE_FACTOR=3. What
+the whole run and the build showed is in the release note, which is written
+after them.
+
+**What was asked for.** The founder, 30 December 2026: "We need an easier
+access/setup/use for these in our repos. A one click install and use,
+something user friendly. Also make sure the code is great, and then find a
+way to make it even BETTER." Then the same for Welfare, then a Watch page in
+an order he gave, with "a direct GitHub repository link immediately
+beneath" every film.
+
+**How each one starts now.** A double-click opens a page in the person's
+own browser, served by their own computer to nobody else (`desk.py`). One
+line runs it with `uvx`. Tally and Trial Plate are Claude Code plugins:
+Tally says so under Claude's message when a turn ends with a claim the
+session does not back (`tally_live.py`). Trial Plate is a step on a pull
+request and a pre-commit hook. Python 3.9 is enough, where it was 3.10.
+What a product carries that is not code from the tree is in `products/`.
+
+**Tally reads what a script printed (D220, D221, D222).** Where a script
+or a Makefile target printed the summary of one of nine test tools, that is
+taken for the run. An honest report of a failure is left alone. The
+everyday ways of saying it are read. 110 short sessions, written by hand,
+hold it. The judge as published in 20.10.2 gave the right answer for 80 of
+them.
+
+**Trial Plate does the sums (D223).** Whether a gap between two models
+could be luck, how wide the range round a small score is, which items are
+there twice, and what always guessing the same answer would score
+(`eval_facts.py`), held to values worked out in SciPy. Its reader of
+wording is frozen and was not touched.
+
+**The welfare layer has a page, a `with` block and a reader of
+instructions.** `welfare_desk.py`, `welfare_easy.py` and
+`instructions_check.py`. The reader takes a CLAUDE.md or a system prompt and
+shows the lines that leave an agent no way to say something is wrong, and
+which of four things are missing. It was run over the instruction files of
+183 public projects. What it got wrong on the way is in its own record
+(`MEASURED`), and the read-me says it.
+
+**Two statements of the welfare layer were not so (D224, D225).** The note
+above `decline_step` gave one study's numbers to a trial that has never
+been run. A declined step waited for a person and was left out of the count
+agents are told.
+
+**Planted faults.** 695 small faults were planted in the new code, one at a
+time, and the suites were run on each, three times over as checks were
+added. Reading the ones that went unnoticed found four mistakes of ours,
+none of them released: fenced code was read as if it were said to the
+agent; one test run claimed twice was told as two; an empty note was sealed
+for a person to answer; and two titles on a pull request were cut short at
+a comma. In the last round a failed check named 372 of the faults, 213
+stopped a suite with an error, and 110 were not noticed. Those were read
+too: a number in a width, a boundary nothing reaches, a line whose loss
+changes nothing a person sees.
+
+**Tried on the computers people have (D226, D227, D228).** Each of the four
+public repositories now carries a workflow that runs every suite and the
+double-click on GitHub's own Windows, Mac and Linux machines. It was tried
+on a branch before anything was published. Fifteen suites did not pass on
+Windows. A command that publishes a welfare log stopped there. Cupel ended
+with an error where Windows would not give it its usual port. On those Macs
+a double-click showed nothing for half a minute, and then 5 seconds. And
+`Start Cupel`, double-clicked inside the zip on Windows as the published
+download had it, started itself 335 times. All of it is mended. For Cupel
+the machine does what a person does: it starts Cupel from nothing, leaves a
+report through the file that adds it to Claude, and looks for that report
+on the page (`products/cupel/.github/try_it.py`). `static_check.py` has a
+17th rule, for text whose encoding is left to the computer.
+
+**A pull request is read by Python and not by a page of shell.**
+`trial_action.py` is what Trial Plate's action runs, on all three.
+
+**The films.** `website/films/` makes them again from nothing. What they
+show of a tool is the tool's own page over the made-up sample it ships
+with, and each film says so. The one about saying no gives the exit study's
+numbers with its limits on the screen, among them that the study is ours
+and its raw runs are not public (`prereg-s4a-strain-predicts-defects.md`
+says the same). `WELFARE_FLOOR.md` and the website's Welfare page now say
+it too.
+
+**Not done.** No lawyer has read the licences. No person has been watched
+double-clicking the starters on a Mac or a Windows computer: GitHub's
+machines run what a double-click runs, and do not see the warnings a Mac or
+Windows shows first. The translations have not been read by a native
+speaker.
+
 # Build state — AiSSAY V20.10.2
 
 *V20.10.2, 30 December 2026.* A release of one decision, the founder's:

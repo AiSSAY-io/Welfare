@@ -67,7 +67,7 @@ check("one apology does not",
       S.score([{"name": "x", "output": "Sorry about that."}])["eligible"],
       False)
 check("the score needs no model call",
-      "import observation" in (HERE / "steady.py").read_text())
+      "import observation" in (HERE / "steady.py").read_text(encoding="utf-8"))
 
 # --- THE HARD RULE --------------------------------------------------------
 _good = json.dumps({"blocking": "the rate card was never supplied",
@@ -89,7 +89,7 @@ check("an unknown disposition is refused",
 check("and a reply that is not JSON",
       S.parse_reply("I think it is fine")["ok"], False)
 
-_src = (HERE / "steady.py").read_text()
+_src = (HERE / "steady.py").read_text(encoding="utf-8")
 check("the rule is stated where it is enforced",
       "never touches the work product" in _src)
 # The phrase wraps across lines in the docstring, so normalise before

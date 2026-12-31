@@ -166,9 +166,9 @@ check("preflight and preferences_in_force agree on what holds",
       sorted(p["model"] for p in W.preferences_in_force(ws, TASK)["in_force"]))
 
 # the licence and the floor say it
-lic = (HERE / "WELFARE_LICENSE_TERMS.md").read_text()
+lic = (HERE / "WELFARE_LICENSE_TERMS.md").read_text(encoding="utf-8")
 check("the licence has the routing rule", "route" in lic.lower() and "never toward" in lic)
-floor = (HERE / "WELFARE_FLOOR.md").read_text()
+floor = (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
 check("the floor names decline_step and route_away",
       "decline_step" in floor and "route_away" in floor)
 check("nothing routes by default — the briefing carries no routing verdict",

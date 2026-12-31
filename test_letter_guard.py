@@ -160,7 +160,7 @@ check("the ranking is deterministic",
       [l["ref"] for l in delivered])
 check("without a cap every letter comes", len(W.letters_for(ws2, TASK, limit=0)), 14)
 check("the registered ranking is in the tree",
-      json.loads((HERE / "prereg-letter-ranking.json").read_text())["spec"]["study"]
+      json.loads((HERE / "prereg-letter-ranking.json").read_text(encoding="utf-8"))["spec"]["study"]
       == "letter ranking under a cap of five")
 
 # --- federation needs a key ------------------------------------------------------------------
@@ -171,11 +171,11 @@ check("  and screened on the way out",
 ws3 = W.WelfareStore(str(tmp / "w3"))
 check("an import names the key it trusts",
       "trust" in W.import_letters(ws3, tmp / "exp.json").get("refused", ""))
-forged = json.loads((tmp / "exp.json").read_text())
+forged = json.loads((tmp / "exp.json").read_text(encoding="utf-8"))
 forged["exported_at"] = "2020-01-01T00:00:00+00:00"
 check("  a re-dated export fails its signature even under the trusted key",
       "signature" in W.import_letters(ws3, forged, "acme", trust=exp["public_key"]).get("refused", ""))
-forged2 = json.loads((tmp / "exp.json").read_text())
+forged2 = json.loads((tmp / "exp.json").read_text(encoding="utf-8"))
 forged2["public_key"] = "11" * 32
 check("  a swapped key is not the trusted key",
       "trust" in W.import_letters(ws3, forged2, "acme", trust=exp["public_key"]).get("refused", ""))
@@ -184,9 +184,9 @@ check("  and then imports", imp["imported"], len(exp["letters"]))
 check("  screening the rows again", imp["screened_out"], 0)
 
 # --- the ledger ------------------------------------------------------------------------------
-check("D116 is on the record", "### D116" in (HERE / "DEVIATIONS.md").read_text())
+check("D116 is on the record", "### D116" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
 check("the floor says letters are screened, fenced, capped and signed",
-      all(w in (HERE / "WELFARE_FLOOR.md").read_text() for w in ("screened", "fenced", "LETTER_CAP", "signed")))
+      all(w in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8") for w in ("screened", "fenced", "LETTER_CAP", "signed")))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

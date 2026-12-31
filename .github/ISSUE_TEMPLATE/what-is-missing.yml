@@ -1,0 +1,18 @@
+name: Something an agent should have, and does not
+description: A right, a question, a way out, or a promise that this layer should carry.
+title: "Missing: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it have?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why, and what would show that it did no good?
+      description: Every commitment here names how it could turn out to be wrong.
+    validations:
+      required: true

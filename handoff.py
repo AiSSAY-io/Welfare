@@ -587,8 +587,8 @@ def main(argv=None):
         return 2
     store = _open(a.store or store_path([]))
     if a.cmd == "write":
-        text = sys.stdin.read() if a.spec == "-" else \
-            pathlib.Path(a.spec).read_text()
+        text = sys.stdin.buffer.read().decode("utf-8") if a.spec == "-" else \
+            pathlib.Path(a.spec).read_text(encoding="utf-8")
         try:
             spec = json.loads(text)
         except json.JSONDecodeError as e:
@@ -634,6 +634,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     try:
         raise SystemExit(main())
     except BrokenPipeError:

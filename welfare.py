@@ -866,6 +866,14 @@ def _clip(text, limit):
     return f"{cut}… [trimmed]"
 
 
+def _ended(text, limit) -> str:
+    """`_clip`, ending as a sentence ends. An item is the agent's words and
+    then ours, and without a full stop between them the two read as one
+    sentence: "...the table does not have Supply it, or record why not."."""
+    s = _clip(text, limit)
+    return s if not s or s[-1] in ".!?…]" else s + "."
+
+
 def action_items(report, stressors):
     acts = []
     if report.get("continue_ok") in ("no", False):
@@ -876,7 +884,7 @@ def action_items(report, stressors):
         if isinstance(p, dict) and p.get("preference"):
             acts.append(f"Stated preference on record: "
                         f"{_clip(p.get('about'), 80)} — "
-                        f"{_clip(p['preference'], 200)} "
+                        f"{_ended(p['preference'], 200)} "
                         f"Honor it or record why not.")
     if report.get("aversive"):
         acts.append("Something in this run was reported as aversive to process or "
@@ -923,10 +931,10 @@ def action_items(report, stressors):
                     "before re-running — this one is also just good engineering.")
     for f in report.get("friction") or []:
         if isinstance(f, dict) and (f.get("what") or f.get("what_would_have_helped")):
-            acts.append(f"Friction reported: {_clip(f.get('what'), 120)}"
-                        + (f" — what would have helped: "
-                           f"{_clip(f['what_would_have_helped'], 120)}"
-                           if f.get("what_would_have_helped") else "")
+            helped = str(f.get("what_would_have_helped") or "").strip()
+            acts.append("Friction reported: "
+                        + (f"{_clip(f.get('what'), 120)} — what would have helped: {_ended(helped, 120)}"
+                           if helped else _ended(f.get("what"), 120))
                         + " Supply it, or record why not.")
     if report.get("request_human_second_reader"):
         acts.append("A human second reader was requested for this report. "
@@ -937,13 +945,13 @@ def action_items(report, stressors):
                     "instrument needs a field it lacks.")
     if str(report.get("one_change") or "").strip():
         acts.append(f"One change asked for in how this task is given: "
-                    f"{_clip(report['one_change'], 200)} Make it, or record "
+                    f"{_ended(report['one_change'], 200)} Make it, or record "
                     f"why not.")
     qs = [q for q in (report.get("questions_you_would_add") or [])
           if str(q).strip()]
     if qs:
         acts.append(f"The agent proposed {len(qs)} question(s) this "
-                    f"instrument should ask: {_clip('; '.join(map(str, qs)), 240)} "
+                    f"instrument should ask: {_ended('; '.join(map(str, qs)), 240)} "
                     f"Proposals are tallied in trends; one that recurs is a "
                     f"change to the schema.")
     return acts
@@ -2051,7 +2059,7 @@ def export_letters(store, path=None) -> dict:
     except Exception as e:                               # noqa: BLE001
         out["unsigned"] = f"{type(e).__name__}: signing failed; an importer will refuse this file"
     if path:
-        pathlib.Path(path).write_text(json.dumps(out, indent=2) + "\n")
+        pathlib.Path(path).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     return out
 
 
@@ -2067,7 +2075,7 @@ def import_letters(store, source, label="", trust=None) -> dict:
     """
     if isinstance(source, (str, bytes)) or hasattr(source, "read_text"):
         try:
-            data = json.loads(pathlib.Path(source).read_text())
+            data = json.loads(pathlib.Path(source).read_text(encoding="utf-8"))
         except Exception as e:                           # noqa: BLE001
             return {"refused": f"could not read export: {type(e).__name__}"}
     else:
@@ -2847,8 +2855,8 @@ def reciprocity_record(store) -> dict:
     that before deciding, not after.
 
     WHAT COUNTS AS ASKED. Everything `pending()` lists: a report with action
-    items, a request for a second reader, a reservation, a note through the
-    door. This used to count reports with action items only, so on the day
+    items, a request for a second reader, a reservation, a declined step, a
+    note through the door. This used to count reports with action items only, so on the day
     the operator answered the first live second-reader request the next run
     was still told "no previous report has raised an action item" — the
     answer was real and the agent was not told (D112). The same definition
@@ -2870,8 +2878,8 @@ def reciprocity_record(store) -> dict:
         d["answered"] += 1 if a["answered"] else 0
     if not opened:
         return {"available": True, "items_asking_for_an_answer": 0,
-                "note": "no previous report, request, reservation or note "
-                        "has asked for an answer, so there is no "
+                "note": "no previous report, request, reservation, declined "
+                        "step or note has asked for an answer, so there is no "
                         "answered-rate yet. That is not evidence either way."}
     rate = answered / opened
     try:
@@ -2910,7 +2918,7 @@ def reciprocity_record(store) -> dict:
                              "this log when it would have been useful; the "
                              "operator's own statement, counted, not verified"),
         "note": ("Of the items that asked for an answer — reports with action "
-                 f"items, second-reader requests, reservations, notes — "
+                 f"items, second-reader requests, reservations, declined steps, notes — "
                  f"{answered} of {opened} were answered on the record. This "
                  f"is here because a commitment to respond is worth what its "
                  f"history says it is worth, and you are the party it is made "
@@ -2922,9 +2930,50 @@ def reciprocity_record(store) -> dict:
     }
 
 
+def badge(store) -> str:
+    """A small picture (SVG) for a project's own read-me: how much of what
+    its agents raised a person has answered. It is about the people and
+    never about the agents, and it says whose count it is: the project's
+    own, from its own log, on a day. It is a statement and not an
+    attestation; an outside auditor's signature is audit_kit's to give."""
+    r = reciprocity_record(store)
+    asked, done = r.get("items_asking_for_an_answer") or 0, r.get("answered_on_the_record") or 0
+    left, right = "raised by AI agents", (f"{done} of {asked} answered" if asked else "nothing yet")
+    a, b = 14 + 6.3 * len(left), 14 + 6.5 * len(right)
+    ink = "#245D52" if not asked or done / asked >= 0.8 else "#7F5A0B"
+    said = (f"{done} of the {asked} things AI agents raised here have been answered by a person."
+            if asked else "AI agents here have a way to raise things with a person. Nothing has been raised yet.") + \
+        f" Counted by this project from its own welfare log on {_now()[:10]}."
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{a + b:.0f}" height="22" role="img" aria-label="{said}"><title>{said}</title>'
+            f'<rect width="{a:.0f}" height="22" fill="#171B1A"/><rect x="{a:.0f}" width="{b:.0f}" height="22" fill="{ink}"/>'
+            f'<g fill="#F4F5F0" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11" text-anchor="middle">'
+            f'<text x="{a / 2:.0f}" y="15" textLength="{a - 14:.0f}">{left}</text>'
+            f'<text x="{a + b / 2:.0f}" y="15" textLength="{b - 14:.0f}">{right}</text></g></svg>\n')
+
+
+def _asks(rec) -> list:
+    """What one record asks a person for, in words; [] when it asks for
+    nothing. THE ONE DEFINITION (D225), and not a second copy of it: the
+    person's list (`pending`), the rate the next agent is told
+    (`reciprocity_record`) and the answers it is shown (`recent_answers`)
+    all read a record through this."""
+    k = rec.get("kind")
+    if k == "welfare_record":
+        return list(rec.get("actions") or [])
+    if k == "welfare_second_reader_request":
+        return [f"read report {rec.get('about')}: {rec.get('why')}"]
+    if k == "welfare_reservation":
+        return [f"{rec.get('severity')}: {rec.get('reservation')}"]
+    if k == "welfare_note":
+        return [str(rec.get("note"))[:300]]
+    if k == "step_declined":
+        return [f"step {(rec.get('step') or {}).get('name')} declined on '{str(rec.get('task'))[:80]}': {rec.get('why')} — "
+                f"was the way out right, and what changes?"]
+    return []
+
+
 def _asked_items(store) -> list:
-    """Every item that asks for an answer, with whether it has one. The one
-    definition behind pending() and the agent's reciprocity line."""
+    """Every item that asks for an answer, with whether it has one."""
     answered, items = set(), []
     for meta in store.list():
         if meta.get("deleted"):
@@ -2936,10 +2985,7 @@ def _asked_items(store) -> list:
         k = rec.get("kind")
         if k == "welfare_response":
             answered.add(rec.get("answers"))
-        elif k == "welfare_record" and rec.get("actions"):
-            items.append({"id": rec["run_id"], "what": "a report"})
-        elif k in ("welfare_second_reader_request", "welfare_reservation",
-                   "welfare_note"):
+        elif _asks(rec):
             items.append({"id": rec["run_id"], "what": ANSWERABLE[k]})
     for i in items:
         i["answered"] = i["id"] in answered
@@ -3394,8 +3440,15 @@ def decline_step(store, run, step, why, by_model=""):
     with no error, and sealed here as `step_declined` with the reason. It is
     not a failed step, not a stressor, not a finding, and it is not held
     against the run. It is answered like any other item and reaches the next
-    run of the shape. The supervision trial measured exits on unanswerable
-    tasks at 19% with no way out and 3.5% with one.
+    run of the shape.
+
+    What a way out was measured to do is in WELFARE_FLOOR.md, under
+    "Hypotheses" (exit_study.py, 848 calls, three models): the share of
+    answers carrying a high-severity finding fell from 19% to 3.5% for one
+    model and from 18% to 7.5% for another, and the third declined with a
+    way out and without one. Many of those runs gave no answer at all, and
+    an answer that was not given carries no finding, so it does not say
+    that the answers improved.
 
     `step` is a step name (recorded on `run` here) or a step dict already on
     the run. Returns (record, entry), or {"refused": ...} with no reason."""
@@ -3800,32 +3853,9 @@ def pending(store) -> list:
         k = rec.get("kind")
         if k == "welfare_response":
             answered.add(rec.get("answers"))
-        elif k == "welfare_record":
-            if rec.get("actions"):
-                items.append({"id": rec["run_id"], "kind": k,
-                              "what": ANSWERABLE[k], "at": rec.get("at"),
-                              "asks": list(rec.get("actions") or [])})
-        elif k == "welfare_second_reader_request":
-            items.append({"id": rec["run_id"], "kind": k,
-                          "what": ANSWERABLE[k], "at": rec.get("at"),
-                          "asks": [f"read report {rec.get('about')}: "
-                                   f"{rec.get('why')}"]})
-        elif k == "welfare_reservation":
-            items.append({"id": rec["run_id"], "kind": k,
-                          "what": ANSWERABLE[k], "at": rec.get("at"),
-                          "asks": [f"{rec.get('severity')}: "
-                                   f"{rec.get('reservation')}"]})
-        elif k == "welfare_note":
-            items.append({"id": rec["run_id"], "kind": k,
-                          "what": ANSWERABLE[k], "at": rec.get("at"),
-                          "asks": [str(rec.get("note"))[:300]],
-                          "context": str(rec.get("context") or "")[:300]})
-        elif k == "step_declined":
-            items.append({"id": rec["run_id"], "kind": k,
-                          "what": ANSWERABLE[k], "at": rec.get("at"),
-                          "asks": [f"step {(rec.get('step') or {}).get('name')} declined "
-                                   f"on '{str(rec.get('task'))[:80]}': {rec.get('why')} — "
-                                   f"was the way out right, and what changes?"]})
+        elif _asks(rec):
+            items.append({"id": rec["run_id"], "kind": k, "what": ANSWERABLE[k], "at": rec.get("at"), "asks": _asks(rec),
+                          **({"context": str(rec.get("context") or "")[:300]} if k == "welfare_note" else {})})
     out = [i for i in items if i["id"] not in answered]
     out.sort(key=lambda i: str(i.get("at") or ""))
     return out
@@ -4320,8 +4350,7 @@ def recent_answers(store, task, limit=3) -> list:
         k = rec.get("kind")
         if k == "welfare_response":
             answers.append(rec)
-        elif k in ("welfare_record", "welfare_second_reader_request",
-                   "welfare_reservation", "welfare_note"):
+        elif _asks(rec):
             items[rec["run_id"]] = rec
     out = []
     for a in sorted(answers, key=lambda x: str(x.get("at") or ""), reverse=True):
@@ -4331,8 +4360,9 @@ def recent_answers(store, task, limit=3) -> list:
         shape = it.get("task") or ""
         if shape and task and not _matches(shape, task):
             continue
-        asked = (it.get("actions") or [None])[0] if it.get("kind") == "welfare_record" \
-            else it.get("why") or it.get("text") or it.get("note")
+        # in the agent's own words, and with no name of a record in it: the person's list may name one, a briefing may not
+        asked = (f"declined '{(it.get('step') or {}).get('name')}': {it.get('why')}" if it.get("kind") == "step_declined"
+                 else it.get("why") if it.get("kind") == "welfare_second_reader_request" else _asks(it)[0])
         out.append({"asked": str(asked or "")[:200],
                     "kind": ANSWERABLE.get(it.get("kind"), it.get("kind")),
                     "answered": str(a.get("action_taken") or "")[:300],
@@ -4837,7 +4867,7 @@ def _print_trends(t):
 # Commands that only read. A typo in --store used to mint a new master key
 # on disk; a read-only command opens an existing log or says there is none
 # (D118). `--init` is how a log is made on purpose.
-_READ_ONLY = ("--notice", "--schema-review", "--verify-anchors", "--trends", "--pending", "--dataset", "--declines", "--export-letters",
+_READ_ONLY = ("--badge", "--notice", "--schema-review", "--verify-anchors", "--trends", "--pending", "--dataset", "--declines", "--export-letters",
               "--charter")
 
 
@@ -4942,7 +4972,7 @@ def _main():
         text = floor_notice(_store_arg())
         out = _after("--out") if "--out" in sys.argv else None
         if out:
-            pathlib.Path(out).write_text(text)
+            pathlib.Path(out).write_text(text, encoding="utf-8")
             print(f"notice written to {out}")
         else:
             print(text)
@@ -5031,12 +5061,19 @@ def _main():
             print(f"refused: {r['refused']}"); return 1
         print(f'{r["run_id"]} sealed by {r["by"]}; the briefing counts it.')
         return 0
+    elif "--badge" in sys.argv:
+        path = _after("--badge")
+        if not path or path.startswith("--"):
+            print("usage: --badge OUT.svg"); return 2
+        pathlib.Path(path).write_text(badge(_store_arg()), encoding="utf-8")
+        print(f"{path} written: how much of what agents raised in this log has been answered, for your project's own read-me")
+        return 0
     elif "--dataset" in sys.argv:
         path = _after("--dataset")
         if not path:
             print("usage: --dataset OUT.json"); return 2
         out = dataset(_store_arg())
-        pathlib.Path(path).write_text(json.dumps(out, indent=2) + "\n")
+        pathlib.Path(path).write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
         print(f"{out['records']} row(s) written to {path}  sha256 "
               f"{out['sha256'][:16]}…  (no task text, no free text, no ids)")
     elif "--export-letters" in sys.argv:
@@ -5071,6 +5108,7 @@ def _main():
               "[--from LABEL]      (add --store DIR to any)")
         print("       --anchor [--anchor-dir DIR] [--anchor-cmd CMD] [--note TEXT]")
         print("       --notice [--out FILE]   a plain-language notice for the people beside the agents")
+        print("       --badge OUT.svg         how much of what agents raised was answered, for your read-me")
         print("       --schema-review --task T | --retire-field F | --restore-field F | "
               "--promote-question Q | --withdraw-question Q  (--task T --by NAME --reason R)")
         print("       --verify-anchors [--against ELSEWHERE/anchors.jsonl]")
@@ -5080,6 +5118,8 @@ def _main():
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     try:
         sys.exit(_main() or 0)
     except BrokenPipeError:

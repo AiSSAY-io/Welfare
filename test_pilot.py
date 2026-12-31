@@ -52,13 +52,13 @@ PY = sys.executable
 out = subprocess.run([PY, str(HERE / "welfare.py"), "--notice", "--out", str(tmp / "NOTICE.md"),
                       "--store", str(tmp / "w")], capture_output=True, text=True, env=dict(os.environ))
 check("--notice writes a file", out.returncode == 0 and (tmp / "NOTICE.md").exists())
-check("  with the same text", (tmp / "NOTICE.md").read_text() == n3)
+check("  with the same text", (tmp / "NOTICE.md").read_text(encoding="utf-8") == n3)
 out = subprocess.run([PY, str(HERE / "welfare.py"), "--notice", "--store", str(tmp / "nope")],
                      capture_output=True, text=True, env=dict(os.environ))
 check("  and is read-only: a missing log is refused, not created",
       out.returncode != 0 and not (tmp / "nope").exists())
 
-reg = json.loads((HERE / "prereg-pilot.json").read_text())
+reg = json.loads((HERE / "prereg-pilot.json").read_text(encoding="utf-8"))
 check("the pilot is registered", reg["kind"] == "preregistration" and reg["spec"]["protocol"] == "PILOT_PROTOCOL.md")
 check("  with thirteen endpoints and a line for each",
       len(reg["spec"]["endpoints"]) == 13 and set(reg["spec"]["endpoints"]) == set(reg["spec"]["lines"]))
@@ -69,7 +69,7 @@ check("  and what a pass would not show", "inner state" in reg["spec"]["what_a_p
 import prereg                                                  # noqa: E402
 check("  the registration is intact",
       prereg.check(dict.fromkeys(reg["spec"]["endpoints"]), str(HERE / "prereg-pilot.json"))["intact"])
-proto = (HERE / "PILOT_PROTOCOL.md").read_text()
+proto = (HERE / "PILOT_PROTOCOL.md").read_text(encoding="utf-8")
 check("the protocol carries every endpoint by name", all(e in proto for e in reg["spec"]["endpoints"]))
 check("  says the robot adapter is not in it", "not part of this protocol" in proto)
 check("  and that a failed pilot is published", "failed pilot is published" in proto)

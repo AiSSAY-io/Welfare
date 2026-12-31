@@ -165,7 +165,7 @@ def load_artifact_corrections(tree="."):
     if not p.exists():
         return None
     try:
-        doc = _json.loads(p.read_text())
+        doc = _json.loads(p.read_text(encoding="utf-8"))
     except ValueError:
         return {"intact": False, "corrections": []}
     want = doc.pop("sha256", None)
@@ -232,5 +232,5 @@ def issue_artifact(corrects, fault: str, what_was_wrong: str,
            "corrections": entries}
     out["sha256"] = _hashlib.sha256(_canon(out)).hexdigest()
     (_pathlib.Path(tree) / ARTIFACT_FILE).write_text(
-        _json.dumps(out, indent=2) + "\n")
+        _json.dumps(out, indent=2) + "\n", encoding="utf-8")
     return entries[-1]

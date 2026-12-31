@@ -648,4 +648,6 @@ def _cli() -> int:
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     raise SystemExit(_cli())
