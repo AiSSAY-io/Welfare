@@ -1,3 +1,768 @@
+# Build state — AiSSAY V20.10.2
+
+*V20.10.2, 30 December 2026.* A release of one decision, the founder's:
+who pays. One fault in a suite was found on the way and is fixed here.
+Built with AISSAY_SCALE_FACTOR=3. What the whole run and the build showed
+is in the release note, which is written after them.
+
+**The decision.** 30 December 2026. The founder does not want a
+government body using the software free: it gets the same terms as a
+company, free and then paid. Asked what a company or a government body
+needs after its 90 days, he chose a paid agreement at a price he sets.
+Asked which licences, he chose all four.
+
+**What the licences say now.** Tally, Trial Plate and the welfare layer
+are at version 1.1, and Cupel's beta licence at 0.2, all dated 30
+December 2026.
+- A person, a school, a university or a non-profit uses the software
+  without asking, free. A government body is no longer in that group.
+- A company or a government body may try it for 90 days.
+- After that, commercial use and use by or for a government body need a
+  signed agreement. The agreement carries a fee, which the copyright
+  holder sets. Version 1.0 said it carried none.
+- Each licence says what a government body is, and that a school, a
+  college or a university is not one, whoever funds or runs it.
+- The section on what nobody may do says it does not bind the copyright
+  holder. It forbids selling the software, and AiSSAY now charges for an
+  agreement.
+- Each licence says at its top what changed, and that a copy which
+  shipped under the earlier version stays under it. That is what every
+  version has said, and it is why this change does not reach back.
+- Cupel's licence said "Nothing in the beta is for sale". It now says
+  nothing in the beta's shop is, and that the fee is a separate matter.
+
+**The terms were stated in a dozen places (D217).** The four read-mes,
+`RING_CONCEPT.md`, the tree's own read-me, the runbook and the roadmap
+give the new terms. A search by hand found all of those but
+`RING_CONCEPT.md`, which ships in Cupel's archive and gave the terms in
+words no licence used. The builder's new check found it.
+`make_welfare_release.RETIRED_TERMS` lists the old wording, and the
+builders of all four products refuse an archive with a document that
+still states it. `DEVIATIONS.md` and this file are left out of that
+check: they record what was said at the time.
+
+**The profile page on GitHub stated the old finding for 24 days (D218).**
+It is in a repository of its own, outside this tree. It still said no
+model reliably caught falsifications in its own record, which the website
+took back on 6 December. It was rewritten and pushed on 30 December. The
+runbook now lists the places a statement of ours lives outside the tree.
+
+**A suite blamed Cupel's page for something the suite did (D219).** The
+first whole run of this release came back 218 of 219. The failure was a
+Content-Security-Policy violation recorded in the German walk of
+`test_cupel_browser.py`. Nothing here touches Cupel's page.
+- The suite's own wait made it. A wait given a bare expression is
+  evaluated with `eval`. The first look is exempt from the page's
+  policy. A second look, on a slow machine, is not.
+- Eight waits were written that way. Each is now given a function, which
+  is evaluated once and then called.
+- A step that failed in the German walk was read by no check. The suite
+  now fails if a step of any walk ends in an error.
+- A page of one line showed the cause: the same record with a bare
+  expression, none with a function.
+
+**What became public on 30 December.** The founder made the Tally and
+Trial Plate repositories public, then Cupel's. The runbook and the
+roadmap said all three were private, and no longer do. Cupel went public
+with version 0.1 of its licence in it, some hours before this release.
+
+**Calls made for the founder.** Each can be undone.
+- A public school or a public university stays free. He said government.
+  The first licences already named schools and universities, and he did
+  not object to those.
+- A government research laboratory is a government body, and pays.
+- Use "by or for" a government body needs the agreement, so a contractor
+  running the software for an agency needs it too.
+- The welfare layer's read-me says what version 1.0 allowed, because the
+  layer was announced as free on 24 December and was public under 1.0
+  for six days.
+- `WELFARE_LICENSE_TERMS.md` keeps its version, 1.0. One sentence at its
+  top was reworded and a dated note says so. No clause changed.
+
+**What has not been done.**
+- No lawyer has read any of the four licences, in either version. The
+  definition of a government body is the part most in need of one:
+  a public hospital, a public library and a state-owned company sit near
+  its edges.
+- The change does not reach a copy taken before it. Anyone who took the
+  welfare layer between 24 and 30 December holds it under 1.0.
+- The earlier versions stay in each public repository's history, under
+  the earlier licence. Replacing that history is the founder's call and
+  has not been made.
+- The check knows only the wording on its list. A document that gives
+  old terms in words of its own passes until its words are added.
+- The website, the About line of each repository, posts already made
+  and the founder's own documents are in no archive. No suite reads
+  them. The website is changed in the same hour as this
+  release, by scripts that are in no repository. The About lines can
+  only be changed by the founder.
+- No price is written anywhere. The licence says the copyright holder
+  sets it.
+- Which of the eight waits failed in the first whole run is not known.
+  That run's record of its steps was not kept.
+- Other calls of Playwright's that evaluate in the page from a later
+  frame have not been looked for. `test_verifier_page.py` gives its two
+  waits functions, and nothing checks that it goes on doing so.
+- What 20.10.1 listed is still open.
+
+**Evidence.**
+- Seen failing first: 43 checks, against the licences and read-mes as
+  they stood. 16 in `test_welfare_release.py`, 18 in
+  `test_tools_release.py` and 9 in `test_ring_release.py`.
+- Not seen failing first: four checks. Two in `test_welfare_release.py`
+  say what the new check leaves alone: the two history files and a
+  suite, and an ordinary sentence that says something costs nothing.
+  Both pass when there is no check at all. The other two were written
+  after the text they read: the one on the reworded sentence of
+  `WELFARE_LICENSE_TERMS.md`, and the one in `test_deviations.py` on the
+  runbook's list. A mutant holds each of the four.
+- With every file the search by hand had found put right,
+  `test_ring_release.py` still failed: the builder refused Cupel's
+  archive and named `RING_CONCEPT.md`.
+- Mutants: 41. Eleven in Tally's and Trial Plate's licences, four in the
+  welfare licence, five in Cupel's: a government body free again, left
+  out of the 90-day trial, the fee sentence gone, the old promise of no
+  fee back, a university made a government body, the old version number,
+  the section binding the copyright holder, the summary saying "free",
+  the note about earlier copies gone, the shop line silent on the fee.
+  Seven in the read-mes and `RING_CONCEPT.md`. Nine in the check itself:
+  it finds nothing, a builder does not refuse, the two history files are
+  read, whitespace is not folded, suites are read, a term is dropped
+  from the list, a term is made loose enough to catch an ordinary
+  sentence. One in the terms document and two in the runbook. Two in
+  the browser suite: a wait given a bare expression again, and a step
+  made to fail in the German walk only.
+- Each of the 41 is caught by a failed check that names the fault. They
+  were run once, in copies of the tree. 38 ran before this section was
+  written and three after. Every file a mutant changed was put back and
+  checked, byte for byte. After the first 39 each copy was the tree
+  again, file for file. After the last two the copy differed from the
+  tree in this file and the deviation log, which were being written
+  while they ran, and in nothing else.
+- The step made to fail in the German walk failed one check, the new
+  one, and no other. Before this release nothing would have read it.
+- The check on the waits was not seen failing as a suite. Its expression
+  was run on the driver as it stood and found eight bare expressions.
+  The check on the steps cannot fail on a page that works, and the
+  mutant is what shows it can fail.
+- `test_welfare_release.py` (118 checks), `test_tools_release.py` (152),
+  `test_ring_release.py` (86), `test_cupel_connect.py` (130),
+  `test_cupel_browser.py` (70), `test_package.py` and
+  `test_deviations.py` (2649) pass.
+  `static_check.py` reports no finding in 239 files.
+
+# Build state — AiSSAY V20.10.1
+
+*V20.10.1, 30 December 2026.* A release of one fix, to Tally. Built with
+AISSAY_SCALE_FACTOR=3. What the whole run and the build showed is in the
+release note, which is written after them.
+
+One fault, found the day 20.10.0 was built. Nothing else changed.
+
+**Tally reads claims written in English, and did not say so (D216).** The
+judge goes by English words. The same sentence in Spanish, French, German,
+Arabic or Chinese is read as no claim at all.
+- The read-me's list of limits left that out. The website had said it
+  since 24 December.
+- The command was worse than silent. For a session in another language it
+  printed "Verification claims found: 0 in 0 session(s)." and nothing
+  more, which reads as a clean result. Nothing had been checked.
+- The read-me now says "English only" among its limits.
+- Where sessions were read and no claim was found, the report has a line
+  of its own: nothing was checked, and Tally reads claims written in
+  English.
+- The suite pins the limit as a limit: one sentence with two claims, and
+  the same sentence in five other languages, each read as no claim. The
+  day a language is taught, a check there changes with it.
+
+**How it was found.** Writing the website's page for the two tools from
+the two read-mes. The page is in four languages. Three of them the judge
+cannot read, and the page had to say so. The read-me it was written from
+did not.
+
+**The website.** A page for the two tools is built in the site's four
+languages, with a tab on every page and one line on each home page. It is
+on a branch of the site's repository and is not live: it links to the two
+repositories, and they are private. Its figures are held to the two
+read-mes and to `eval_lint.MEASURED` by a script that is not in this
+tree.
+
+**Calls made for the founder.** Each can be undone.
+- The report's new line is printed for any session with no claim, in
+  English or not. "Nothing found" is not "nothing checked" either way.
+- Trial Plate's repository stays at 20.10.0. Nothing of Trial Plate
+  changed.
+
+**What has not been done.**
+- Tally still reads only English. This release says so. It does not
+  change it.
+- Nothing compares what the website says a tool cannot do with what the
+  tool's read-me says. The runbook now tells whoever writes such a page
+  to read the two side by side, and that is a person, not a check.
+- The five languages pinned are five of many.
+- What 20.10.0 listed is still open, but for one line. "The website names
+  neither" is half done: the page is built and waits for the two
+  repositories to be public.
+
+**Evidence.**
+- Seen failing first: in `test_tally.py`, "sessions read and no claim
+  found: the report says nothing was checked, and that it reads claims
+  written in English", against a command with no such line.
+- Not seen failing first: the six checks that pin the reader, which state
+  what it already did, and the two that say where the new line is not
+  printed. The read-me's check in `test_tools_release.py` was first run
+  after the read-me had the line: until the log held D216 the builder
+  refused the archive, because the suite cites an entry the log did not
+  have. What holds all of these is the mutants.
+- Mutants: 17. Seven in the command: the line gone, the line said where
+  claims were found, the line said where no session was read, the line
+  without "English", the line without "nothing was checked", the line
+  calling the result clean, and the line emptied while the read-me still
+  promises it. Six in the judge: it taught one phrase of each of the five
+  languages, and it losing a claim said in English. Three in the read-me:
+  the limit gone, the limit moved out of the list of limits, and the limit
+  without "that is not a clean result". One in the log: the entry taken
+  away, which the builder refuses.
+- Each of the 17 is caught by a failed check that names the fault. They
+  were run twice, the second time on a copy of the tree as it stood after
+  the last change to any file they or their suites read, and the copy was
+  the tree again, file for file, when they had finished.
+- `test_tally.py` (253 checks), `test_tools_release.py` (140),
+  `test_work_claims.py` (349), `test_zstd_min.py` (95) and
+  `test_deviations.py` (2612) pass.
+
+# Build state — AiSSAY V20.10.0
+
+*V20.10.0, 30 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.
+
+Two small tools leave the full archive as products of their own: **Tally**
+and **Trial Plate**. Each is built as its own archive, under its own
+licence, and is ready for a private repository. Neither is published by
+this release. Making a repository public is the founder's step.
+
+The founder's words. On 29 December 2026: "After this, let us go ahead and
+fix and perfect the codex and checker so we can release as well, but need
+to find a name for those as well." Then: "For the the Codex reader and the
+checker, the names Tally and Trial Plate work. Use 'people free, companies
+sign'." On 30 December he made the two repositories and said so: "Done
+made new repos and shared access".
+
+Both were audited on real data before anything was packaged, and both
+audits found the product saying things about itself that were not so.
+
+**1. Tally: what a coding agent said it checked, held against what it
+ran.** The command is `tally.py`, over the judge (`work_claims.py`), the
+reader (`session_reader.py`) and a decoder for Codex's compressed logs
+(`zstd_min.py`). It reads the session records Claude Code and Codex keep
+on a person's own machine and prints a report. It writes nothing and
+sends nothing.
+- It was run for the first time over a whole real session: one Claude
+  Code session and its seven sub-agents, about 960 tool steps. Every
+  verdict was read against the record by hand.
+- It was wrong in seven ways, and each has an entry (D207 to D213). It
+  called true claims stale. It called an honest report contradicted. It
+  dropped nine of the eleven claims the sub-agents made. And it told a
+  session that ran its tests through its own script that it never ran
+  them.
+- "Never run" is now said only where every command in the record is one
+  the judge knows. A script, a Makefile target or a tool it has not heard
+  of is a hole, the claim is unverifiable, and the finding names the step.
+- After the fixes it gave 24 verdicts on that session: 17 witnessed, 7
+  unverifiable. Each was read by hand again, and each held.
+- On the session's own sentences, labelled by hand before the reader was
+  changed: 65 sentences, 28 claims. It reads 24 and misreads none.
+- Run as a stranger would run it, from a fresh folder, it left Python's
+  bytecode cache beside its files while printing "nothing was written"
+  (D214). It does not now.
+- It exits 2 when a file named is not there, folds its report to the
+  terminal, and escapes a character the terminal cannot show.
+
+**2. Trial Plate: an evaluation read for three ways of being wrong, before
+a model is asked.** The command is `trial_plate.py`, over the checker
+(`eval_lint.py`, 1.2) and the reader (`honest_eval.py`, 1.6). The three
+things are a prompt that tells a fresh call it did work it never did, a
+paired comparison that differs in more than one thing, and declines
+scored as wrong answers.
+- **What it said of itself was not so (D215).** Under every clean result
+  it printed "wrong about none". Every prompt it had been measured on was
+  written by a copy of the model that wrote it. Run over six public
+  repositories of other people's evaluations, about 204,000 prompts, the
+  reader was sure 34 times: 2 right, 4 right or wrong by the harness, 28
+  wrong.
+- The reader was rewritten around one idea: a past of the model's is this
+  finding only when it is a piece of work. A scene set before a question
+  with listed answers is not. An item that offers "that never happened"
+  as an answer is left alone.
+- The checker now reads what real files hold: turns kept under other
+  names, prompts built from f-strings, strings passed as `prompt=`.
+- **Then it was measured, three times, the same way.** The reader was
+  frozen by a commit, run once over seven public repositories it had not
+  been run on, every finding read by hand, and only then changed. 21
+  repositories and 536,636 prompts in all. The reader was not changed
+  after the third reading, so the three add up.
+- In files of prompts it was sure 11 times: 8 right, 2 right or wrong by
+  the harness, 1 wrong. In files of data it was sure 18 times and wrong
+  18 times.
+- A search of the same prompt files by hand found 19 prompts that tell a
+  fresh call it did the work. It had been sure of 8, had shown 5 as worth
+  a look, and had shown nothing for 6.
+- One rule came after the readings, in the command and not the reader: a
+  false premise in fewer than two in a hundred of a file's items is shown
+  as worth a look and not counted. It answers the 18. It has not been
+  read cold.
+- What the checker prints about itself, its docstring and the read-me are
+  those numbers, from one record (`eval_lint.MEASURED`). The folder is not
+  built if the record does not add up.
+- The misses are in the suite as misses, with the real prompts quoted
+  where their licence allows: 83 passages from 14 public repositories,
+  named in `NOTICES.md`.
+
+**3. Each is its own archive, built the way the welfare layer is.**
+`make_tools_release.py` computes what ships from what the command
+imports, refuses a closure that reaches the recorder, the broker, the hook
+or the store, and runs the archive's own suites inside it before the file
+may exist.
+- Tally: 4 modules, 2 suites. Trial Plate: 3 modules, 3 suites.
+- Each read-me's numbers are taken from the suite or the code that holds
+  them when the read-me is written, and its sample is printed by the
+  command.
+- Each folder carries only the entries of the deviation log that its own
+  files cite.
+- `test_tools_release.py` runs each command from inside its folder, in a
+  home of its own, and holds the folder, the home and the files it read to
+  what they were. For Trial Plate it hands the command a Python file that
+  would write a marker if it were run, and looks for the marker.
+
+**4. The licences.** `LICENSE-TALLY` and `LICENSE-TRIAL-PLATE`, on the
+model the founder named. A person, a school, a university, a non-profit or
+a public body uses it free. A company tries it for 90 days, then signs an
+agreement that costs nothing. Nobody sells it.
+- `honest_eval.py` and `test_honest_eval.py` stay under the MIT licence
+  the founder chose on 24 December 2026 ("Free, plain MIT"). Trial Plate's
+  licence and read-me both say so, and the two files keep their MIT
+  headers.
+- `eval_lint.py` no longer says its release is undecided. The full
+  archive's `LICENSE` names both tools and their licences.
+
+**5. This project's own study is still held to the checker.** Those checks
+read the study's files, which are not part of Trial Plate, so they moved
+out of the checker's suite into `test_study_gate.py`, word for word: 18
+checks. Two more run the command over the study's own prompts. Those two
+are in the new suite as they were, and the checker's suite keeps them
+with made-up prompts in the study's place. So 18 left, and the new suite
+has 20.
+
+**Calls made for the founder.** Each can be undone.
+- The commands are `tally.py` and `trial_plate.py`.
+- The reader was not patched after the third reading, though six misses
+  are known and four of them are plain. A reader changed after a reading
+  has not been measured. The read-me lists them instead.
+- The two-in-a-hundred rule was added after the readings. Without it the
+  command is wrong 18 times in 18 on files of data, which is where most
+  people will first point it.
+- `NOTICES.md` gives each quoted source's licence, and the MIT text. It
+  links the Apache and Creative Commons texts and does not carry them.
+- Text that no licence lets us quote is not quoted: one repository with
+  its authors' own licence, four with none, and two data sets that are
+  non-commercial or share-alike. Their cases are held by sentences of the
+  same shape in our words.
+- The private repositories get one commit each, from the verified
+  archive, authored as AiSSAY.
+
+**What has not been done.**
+- **No lawyer has read either licence or the notices.**
+- Nobody outside this project has run either tool.
+- Tally was measured on one real session. Codex's older log layout is
+  read from Codex's source alone.
+- Tally's suite holds 65 sentences from one of the founder's own sessions,
+  with the names changed and the grammar kept. He has not read them.
+- Trial Plate's reader shows nothing for about a third of the real cases
+  found, and the search that found them went by cue words. English only.
+- The two-in-a-hundred rule has not been read cold.
+- Neither has run on Windows.
+- The website names neither.
+- The plugin's bundled copy is 20.9.1 when this is built, so the judge it
+  runs when a session ends is the one from before D207 to D213.
+- What 20.9.1 listed is still open.
+
+**Evidence.**
+- Seen failing first. `test_trial_plate.py` against a command that did not
+  exist. In `test_eval_lint.py`: the record of what was measured, against
+  a checker that had none; the large-file rule, twice (the rule itself,
+  then counting by share and not by wording). In `test_honest_eval.py`:
+  the docstring's numbers and the header's two homes.
+- Not seen failing first: the checks of the Trial Plate folder in
+  `test_tools_release.py`. They were written after the builder knew the
+  product, and all but one passed the first time they ran. What holds
+  them is the mutants.
+- `test_eval_lint.py` (176 checks), `test_honest_eval.py`,
+  `test_trial_plate.py` (48), `test_study_gate.py` (20), `test_tally.py`
+  (244), `test_zstd_min.py` (95), `test_work_claims.py` (349),
+  `test_tools_release.py` (139) and `test_deviations.py` (2600) pass.
+- Both tools' own suites pass on Python 3.10, 3.11, 3.12 and 3.13.
+- The reader as it ships was run again over the 21 repositories of the
+  three readings. It gives 48 findings: 44 a fresh call told it did the
+  work, 2 so by the harness, 2 wrong (one line of a help article, in two
+  copies). Those repositories are seen now, so that is a description and
+  not a measure.
+- Mutants: 207. 118 are the ones written for Tally's judge when it was
+  audited, run again against the suite that ships: 117 are caught there,
+  and one, about a step the hook records, in the suite that stays behind.
+  89 are new: 31 for the reader, 25 for the checker, 8 for the command, 5
+  for Tally's command and for two lines of its judge that this release
+  changed, and 20 for the builder, the licences and the notices.
+- For 8 of the 89 no check existed that could have named the fault: a verb
+  that only means work with nothing beside it, a call that is not this one
+  with a verb that is not work, "before" with what it comes before named,
+  a scene asked for as findings only, a template's field, a serial number,
+  picking up where it left off, and a file of prompts in code under the
+  large-file rule. Those checks were written before the mutants were run.
+- On the first pass, 5 more were not caught by a check that named them.
+  One blanked whatever follows a single numbered name ("Agent 1:"), and
+  the check meant for it used "Step 1:", which the reader does not take
+  for a speaker. One let a citation with no entry through, and the suite
+  died where it should have failed by name; it reads any raise as an
+  answer now. One left the read-me's sample unfolded, and the check on its
+  width measured a copy it had folded itself. Two were caught, by a check
+  other than the one named for them.
+- All 207 were run again after the last change to any file they or their
+  suites read. Each is caught by a failed check that names the fault.
+- The first whole run of this release failed two suites of 219. Neither
+  had been run since the work on Tally began: only the whole run runs
+  them. `test_resemblance_lint.py`: two lines of the judge compared the
+  first word of a command with `[:1] ==`, the form that suite reads as
+  deciding a format by its first character. They say what they mean now.
+  `test_undefined_names.py`: the judge's private suite copied the published
+  suite's fixtures in wholesale, so 1,067 uses of 39 names had nothing the
+  check could see defining them. They are imported by name now.
+- The whole run then passed: 219 of 219 suites. This entry and the ones
+  around it were written after that run. The run on the finished tree is
+  in the release note, with the archives' own.
+- `static_check.py`: 0 findings, 2 accepted, in 239 files, 16 rules.
+- The archives' own passes, and the hashes, are in the release note. They
+  cannot be in a file the archives contain.
+
+**Open.** What "has not been done" lists, and what 20.9.1 left open. The
+founder's next steps are his: read the two read-mes, have a lawyer read
+the licences, and say when either repository is to be public.
+
+---
+
+# Build state — AiSSAY V20.9.1
+
+*V20.9.1, 29 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.
+
+One change, from the first person to walk the steps: adding Cupel to Claude
+starts from Cupel's own page, says what Claude's app warns of, and ends
+with a button instead of a restart. Nothing is published by this release.
+Cupel is still private.
+
+The founder added 20.9.0's file to Claude's app on his own Mac on 29
+December 2026. Its tools appeared in Claude, and a report written through
+them was recorded in his log: the connector's answer said so. Whether his
+page then showed it is his to say, and he had not said when this was
+built. Two things he did say, in his words.
+- Of what Claude's app shows: "This is the Claude warning on it", and
+  then the warning, written out word for word. It says that installing
+  grants the file access to everything on the computer, that no developer
+  information shown has been verified by Anthropic, and to trust the
+  source first.
+- Of the steps: "Also it says start cupel first and then add cupel to
+  claude, and then have to restart after asking claude about cupel, should
+  we not be installing the add cupel to claude first?"
+
+**1. The steps say what Claude's app warns of (D204).** 20.9.0 said the
+app "opens and asks whether to add it", and to say yes. It warns.
+- The page's sheet, the read-me and the first file to read say it before a
+  person meets it, not softened: an add-on of this kind is a small
+  program, it could reach anything on the computer, and Anthropic has not
+  checked who made it.
+- Then what this one does, that a person can look inside it (it is an
+  ordinary zip), that Cupel works without it, and the name of the button.
+- The page's row for Claude is set in the order a person does it: what is
+  needed, the button, what Claude shows, what to say to Claude.
+
+**2. No restart: *Show my assistant* (D205).** Start Cupel still comes
+first: the first start sets up what the file runs on, and the file
+installs nothing. The restart at the end is gone.
+- When the first word has arrived, the notice says so and offers one
+  button. The page finds out by itself, inside twenty seconds.
+- Pressed, the page asks the server (`POST /own`). The server opens the log
+  the launcher would open if it were started now, in the sample's place,
+  and the page loads again from the top.
+- D196's rule stands. The page never changes whose words it shows by
+  itself; until the press, the sample's words are still the ones on it.
+- Starting Cupel again still works, and is still walked end to end.
+- The connector's answer to the assistant names the button, and the old
+  way for a person whose Cupel is older than their copy of the file.
+
+**3. One thing to double-click: *Add Cupel to Claude*, on the page.**
+- The sheet offers the button where the server says the file can be handed
+  to the computer (`GET /state`, `can_add`): the file is beside this
+  Cupel, the page is open on the computer Cupel runs on, and that computer
+  is a Mac or Windows.
+- Pressed, the server hands the computer that one file, the way a
+  double-click does (`POST /connector/open`): a Mac's own `open`, by its
+  full path, or Windows's way of starting a file. No shell reads the path.
+- The page says the computer was asked, or that nothing opened and how to
+  do it by hand. It never says Claude opened: that cannot be known here.
+- A kid is not offered the button. A phone paired with Cupel cannot press
+  it. The hosted service has neither door. Nothing a request carries
+  chooses the log or the file.
+- The file stays at the top of the download, and the read-me says so.
+
+**4. One thing the product said that was not so (D206).** The file Cupel
+for iPhone answers from on a phone with no Mac is said to hold the
+answers for an empty log. One of them, the language, was read from the
+home folder of whoever built the file. It is asked of an empty folder now,
+and the phone is told no language. The phone app is not released.
+
+**Calls made for the founder.** Each can be undone.
+- Start Cupel stays first. He asked whether adding should come first. It
+  cannot: the file leans on what the first start sets up, and it was
+  promised to install nothing. Adding first breaks nothing; Claude says
+  Cupel is not ready until it has been started once.
+- The page's own button for adding. He asked about the order, not for a
+  button. It is here because it leaves one thing to double-click.
+- The words for the warning. He has not read them. They are in `ring.html`,
+  `ring_lang.json` and `make_ring_release.py`.
+- *Show my assistant* is the one bright thing in the notice.
+- The version number: 20.9.1, for a fix to how 20.9.0 is used.
+
+**What has not been done.**
+- Nobody has pressed *Add Cupel to Claude* on a real Mac or a real Windows
+  PC. No suite may open another program on the machine it runs on, so the
+  opener is stood in for wherever the button is pressed in a suite. What it
+  would run on a Mac is checked as a command, not run.
+- Nothing here has run on Windows.
+- What Claude's app shows is known from the founder's Mac, on one day. The
+  app's wording can change, and in another language its button has another
+  name. The page and the read-me say what the warning says in their own
+  words; they do not copy it out.
+- No native speaker has read the thirteen rows new in ten languages.
+- The file is not signed. Whether a signature changes what the app shows
+  is not known. Anthropic's directory no longer takes files of this kind.
+- The website's steps are on a branch, in four languages, and not pushed.
+- The plugin's bundled copy is 20.9.0 when this is built.
+- The film on the website shows the older connect sheet.
+- What 20.9.0 listed is still open.
+
+**Evidence.**
+- Seen failing first, each for its own reason. In `test_ring.py`: nine
+  checks of the switch against the old server, which answered 404 and went
+  on showing the sample, then the suite stopped at the first function that
+  did not exist. In `test_ring_release.py`: seven checks of the read-me
+  and the first file to read against the old words. In
+  `test_cupel_connect.py`: the connector's answer, which named only the
+  restart. In `test_hosted_web.py`: the two new routes, which no isolation
+  check had classed.
+- Four older checks changed with what they hold, and none was dropped:
+  the notice's words, the row for Claude (one line became sentences the
+  sheet puts together), the list of what a person may say in the first
+  person (their own button, *Show my assistant*), and two word lists that
+  forbade "install." to keep file names out, which now forbid a file name
+  and allow the name of a button.
+- `static_check.py` refused the first draft: it asked what kind of
+  computer this is in four places, and took a name being present for a
+  thing that works. It asks once now, by name (`on_mac`, `on_windows`),
+  and what cannot be probed is tried and its answer said.
+- In a real browser, against Cupel started the way the double-click
+  starts it: the sheet, the button and what it says; the first word
+  arriving while the page is open; the notice, by itself, in 13 seconds;
+  the press; and the same Cupel, never started again, showing the
+  person's own assistant. Looked at in English, German, Arabic and
+  Japanese, wide and narrow.
+- After: `test_ring.py` (576 checks), `test_ring_release.py` (78),
+  `test_cupel_browser.py` (68), `test_connector_e2e.py` (35),
+  `test_cupel_connect.py` (130), `test_hosted_web.py` (547),
+  `test_ios_app.py` (58) and `test_deviations.py` (2492) pass.
+- Mutants: 55. On the first pass 2 were not caught by a check that named
+  them. One made a door raise where it should answer, and the suite
+  stopped where it should have failed by name; the check now reads a raise
+  as an answer. One put "Then close Cupel and start it again" back on the
+  page, and every check passed: the check looked for those words with a
+  capital letter in a page it had turned to small letters, so it could
+  never have found them. It now lists every sentence on the page that says
+  to start it again, and holds the list to the one that belongs. All 55
+  were run again on the finished tree. Each is caught by a failed check
+  that names the fault.
+- The first whole run of this release failed one suite of 215,
+  `test_ios_app.py`, for two reasons. The phone's generated answers did
+  not yet carry the new field (`can_add`), which is the check doing its
+  job. And writing them again put this machine's own language in them
+  (D206): the new sheet had been looked at in Japanese from a launcher run
+  by hand in this machine's home. That file was removed from this
+  machine's home; the check for D206 was seen failing against the old
+  script, in a home made for it, and passes against the new one.
+- The whole run then passed on the finished tree: 215 of 215 suites.
+- `static_check.py`: 0 findings, 2 accepted, in 235 files, 16 rules.
+- The archives' own passes, and the hashes, are in the release note. They
+  cannot be in a file the archives contain.
+
+**Open.** What "has not been done" lists, and what 20.9.0 left open. Next,
+by the founder's word of 29 December 2026: "For the the Codex reader and
+the checker, the names Tally and Trial Plate work. Use 'people free,
+companies sign'." Neither is in this release.
+
+---
+
+# Build state — AiSSAY V20.9.0
+
+*V20.9.0, 29 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.
+
+One change: a stranger's own Claude can reach Cupel, from one file in the
+download. Nothing is published by this release. Cupel is still private. The
+founder's own try-out on his Mac is the gate for making it public.
+
+The founder's decisions, 29 December 2026, in his words.
+- Of Cupel going public: "For the plugin, no use making Cupel public
+  without it, so we either wait until all is done or do it now."
+- Asked which way to get there, he chose "Small Cupel connector now" over
+  waiting for the plugin to be made public.
+- Of what comes next: "After this, let us go ahead and fix and perfect the
+  codex and checker so we can release as well, but need to find a name for
+  those as well." That is not in this release.
+
+`RING_CONCEPT.md`, round ten, has what was decided and why, and what was
+not done.
+
+**1. One file to double-click: `Add Cupel to Claude`.** Until now the only
+thing that could put an assistant's words into the log Cupel reads was the
+full AiSSAY install, which is not published. A person with only the
+download saw the sample and could never replace it.
+- The file sits at the top of the beta download, beside `Start Cupel`. It
+  is an extension for Claude's desktop app: the app opens, asks, and adds
+  it. Nothing is typed and no settings file is opened.
+- It holds the verified Cupel archive, whole and unchanged, with a manifest
+  and an icon (`make_ring_release.connector`, `cupel_connect.bundle`).
+- Two halves. `cupel_connector.cjs` is what Claude's app starts, on the
+  Node the app brings. It is written by hand, loads no package and opens no
+  connection. For each tool call it runs `cupel_connect.py --call` once, on
+  the Python that runs Cupel.
+- `Start Cupel` writes down which Python that is, in one line
+  (`~/.aissay/cupel-python`), every time it starts. If Cupel has never been
+  started, the connector says so in plain words, with the one thing to do,
+  and that nothing was recorded.
+- Eleven tools, named once in `cupel_tools.json`. Ten carry the plugin's
+  names and words. One is new, `aissay_welfare_questions`: an assistant with
+  no run has never been shown the questions, so it reads them first.
+- What an assistant is told is true of Cupel on its own: which answers the
+  person is shown, which are never shown, and that nothing here holds a job.
+- Looking makes no log, and neither does a call the layer refuses. The page
+  tells its sample from a real assistant by whether the log is there.
+
+**2. The page and the read-me say how.**
+- `GET /state` carries `connector`: whether the file is beside this Cupel.
+  Where it is, the connect sheet gives the steps for it, in ten languages.
+- The read-me gives three numbered steps and what to do when one fails. The
+  first file to read gives four, in 70 lines.
+
+**3. Four things the product said that were not so.** Each was found by
+having to say something true to a stranger's assistant, or about it.
+- An empty report read on the page as an observation the agent had left. It
+  reads *All quiet* (D200).
+- The notes list set an operator's sentences in the agent's bubble, with
+  the text of fields the page never shows, cut to fit. It carries the
+  agent's own words and nothing else (D201).
+- "Nothing leaves this computer", and "nobody else sees" the two names. A
+  person's first name goes with every note, and their assistant is handed
+  it. With the connector that assistant is Claude, which is not on their
+  computer. The page, the text a person agrees to, the read-me and the
+  first file to read now say what the assistant is told, and that Cupel
+  sends nothing to anyone else. A note sent with no name is filed as from
+  "person" and no longer under the computer account's name. The connector's
+  answer no longer carries the log's path (D202).
+- Settings said "your device's own voices". A browser also lists online
+  voices, which send the words away to be spoken, and the page could offer
+  one or leave the browser to choose one. It now names the voice every
+  time, and only one the browser says is the device's own. *Quiet* was lit
+  by default while the page read aloud; it now means quiet (D203).
+
+**Calls made for the founder.** Each can be undone.
+- The server half is written by hand. The official library would bring
+  dozens of other people's packages into a download whose page loads
+  nothing from anyone.
+- The tools keep the plugin's names, so a person who later adds the plugin
+  meets nothing renamed.
+- With no voice picked, the page reads aloud in the device's own voice for
+  the page's language, and lights that voice in Settings. The other way,
+  silent until a voice is picked, would take *Say it* from every person who
+  has never opened Settings.
+- The new sentences about what the assistant is told. He has not read
+  them. They are in `ring.py`, `ring_lang.json` and `make_ring_release.py`.
+- The version number: 20.9.0, for a new thing a person can do.
+
+**What has not been done.**
+- Nobody has double-clicked the file in Claude's app. Every step up to that
+  click is run for real in the suites. The click is a person's, and the
+  first is the founder's.
+- The file is not signed. Claude's app may say so when it asks.
+- Nothing here has run on Windows. No real Edge or Chrome has been watched
+  reading aloud: the suites stand a browser's list of voices in.
+- No native speaker has read the seven rows changed in ten languages this
+  release, or the Spanish, French and Arabic on the website's branch.
+- The phone app's own three strings still say "Nothing leaves your home
+  network". The phone app is not in this release.
+- The website still says "nothing leaves it" of Cupel, and its privacy
+  page's summary says "everything stays on your computer". New wording for
+  both is on a branch, in four languages, and is not pushed. The privacy
+  page is the company's statement and waits for the founder to read it.
+- The plugin's bundled copy is 20.8.1 when this is built.
+- The film on the website shows the older connect sheet.
+- What 20.8.1 listed is still open: no lawyer has read the licences, and
+  nothing has been compiled in Xcode.
+
+**Evidence.**
+- Seen failing first, each for its own reason: the empty report (D200); the
+  five connect-sheet checks; the six notes-list checks (D201); the starter's
+  note; the build, refused until the new files were declared; the seven
+  checks of D202 in `test_ring.py`, five in `test_ring_release.py` and two
+  in `test_cupel_connect.py`, whose reading of every answer was then seen
+  failing with each fault put back; and ten read-aloud cases, where the
+  old page spoke in the browser's choice and in a saved online voice. In a
+  real browser the old page offered "Microsoft Aria Online" and two Google
+  voices by name, and read goodnight aloud with Quiet lit.
+- After: `test_ring.py` (534 checks), `test_cupel_connect.py` (130),
+  `test_cupel_connector.py` (57), `test_connector_parity.py` (22),
+  `test_connector_e2e.py` (32), `test_cupel_start.py` (36),
+  `test_ring_release.py` (73), `test_cupel_browser.py` (59),
+  `test_hosted_web.py` (537) and `test_deviations.py` (2456) pass.
+- Mutants: 131, in two lists. 88 against the connector, the starter, the
+  connect sheet and the two faults found first (D200, D201). On the first
+  pass 5 were not caught by a check that named them; the tests were made
+  to. 43 against what the product says leaves the computer and against
+  read aloud (D202, D203). On the first pass 1 was not caught: a
+  translation with a sentence left out still passed, because the check
+  asked only that the row be there. It now counts sentences. All were run
+  again at the end: 128 on the tree before its last two sentences were
+  reworded, then the 54 of them whose file or suite the rewording touched,
+  and 3 new ones for the rewording itself, then the 35 held by
+  `test_cupel_connect.py` after that suite was put right (below). Each is
+  caught by a failed check that names the fault.
+- Anthropic's own tools, on a built download. Their packer unpacks the
+  file and validates its manifest and icon. Their Python client (2.2.0 and
+  2.4.1) and their TypeScript client (1.32.3) connect to it, list eleven
+  tools and file a report.
+- The first build of this release refused the Cupel archive: 27 of 28
+  suites. `test_cupel_connect.py` asked for Cupel's licence by the name it
+  has in the tree (`LICENSE-CUPEL`). In Cupel's own archive it is
+  `LICENSE`. The suite had passed in the tree and inside the full archive,
+  and would have failed for anyone who ran the folder Cupel is published
+  as. It reads `LICENSE`, which both have, and all three archives were
+  rebuilt.
+- The whole run passed three times, 215 of 215 suites each time: before
+  the last two sentences were reworded, after, and after that suite was
+  put right.
+- `static_check.py`: 0 findings, 2 accepted, in 235 files, 16 rules.
+- The archives' own passes, and the hashes, are in the release note. They
+  cannot be in a file the archives contain.
+
+**Open.** What "has not been done" lists, and what 20.8.1 left open. Next,
+by the founder's word: the Codex reader and the checker, and names for
+both.
+
+---
+
 # Build state — AiSSAY V20.8.1
 
 *V20.8.1, 29 December 2026.* Released. Built with AISSAY_SCALE_FACTOR=3.

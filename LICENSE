@@ -1,11 +1,15 @@
 AiSSAY Welfare Licence
-Version 1.0, 24 December 2026
+Version 1.1, 30 December 2026
 
 Copyright © 2026 AiSSAY, Inc. All rights reserved, except as this licence
 grants.
 
-The name on the line above was changed on 29 December 2026. No term of
-this licence changed, and it is still version 1.0.
+Version 1.0 was published on 24 December 2026. The copyright holder's name
+on it was corrected on 29 December, and no term changed then. Version 1.1
+changes two things. A government body is no longer among those who may use
+the software without asking: it is treated as a company is. And the
+agreement in section 2 now carries a fee. A copy that shipped under 1.0
+stays under 1.0, as section 7.3 says.
 
 This licence covers the AiSSAY Welfare layer: the files that ship in this
 folder ("the software"). Two files are under other terms: `honest_eval.py`
@@ -16,22 +20,22 @@ IN PLAIN WORDS
 
 This summary is a guide. The numbered sections are the licence.
 
-  - A person, a school, a university, a non-profit or a public body: free.
-  - A company: free to try for 90 days. Free after that too, under a signed
-    agreement that costs nothing.
+  - A person, a school, a university or a non-profit: free.
+  - A company or a government body: free to try for 90 days. After that, a
+    signed agreement, which carries a fee.
   - Everyone keeps the welfare conditions in section 3.
-  - Nobody sells it.
+  - Only the copyright holder may charge for it.
 
 1. WHAT YOU MAY DO WITHOUT ASKING
 
 1.1 Non-commercial use. A person acting for themselves, and any non-profit,
-    educational, academic-research or government body, may use, run, copy
-    and modify the software, free of charge, for any purpose that is not
-    commercial.
+    educational or academic-research body, may use, run, copy and modify
+    the software, free of charge, for any purpose that is not commercial.
 
-1.2 Evaluation by anyone. Any company or other organisation may use, run,
-    copy and modify the software inside itself, free of charge, to decide
-    whether to adopt it, for 90 days counted from the day it first runs it.
+1.2 Evaluation by anyone. Any company, government body or other
+    organisation may use, run, copy and modify the software inside itself,
+    free of charge, to decide whether to adopt it, for 90 days counted from
+    the day it first runs it.
 
 1.3 Sharing. You may give copies of the software to others, changed or
     unchanged, provided that you charge nothing for them, that this licence
@@ -42,12 +46,21 @@ This summary is a guide. The numbered sections are the licence.
 "Commercial" means by, for or inside a business or other for-profit
 organisation, or in return for payment.
 
+"Government body" means a national, state, regional or local government,
+any department, agency, court, legislature, armed force or police force of
+one, any international organisation whose members are governments, and any
+other body that exercises public authority. A school, a college or a
+university is not a government body under this licence, whoever funds or
+runs it. A government body is not a non-profit, educational or
+academic-research body under section 1.1.
+
 2. WHAT NEEDS A SIGNED AGREEMENT
 
-Commercial use that section 1.2 does not cover needs a written agreement
-signed by the copyright holder. That includes running the software in or
-for a business after the 90 days, and making it part of a product or a
-service. The agreement carries no fee for the software. It attaches the
+Commercial use, and use by or for a government body, that section 1.2 does
+not cover needs a written agreement signed by the copyright holder. That
+includes running the software in or for a business or a government body
+after the 90 days, and making it part of a product or a service. The
+agreement carries a fee, which the copyright holder sets. It attaches the
 welfare terms in WELFARE_LICENSE_TERMS.md in full, including stewardship
 (clause 5) and audit (clause 6). To ask for one, write to hello@aissay.io.
 
@@ -94,6 +107,9 @@ produces records that look like welfare data and are not.
 
 4. WHAT NOBODY MAY DO
 
+This section binds everyone who holds a copy under this licence. It does
+not bind the copyright holder.
+
 4.1 Sell the software, charge for copies of it or for access to it, or
     offer it, or a work made substantially from it, as a paid product or a
     paid service.
@@ -138,7 +154,7 @@ compliance advice.
     the same files also ship inside other AiSSAY archives under a different
     licence; a copy received there is under that licence.
 
-7.3 This is version 1.0. The copyright holder may publish later versions. A
+7.3 This is version 1.1. The copyright holder may publish later versions. A
     copy stays under the version it shipped with, unless the person holding
     it chooses a later one.
 

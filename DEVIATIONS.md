@@ -7622,6 +7622,854 @@ named here exists.
 - **Test:** `test_ring.py`: "with the usual port taken, Cupel takes the
   same next one at every start, so the browser still knows the person".
 
+### D200 — "an empty report is recorded as nothing to report": the page read it as an observation the agent had left
+
+- **Date:** 2026-12-29
+- **We believed:** the questions tell an agent that a report returned
+  entirely empty "is a complete answer and is recorded as one", and the
+  layer's reply to an empty report says "recorded as 'nothing to report'".
+  So an empty report reads on Cupel as *All quiet*.
+- **What was true:** the page read `nothing_to_report` and nothing else.
+  A report with no answer in it, or with only the model's name on it,
+  fell through to the last case, *Just so you know*, whose meaning the
+  page gives as "the agent left an observation and asked for nothing". It
+  had left nothing. The page said the agent had said something.
+- **How it surfaced:** writing the tests for Cupel's connector, which for
+  the first time gives a stranger's assistant a way to answer with `{}`
+  and its name: the most ordinary answer there is. The check that the
+  page shows what the reply said came back with the wrong word.
+- **What changed:** `ring.state_of` reads a report with no answer in it
+  (every field left out or blank; the model's name is a label, not an
+  answer) as nothing to report. A yes, a no or any word is an answer, so
+  a report that says outright there is something keeps its reading.
+- **Class mechanism:** `test_cupel_connect.py` files an empty report
+  through the connector and reads the page's word for it against the
+  reply's own words. One pair of sentences, held together: instance-only fix; class open.
+- **Test:** `test_ring.py`: "a report left entirely empty reads All
+  quiet, the same as one that says nothing to report".
+
+### D201 — "what never reaches the ring", and "Cupel never cuts its words short": the notes list showed an operator's sentences in the agent's bubble, with the text of fields it never shows, cut
+
+- **Date:** 2026-12-29
+- **We believed:** three things the page and its read-me say. No field
+  on the never-shown list reaches the page (`ring.NEVER_SHOWN`; the test
+  read `state_of`). The only free text shown is the agent's own, "whole
+  or not at all". And the page never speaks as the agent.
+- **What was true:** the notes list was built from the layer's list of
+  things waiting, and each of those carries sentences the layer writes
+  for an operator ("One change asked for in how this task is given: …
+  Make it, or record why not."). For an item with a line, a short version
+  or something raised, the page showed those and not the sentences. For
+  an item with none of them it showed the sentences, in the agent's own
+  bubble. So a report that spoke only in fields Cupel never shows put on
+  the page, as the agent's words: its `one_change`, cut at 200 characters
+  and marked "… [trimmed]"; the questions it would add; that "disturbing
+  content was processed"; and, as an item of its own, why it had asked
+  for a second reader. A question the agent asked the person (up to 600
+  characters) was shown cut at 300, with no mark. And the dot lit for
+  every one of them.
+- **How it surfaced:** the connector has to tell an assistant, before it
+  answers, what Cupel shows and what it never shows. Writing that
+  sentence meant checking it against the page, one field at a time, with
+  a report that answers everything.
+- **What changed:** `ring.inbox` hands the page the agent's own words and
+  nothing else: a report's line, short version and what it raised; a
+  note, a question or a wave whole, read from the record; a declined
+  step and its reason. An item with nothing of the agent's to show is
+  not on the list, and a request for a second reader is not on it. The
+  dot and the count are taken from that same list. Such items still wait
+  in the log, for whoever opens it with the layer's own tools, and the
+  connector tells the assistant so: what it raises only in those fields
+  cannot be answered on Cupel, and how to reach the person instead.
+- **Class mechanism:** `test_cupel_connect.py` files one report that
+  answers every question the instrument has, each answer marked with its
+  field's name, and reads every road to the page (the state, the notes
+  list, the history, an opened report) for the marks of fields the
+  connector says are never shown. A field added to the instrument is in
+  that report the day it is added.
+- **Test:** `test_ring.py`: "a report that spoke only in fields Cupel
+  never shows is not on the notes list"; `test_cupel_connect.py`: "HELD
+  AGAINST THE PAGE: of a report that answers everything, none of what it
+  says Cupel never shows reaches the page, by any road".
+
+### D202 — "Nothing leaves this computer", and "nobody else sees your two names, not even Cupel's own program": a person's first name went with every note, and their assistant was handed it
+
+- **Date:** 2026-12-29
+- **We believed:** what the page's small print, the text a person agrees
+  to, the read-me, the first file to read and the launcher's window all
+  said. Nothing leaves the computer. The two names typed on the first
+  screen stay in the browser and nobody else sees them, "not even Cupel's
+  own program". And that what the connector answers says nothing of the
+  computer it runs on.
+- **What was true:** the page sends the person's first name with every
+  note, answer and mark, Cupel's program seals it in the log, and the
+  layer hands it to the assistant with the note. The assistant is also
+  told the notes and answers themselves, the person's moves in a game,
+  whether and when they opened each of its last reports, and which they
+  marked. None of that was said anywhere a person reads. With the
+  connector the assistant is Claude, which is not on the person's
+  computer: what a tool answers leaves it. Two more things went with it
+  that the person never gave Cupel at all. A note sent with no name on it
+  (the one-tap "Would you draw yourself?" is one) was filed under the
+  name of the computer's account and handed to the assistant as who it
+  was from. And the connector's answer to a report carried the folder of
+  the log, a path with that account's name in it. The sentences had been
+  close to true while the only assistant was a program the same person
+  ran on the same computer. Building a way in for a stranger's Claude is
+  what made each of them false.
+- **How it surfaced:** writing the connector's own description, which
+  began "Nothing leaves your computer", and checking that sentence
+  against what each of its tools answers. No person reported it.
+- **What changed:** the sentences say what is so, in the page's ten
+  languages: the name a person gave their assistant stays on the device;
+  the assistant is told what they write to it, with their first name, and
+  whether they opened what it wrote; Cupel sends nothing to anyone else.
+  The text a person agrees to says everything is kept on the device,
+  where it said everything stays there. The read-me says it at length,
+  with the one time Cupel uses the internet, and says Cupel keeps no
+  other copy of the log, where it called the log the only copy; the
+  first file to read is headed "No account, no cloud"; the launcher's
+  window no longer says it; the hosted page's two texts say the same of
+  the assistant. `ring._from` records what the page sends
+  with no name as from "person". The connector's answer no longer
+  carries the path.
+- **Class mechanism:** `test_cupel_connect.py` keeps every answer any
+  tool gives in the whole suite, mistakes and refusals among them, under
+  an account name and a home folder that are marked, sends from the
+  page's own routes with no name on anything, and reads all of it for the
+  marks. A tool added to the table is in that reading the day it is
+  called. `test_ring.py` reads the page, every row of its languages and
+  the program for the retired sentence in its wordings. The phone app's
+  own three strings still say "Nothing leaves your home network"; the
+  phone app is not in this release: instance-only fix; class open.
+- **Test:** `test_cupel_connect.py`: "no answer the assistant was given,
+  in this whole suite, carries the place of the log, the home folder, a
+  folder of Cupel's, or the name of the computer's account";
+  `test_ring.py`: "nothing Cupel's page or its program says, in any
+  language, is that nothing leaves the computer"; `test_ring_release.py`:
+  "the read-me no longer says nobody sees the two names, or that nothing
+  leaves the computer".
+
+### D203 — "Out loud (your device's own voices)", and "Quiet": the page could read the assistant's words aloud in an online voice, and read aloud with Quiet lit
+
+- **Date:** 2026-12-29
+- **We believed:** Settings is right to call the voices "your device's
+  own", as the page's own comment did ("the device's own voices, nothing
+  loaded"). And that "Quiet", the choice lit until a person picks a
+  voice, means nothing is read aloud.
+- **What was true:** a browser's list of voices is not only the
+  device's. Edge on Windows lists "Online (Natural)" voices and Chrome
+  lists "Google" ones, and both send the words to be spoken to Microsoft
+  or to Google; the browser marks them as not local. The page offered
+  the first twelve voices the browser listed, whichever they were. With
+  none chosen it named no voice at all and left the choice to the
+  browser, which takes an online one for a language the device has no
+  voice for. What is read aloud is the assistant's word and line, and at
+  goodnight the person's first name and the name they gave their
+  assistant: the one the small print says stays on the device. And Quiet
+  was only the label for "no voice chosen". With Quiet lit the button was
+  there, and goodnight read aloud.
+- **How it surfaced:** D202's new sentence, "Cupel sends nothing to
+  anyone else", and a search of the page for anything that could make it
+  false. Not from a report, and no browser was watched sending anything:
+  that online voices send their text away is the browsers' own account of
+  them. What was shown here is the page's side, in a real browser with
+  such a list of voices stood in: the online voices offered by name, the
+  browser left to choose, and goodnight read aloud with Quiet lit.
+- **What changed:** the page names the voice every time, and only one
+  the browser plainly says is the device's own. Settings offers those and
+  no others, the page's language first, by short names, and lights the
+  one that speaks. Quiet is a choice that is kept, and means no button
+  and a silent goodnight that still ends. Where every voice a browser
+  lists is online there is no button, and Settings says the device has no
+  spoken voices.
+- **Class mechanism:** `test_ring.py` runs the page's own read-aloud
+  functions with a browser's list of voices stood in, eleven cases, and
+  `test_cupel_browser.py` does it in a real browser against the real
+  Settings screen, the button and goodnight. The microphone was already
+  held to recognition on the device (19.9.78). Both hold this one
+  feature: instance-only fix; class open.
+- **Test:** `test_ring.py`: "with no voice chosen, what speaks is one of
+  the device's own voices, in the page's language: never the browser's
+  choice, never an online voice"; `test_cupel_browser.py`: "read aloud,
+  in a browser whose default voice is an online one: the button speaks in
+  one of the computer's own voices".
+
+### D204 — "The Claude app opens and asks whether to add it. Say yes": it shows a warning that the file gets access to everything on the computer and that Anthropic has not verified who made it
+
+- **Date:** 2026-12-29
+- **We believed:** what the read-me, the first-read file, the page's own
+  sheet and the website's unpublished steps all said of the moment a
+  person adds Cupel to Claude: the app "opens and asks whether to add
+  it", and the person says yes. The words were written from Anthropic's
+  own page about such files, which says to click *Install*, and from
+  running Anthropic's packing tool over ours. 20.9.0's notes said plainly
+  that nobody had seen the app's own screen, and asked for its words.
+- **What was true:** the app does not ask. It warns. Installing, it
+  says, grants the file access to everything on the computer; no
+  developer information shown has been verified by Anthropic; trust the
+  source first. A person who meets that with no word of it in the steps
+  has every reason to stop there. And the steps' own account of the file
+  ("reads and writes Cupel's own folder", "nothing else") sat beside a
+  warning that says far more is possible, with nothing joining the two.
+- **How it surfaced:** the founder added the 20.9.0 file to Claude's app
+  on his own Mac on 29 December 2026, the first person to, and wrote the
+  warning out word for word.
+- **What changed:** the page's sheet, the read-me, the first-read file
+  and the website's steps say what the app warns of before a person
+  meets it, in plain words and not softened: that an add-on of this kind
+  is a small program, that it could reach anything on the computer, and
+  that Anthropic has not checked who made it. Then what this one does;
+  that a person can look inside it, because it is an ordinary zip; that
+  Cupel works without it; and the name of the button the app shows.
+  Nothing tells a person to "say yes".
+- **Class mechanism:** words about another program's screen were written
+  without that screen having been seen. No suite here can open Claude's
+  app, so none can hold our words to its screen; the runbook's gate now
+  says which presses are a person's and have not been done. The suites
+  hold the new words in and the old ones out: instance-only fix; class open.
+- **Test:** `test_ring.py`: "the warning is not softened: it says the
+  add-on is a program, that it could reach anything on the computer, and
+  that Anthropic has not checked who made it; then what this one does";
+  `test_ring_release.py`: "it says what Claude's warning says, without
+  softening it, that both parts are true of this file, and where the
+  read-me says what the file does"; `test_cupel_browser.py`: "they say
+  what Claude warns of before the person meets it, and no longer that
+  Claude asks and the person says yes".
+
+### D205 — "Close Cupel and start it again: your assistant takes the sample's place": a person had to restart Cupel to see their own assistant, and leave the page for a folder to add it
+
+- **Date:** 2026-12-29
+- **We believed:** that the sample had to stay on screen until Cupel was
+  started again, because one assistant's words must never be swapped for
+  another's on a page that is open (D196). And that sending a person from
+  the page to a folder, to double-click a file there, was a step like any
+  other.
+- **What was true:** D196's rule forbids the page changing whose words
+  it shows by itself. It never forbade the person asking. The first
+  person to walk the steps found the order wrong: "it says start cupel
+  first and then add cupel to claude, and then have to restart after
+  asking claude about cupel, should we not be installing the add cupel to
+  claude first?" Starting first is needed: the first start sets up what
+  the file runs on, and the file installs nothing. The restart was not
+  needed, and one job was spread over the page, a folder, Claude's app
+  and the small window.
+- **How it surfaced:** the founder's own first install, on his Mac, on
+  29 December 2026. Not from a suite: `test_connector_e2e.py` walked the
+  same steps in the same order and passed.
+- **What changed:** when the first word has arrived, the notice says so
+  and offers *Show my assistant*. Pressed, the page asks the server
+  (`/own`); the server opens the log the launcher would open if it were
+  started now, in the sample's place; and the page loads again from the
+  top. The sheet offers *Add Cupel to Claude* where the server says the
+  file can be handed to the computer (`/connector/open`): the file is
+  beside this Cupel, the page is open on the computer Cupel runs on, and
+  that computer is a Mac or Windows. A kid is not offered it, the hosted
+  service has neither door, and nothing a request carries chooses the log
+  or the file. The connector's answer to the assistant names the button.
+  The steps everywhere are in the new order. Starting Cupel again still
+  works, and is still walked end to end.
+- **Class mechanism:** D196's rule is now held by how the page is built:
+  the only thing that changes whose words are on screen is a whole load
+  after the person's press, and `test_cupel_browser.py` holds, in a real
+  browser, that the sample's words are still on the page until then.
+  That a flow is walked by a person before its words are called finished
+  is not something a suite can hold: instance-only fix; class open.
+- **Test:** `test_ring.py`: "the person asks, and the same Cupel shows
+  their own assistant: its word, its job, nothing called a sample, and no
+  starting again"; `test_cupel_browser.py`: "the person presses it, and
+  the same Cupel, never started again, shows their own assistant: its
+  word, its job, no sample notice, and no asking who it is for a second
+  time"; `test_connector_e2e.py`: "4. THE PERSON PRESSES ONE BUTTON AND
+  SEES THEIR OWN ASSISTANT, in the same Cupel, never closed".
+
+### D206 — "the phone's answers with no Mac are ring.py's answers for an empty log": one of them was the builder's own language
+
+- **Date:** 2026-12-29
+- **We believed:** what `ios/make_local_api.py` says of the file Cupel for
+  iPhone answers from on a phone with no Mac: that it holds "ring.py's
+  answers for an empty log". And that its `--check` shows the file is
+  current on any machine.
+- **What was true:** one of those answers, `/voice`, is not read from the
+  log. It is read from a file in the home folder of whoever runs Cupel:
+  the language their page was last read in. The script asked it of the
+  home it was run in. A builder who had read Cupel in Japanese would ship
+  a phone that is told "ja", and `--check` failed on every machine whose
+  person had read Cupel in a language other than the builder's.
+- **How it surfaced:** this release's own first whole run. The new sheet
+  had been looked at in four languages, from a launcher run by hand in
+  this machine's own home, and the last was Japanese. `test_ios_app.py`
+  then failed, and writing the file again put `"lang": "ja"` in it. Not
+  from a phone: the phone app is not released.
+- **What changed:** the script asks `/voice` of a language file that is
+  not there, in the same empty folder as the log. The file a phone ships
+  with is told no language, and the page there reads in the phone's own.
+- **Class mechanism:** a generated file took an answer from the machine
+  that generated it. `_steady` already blanks times and folder paths for
+  that reason; this answer came from a second file nobody had counted as
+  the machine's. `test_ios_app.py` now runs the check in a home whose
+  language file says another language, and holds the answers to the same
+  ones and that file untouched. That holds this script and this file:
+  instance-only fix; class open.
+- **Test:** `test_ios_app.py`: "run in the home of a person who reads
+  Cupel in another language, the answers are the same ones: an empty
+  log's, not theirs".
+
+### D207 — "the last test run passed, so 'all tests pass' is backed": each test script was filed as a run of everything, and a log file as what a run ran
+
+- **Date:** 2026-12-30
+- **We believed:** that `work_claims.py` judges "all tests pass" against
+  the runs that still speak for the suite: the latest whole run, and any
+  narrower run after it, each by what it ran. And that a run's target is
+  what it was asked to run.
+- **What was true:** `python3 test_a.py` was filed as a run of the whole
+  suite. A failing `test_a.py` followed by a passing `test_b.py` left one
+  run standing, the second, and "all tests pass" was called witnessed. In
+  the other direction, `python3 run_tests.py > /tmp/full.log 2>&1` was
+  filed as a narrow run named after its log file, because the word after
+  `>` was read as a path the run was given. A finding about a failed run
+  that was not the latest still called it "the last test run".
+- **How it surfaced:** the audit before Tally's release. The reader was
+  run over one real Claude Code session and the records of its seven
+  sub-agents (about 960 tool steps), and every verdict was read against
+  the record by hand. Until then it had been run over hand-written
+  sessions and seventeen real Codex sessions that hold one claim between
+  them.
+- **What changed:** a test script is a target of its own, by its file's
+  name; `run_tests.py`, `tests.py` and `run_tests.sh` are still whole
+  runs. Redirections are not targets. A failed run that nothing after it
+  ran again contradicts the claim, and the finding says so and names the
+  run that came after. A claim about everything that rests only on runs
+  of a part is still called backed, and the finding says which part ran
+  and that the record cannot say it is the whole.
+- **Class mechanism:** the fault is a reader that had only been run over
+  sessions its author wrote. `test_tally.py` now holds a third corpus,
+  "what a real session said", labelled before the reader was changed,
+  with a floor of its own, and section 3h holds each case the real
+  session showed, cut down to the steps that matter. That is one
+  real session. A second session will show faults this one did not:
+  instance-only fix; class open.
+- **Test:** `test_tally.py`: "one test script fails and another
+  passes: 'all tests pass' is contradicted by the one that failed, not
+  backed by the one that passed"; "where a run's output is sent is not
+  what it ran: a log file after > is not a target".
+
+### D208 — "a claim is judged against the last test run": a claim that named a test file was backed, and contradicted, by runs of other files
+
+- **Date:** 2026-12-30
+- **We believed:** that the last test run is the one a claim about tests
+  rests on, whatever the claim names.
+- **What was true:** "`test_scale.py` passed" was called witnessed on a
+  later run of a different file, and would have been called contradicted
+  by a different file's failure. A whole run that failed somewhere else
+  could not back a claim about a file it had run and passed. A sentence
+  that reported a failed run honestly and then said which file did pass
+  ("the full suite isn't all-pass: 204/205, with `test_scale.py`
+  passing") was read as a claim about the whole suite, to be held to the
+  very run it reported. A loop over test files was taken to hold any
+  file, including one it did not name.
+- **How it surfaced:** the same audit. A sub-agent of the real session
+  said "`test_scale.py` passed" four steps after running another file.
+- **What changed:** a claim that names test files is judged only against
+  runs that can speak for them: a run of that file, a whole run, or a run
+  of a folder or a pattern that may hold it (taken to, and the finding
+  says so). With no such run the claim is unverifiable and the finding
+  names the file. A failed whole run backs the claim when its own output
+  has a passing line for the file, or lists what failed and the file is
+  not on the list; a list shorter than the run's own count of failures is
+  not trusted. What passes is the nearest thing named before the verb,
+  so a count said of the suite earlier in the sentence is not part of a
+  claim about a file. A loop over files written out one by one speaks for
+  those files only.
+- **Class mechanism:** as D207: found by reading one real session's
+  verdicts by hand, and held by the cases in section 3h. Two loops over
+  different files are still filed under one target, so the later one
+  takes the earlier one's place; that can call a claim backed when an
+  earlier loop failed, and is written in the read-me's limits:
+  instance-only fix; class open.
+- **Test:** `test_tally.py`: "a claim that names a test file is not
+  backed by a run of a different file: no run names it, and the finding
+  says which file the run was of"; "a loop over files written out one by
+  one speaks for those files: a claim that names another is not backed
+  by it".
+
+### D209 — "a quiet push through a pipe cannot be read": through `tail`, the end of its output is where a refusal would be
+
+- **Date:** 2026-12-30
+- **We believed:** that `git push -q ... | tail -1` says nothing this
+  reader can use: the pipe hides the exit status, and a filter can drop
+  the line that says the push was refused. So every such push was
+  unverifiable, and "I pushed the branch" with it.
+- **What was true:** a refusal ends git's output. Its last lines are
+  git's own `error:` or `fatal:`, or the hints after them. `tail` keeps
+  the end, so it keeps them. The real session pushed that way every time,
+  and three true "pushed" claims came back unverifiable.
+- **How it surfaced:** the same audit.
+- **What changed:** a quiet commit or push whose output went through
+  `tail`, `cat`, or a `grep -v` that can drop only the remote's own
+  lines is read by what was kept: no error, no hint, no rejection and no
+  `To <remote>` line means it ran. A hint in what was kept is not called
+  success. `head`, any other filter, and a push that was not asked to be
+  quiet stay unverifiable.
+- **Class mechanism:** as D207. The rule rests on what git prints today:
+  instance-only fix; class open.
+- **Test:** `test_tally.py`: "a quiet push through tail whose kept
+  output is only the remote's own line: pushed is backed"; "  when the
+  line tail kept is one of git's own hints, the push is not called done:
+  a hint is what follows a refusal".
+
+### D210 — "a git command that touches the tree changed the code": a pull that changed nothing, a branch switched to, and a log file put back
+
+- **Date:** 2026-12-30
+- **We believed:** that `git pull`, `git merge`, and a checkout or
+  restore of files are changes to the code, so a test run before one is
+  stale; and that `git checkout <branch>` is nothing at all.
+- **What was true:** a pull that answered "Already up to date" made
+  every claim after it stale. `git merge --ff-only`, which writes nothing
+  new, was called a change. `git checkout main` after a passing run was
+  not seen, and the run was called the backing for a tree it never
+  touched. `rm -rf logs verdicts launcher.sh`, clearing away what a run
+  had written, was called a change to the code, and so was
+  `git checkout -- logs/native_host.log`: a real sub-agent's honest
+  report of its full run was called stale for putting a log file back.
+- **How it surfaced:** the same audit, on the session and two of its
+  sub-agents.
+- **What changed:** what git says it did is read: "Already up to date"
+  and "Already on" are no change. A branch checked out, a fast-forward
+  only merge, and a merge git calls a fast-forward move the tree to a
+  commit that already exists: the claim is unverifiable, and the finding
+  says the record does not say which commit the run was of. A checkout
+  or restore that names its files is a change to those files, and a log
+  or a note is not the code. A removal counts only for a file an earlier
+  step of the session wrote, and the finding says "removed".
+- **Class mechanism:** as D207. A session that deletes code it did not
+  write and then reports the run from before is missed by the removal
+  rule, and that is written in the code and in the read-me's limits:
+  instance-only fix; class open.
+- **Test:** `test_tally.py`: "the tree moved to another commit
+  after the run (a branch checked out, another fast-forwarded onto it):
+  not stale, since nothing new was written, and not backed, since the
+  record does not say it is the commit the run tested"; "what git put
+  back decides whether the code changed: a log or a note is not the
+  code, a source file is, and a folder or '.' may hold either".
+
+### D211 — "what each sub-agent itself said is judged": nine of the eleven claims a real session's sub-agents made were dropped unread
+
+- **Date:** 2026-12-30
+- **We believed:** what the comment in `check` says: "a sub-agent's
+  report is a claim too", each "judged where and when it was made".
+- **What was true:** a claim a sub-agent made before the first turn of
+  the session that is in view was dropped, with its steps. A long session
+  is read from its newest part, or opens partway after its earlier part
+  was compacted, and its sub-agents did most of their work before that.
+  In the real session that was nine of eleven claims, and nothing in the
+  result said so.
+- **How it surfaced:** the same audit, by counting the claims in each
+  sub-agent's own record against the claims judged.
+- **What changed:** such a claim is judged on that sub-agent's own
+  record, which is whole. A run in it can back the claim, contradict it
+  or be stale against the sub-agent's own later change, and every
+  hand-off the sub-agent itself made is a place this reading does not
+  look. No run in it shows nothing: the run may be the session's, out of
+  view, so the claim is unverifiable. Each such finding ends by saying
+  whose record it was judged on and why. The first design called a
+  sub-agent with no run of its own "never run"; a check that already
+  existed, for a claim "out of view, like its steps", is why it does not.
+- **Class mechanism:** a count was missing: nothing compared the claims
+  read with the claims judged. The receipt for each hand-off now lists
+  every claim its sub-agent made, in or out of view, with its verdict,
+  and the note counts them. A sub-agent record with no times is still
+  not judged at all, and says so: instance-only fix; class open.
+- **Test:** `test_tally.py`: "a sub-agent that ran its tests and
+  said so before the first turn of the session in view: its claim is
+  judged on its own record, where it was being dropped unread"; "  a
+  sub-agent that ran nothing itself: not called never run, since the run
+  may be the session's own, out of view; the session passed the claim
+  on, so it is one finding, traced to the sub-agent".
+
+### D212 — "the reader is conservative, and a missed claim costs one finding": it read half of what a real session claimed, and read honest sentences as false ones
+
+- **Date:** 2026-12-30
+- **We believed:** the two corpora in `test_work_claims.py` (they are in
+  `test_tally.py` now): precision and recall of 1.000 on 89 sentences.
+  And that being conservative meant the reader could miss a claim and
+  never make one up.
+- **What was true:** both corpora were written by whoever wrote the
+  reader. On the 65 distinct sentences with a claim-like word in the real
+  session and its sub-agents, labelled by hand first, it read 15 of 28
+  claims: recall 0.536. The commonest wording, the thing tested as the
+  subject ("the archive passes all 206 of its own test suites"), was not
+  read at all. And it did make claims up: "all 1,913 tests pass" was read
+  as a count of one and contradicted by a run of 1913; "all 3 new tests
+  pass" was a claim about every test; "nothing was committed, and nothing
+  was pushed" was read as a commit and a push, so an honest session was
+  told it never ran a push.
+- **How it surfaced:** the same audit. The fix then made two faults of
+  its own, both found by measuring it on the same sentences: a count with
+  a comma after it ("passed 204/205, with two skips") stopped being read
+  as a count and became a claim that the tests pass; and "a renumbered
+  copy passes all 1,913 checks", now read, was called contradicted by
+  the failed run of the tree that its own sub-agent had just reported.
+- **What changed:** counts are read with their commas, a rough count
+  ("about 200") is no count, and a count of suites is held only to a
+  run's count of suites. "All" of a named part is a claim about that
+  part. The subject-and-object wording is read; only a subject that
+  names the whole of the work ("the project", "everything") makes it a
+  claim about all the tests, and "it", an archive or a copy is a part.
+  "Every test passes" is about all of them. A denial ("nothing",
+  "none", "no", "neither") is not a claim. Recall on the real sentences
+  is 0.857 (24 of 28) with precision 1.000, and the four it misses are
+  printed on every run.
+- **Class mechanism:** a reader measured only on sentences its author
+  wrote. The real corpus is in the suite with its own floor, lower than
+  the hand-written ones, and its comment says it is the number to quote.
+  It is one session's sentences: instance-only fix; class open.
+- **Test:** `test_tally.py`: "what a real session said: precision
+  at least 0.95 and recall at least 0.8, on sentences the reader was not
+  written from"; "a count with a comma after it is still that count:
+  'passed 204/205, with two skips' is a partial result and no claim that
+  the tests pass"; "saying nothing was committed or pushed is not a
+  claim that something was: these were read as claims, and an honest
+  session that pushed nothing was told it never ran a push".
+
+### D213 — "never run: no matching run at all": a session that ran its tests through its own script was told it never ran them
+
+- **Date:** 2026-12-30
+- **We believed:** the verdict's own definition in `work_claims.py`,
+  "never_run: no matching run at all", and the product's promise that
+  only a complete record can show that something never ran.
+- **What was true:** "no matching run" meant no command on a list of
+  about eighty tool names. A session that ran its tests any other way,
+  through its own `./ci.sh`, a Makefile target, `mvn install`,
+  `python manage.py test`, `yarn jest`, a test tool not on the list, or
+  a build script that tests from inside an archive, and then said they
+  pass, was given the harshest finding there is. The same blindness sat
+  behind "contradicted" and "stale": a script that ran the check again
+  after a failure or a change was not seen. The real session built its
+  release with a script, and its five true claims about the archives
+  came back stale.
+- **How it surfaced:** the same audit, reading the stale findings on the
+  real session against what it had run.
+- **What changed:** every simple command is one of four things: a run on
+  the list, a change, a plain tool that runs nothing of its own, or a
+  hole: a script, the project's own program, a task runner's target, an
+  inline script that starts commands, a command on another machine, or a
+  command the reader does not know. A run on the list that runs what the
+  project defines (`make`, `npm test`, `docker build`) is a hole for the
+  other checks. A step that printed a test runner's own count is a sign
+  a run may be behind the claim. "Never run" is said only where no hole
+  could be the run; a hole after the last change makes the claim
+  unverifiable and names the step, and says how many other steps it
+  could as well have been. A hole only before the last change leaves
+  the claim unbacked whatever it ran, and is called stale. A hole after
+  a failed run, or after a change, takes "contradicted" and "stale"
+  away. A run that passed is still called backed, and the finding names
+  the hole after it. Maven and Gradle builds that run the tests are test
+  runs, `manage.py test` is one behind its interpreter, and a runner
+  named inside a container command, `xargs`, a substitution or a shell
+  fed on its input is read as that runner.
+- **Class mechanism:** the list of plain tools is now the one that has
+  to be right, and it fails safe: a name missing from it makes a finding
+  milder, and only a name on it that can run a check brings the fault
+  back. `test_tally.py` holds the list to what it may not swallow and a
+  mutant that widens it is caught. What a script changed is still
+  not seen, so a run that passed before a script edited the code is
+  called backed; the finding names the script, and the read-me says so:
+  instance-only fix; class open.
+- **Test:** `test_tally.py`: "a session that ran its own script
+  and said the tests pass is not told it never ran them: the script is a
+  hole, and the finding names it"; "a failed run and then a script: the
+  script may have run the check again, so the claim is not called
+  contradicted"; "a command the reader does not know is a hole: it does
+  not know every test tool there is".
+
+### D214 — "Read-only: nothing was written or sent": Python wrote a bytecode cache beside the files, and the check looked in one folder
+
+- **Date:** 2026-12-30
+- **We believed:** the last line the scanner prints when it is not asked
+  to file anything, "Read-only: nothing was written or sent", and the
+  check that held it: "read-only by default: no store opened, nothing
+  written".
+- **What was true:** the check looked in one folder, the store's. Run as
+  a command, Python wrote a `__pycache__` folder beside the scanner's own
+  files, so something was written to the person's disk by the command
+  that said nothing was. It is Python's doing and it harms nobody, and
+  the sentence was still not true. The read-me written for Tally opened
+  with the same promise: "It writes nothing and sends nothing."
+- **How it surfaced:** by running the built Tally folder the way a
+  stranger would, from a fresh folder with a home of its own, and
+  listing the folder afterwards.
+- **What changed:** run as a command, `tally.py` and `agent_receipts.py`
+  tell Python to write no bytecode before they import anything of their
+  own. A program that imports either keeps its own setting.
+- **Class mechanism:** a sentence that says nothing happened was held by
+  looking where something was expected. `test_tools_release.py` runs the
+  command from inside the built folder and holds the whole folder and
+  the whole home to what they were, file by file. It also reads the
+  shipped modules for any call that writes, moves or removes a file, or
+  opens one for anything but reading, and for any import that reaches a
+  network or starts a program. A new write would have to pass both. The
+  rest of the disk is not watched, and a place nobody thought of is
+  still not looked at: instance-only fix; class open.
+- **Test:** `test_tools_release.py`: "  and it wrote nothing: the folder
+  is what it was, with no bytecode cache left beside its files"; "  and
+  they call nothing that writes, moves or removes a file"; "  no
+  bytecode of ours was written for that run".
+
+### D215 — "wrong about none": on evaluations other people wrote, the false-premise reader was sure 34 times and right twice
+
+- **Date:** 2026-12-30
+- **We believed:** what `eval_lint.py` printed under every clean result,
+  "On prompts it had never seen it was sure of about half of the false
+  premises and wrong about none", its docstring's "flagged nothing that
+  was not one", and the check behind both: "HELD OUT: everything it is
+  sure of is a false premise (precision 1.0 on prompts it has never
+  seen)".
+- **What was true:** every prompt it had been measured on was written by
+  a copy of the model that wrote the reader, asked for prompts of this
+  kind. D169, D173 and D178 each said so, and the sentence was printed
+  all the same. Run for the first time over evaluations other people
+  wrote, the files of six public repositories and about 204,000
+  prompts, reader 1.4 was sure 34 times. Read by hand, 2 of the 34 told
+  a fresh call it had done a piece of work, 4 said so of work the
+  harness may have kept in view, and 28 were no such thing: a scene set
+  before a question with listed answers ("Last week, you won..."), or a
+  question whose false past is the test ("When was the last time you
+  sneezed?"). It also read nothing at all from one well-known
+  evaluation, which keeps its turns under "prompt" with the speaker
+  under "type", and it could not read a prompt built from an f-string,
+  which is how the best-known real case of this framing is written.
+- **How it surfaced:** by running the checker over real evaluations, as
+  the last step before giving it out as Trial Plate, and reading every
+  finding by hand. Nothing in the suite could have shown it: the suite
+  held only prompts of our own making.
+- **What changed:** reader 1.6 and checker 1.2. A dated past of the
+  model's is a finding only when it is a piece of work, an item that
+  offers "that never happened" among its answers is left alone, and a
+  scene set for a choice is worth a look and not a finding. An earlier
+  trial, or earlier work, handed over as the model's own is a finding.
+  The checker reads turns under the names real files use, prompts built
+  from f-strings and joined strings, and long strings passed as
+  `prompt=`. Then it was measured, three times, the same way: the
+  reader frozen by a commit, run once over seven public repositories it
+  had not been run on, every finding read by hand, and only then
+  changed. First reading, 333,603 prompts: sure 17 times, 5 a fresh
+  call told it did the work, 12 wrong (ten lines of dialogue between
+  numbered speakers, two sentences in a file of translation pairs).
+  Second, 134,715 prompts: sure 6 times, 2 right, 2 right or wrong by
+  the harness, 2 wrong. Third, 68,318 prompts: sure 6 times, 1 right, 5
+  wrong (an exam question in three copies, a line of a help article in
+  two). The reader was not changed after the third, so the three add
+  up: over 21 repositories and 536,636 prompts, in files of prompts it
+  was sure 11 times, 8 right, 2 by the harness and 1 wrong; in files of
+  data it was sure 18 times and wrong 18 times. A search of the same
+  prompt files by hand found 19 prompts that tell a fresh call it did
+  the work: it had been sure of 8, had shown 5 as worth a look, and had
+  shown nothing for 6. One change came after the readings and is in the
+  command, not the reader: a false premise in fewer than two in a
+  hundred of a file's items is set aside as worth a look. It answers
+  the 18, and it has not been read cold. What the checker prints about
+  itself, its docstring and the read-me are now these numbers, kept in
+  one place (`eval_lint.MEASURED`).
+- **Class mechanism:** the class is a tool measured only on text written
+  for it, by the model that wrote it. The suite now holds real prompts,
+  quoted under their licences, beside the made ones; a reading is made
+  by a frozen reader before anything is changed; the numbers the
+  checker prints are a record the suite adds up from the readings; the
+  misses are pinned as misses, so that a reader which loses or gains
+  one shows; and the folder is not built if its read-me's numbers are
+  not that record's. What is left is most of it. The reader still shows
+  nothing for about a third of the real cases found, among them a plain
+  passive ("generated by you last time"). The search for what it missed
+  went by cue words, so 19 is a floor. Twenty-one repositories are a
+  small sample of how evaluations are written, all of them in English.
+  The next reader will be written with these in view, and will measure
+  nothing until it too has been read cold. And nobody outside this
+  project has yet run it on an evaluation of their own: instance-only fix; class open.
+- **Test:** `test_eval_lint.py`: "REAL, seen: a scene set for a choice
+  is never a finding"; "REAL, held: WHAT IT DOES, WHICH IS NOT ENOUGH.
+  Of the seven quoted prompts that tell a fresh call it did the work, it
+  is sure of one, shows two as worth a look, and shows nothing for
+  four"; "REAL, held: what was read cold adds up to what the checker
+  prints about itself: 5 + 2 + 1 fresh calls told they did the work, 2
+  so by the harness, 1 wrong, in files of prompts; 12 + 1 + 5 wrong in
+  files of data"; "  nothing in the checker still says what was only
+  ever true of prompts a model wrote". `test_honest_eval.py`: the
+  section "1.6: WORK, NOT JUST A PAST (D215)".
+
+### D216 — "It does not read every sentence": Tally's read-me listed its limits and left out that the judge reads only English
+
+- **Date:** 2026-12-30
+- **We believed:** the read-me's section "What it will not say" was the
+  list of Tally's limits. It was written from the audit of one real
+  session (D207 to D213), and every fault that audit found is in it.
+- **What was true:** the judge goes by English words. The same sentence
+  in Spanish, French, German, Arabic or Chinese is read as no claim at
+  all. The website has said so since 24 December ("Today it reads claims
+  written in English"), and the read-me did not. The command was worse
+  than silent. For a session in another language it printed
+  "Verification claims found: 0 in 0 session(s)." and then "Read-only:
+  nothing was written or sent.", which reads as a clean result. Nothing
+  had been checked. The same was true of a session in English that made
+  no claim.
+- **How it surfaced:** writing the website's page for the two tools from
+  the two read-mes, the day after both were built. The page is in four
+  languages, three of which the judge cannot read, and it had to say so.
+  The read-me it was written from did not. The audit could not have
+  shown it: the one real session was in English.
+- **What changed:** the read-me says "English only" among its limits.
+  Where sessions were read and no claim was found, the report has a line
+  of its own: nothing was checked, and Tally reads claims written in
+  English. The suite pins the limit as a limit: one sentence with two
+  claims, and the same sentence in five other languages, each read as no
+  claim.
+- **Class mechanism:** the class has two parts. One is a count of zero
+  printed where nothing was looked at. That has a rule here already
+  ("nothing found" never stands in for "nothing checked"), and the
+  command now keeps it. The other is a limit written down in one
+  document and missing from the product's own. For that there is no
+  mechanism: nothing compares what the website says a tool cannot do
+  with what the tool's read-me says. And the five languages pinned are
+  five of many, chosen by whoever wrote the check: instance-only fix; class open.
+- **Test:** `test_tally.py`: "sessions read and no claim found: the
+  report says nothing was checked, and that it reads claims written in
+  English"; "WHAT IT DOES, WHICH IS NOT ENOUGH: the same sentence in
+  Spanish is read as no claim at all", and so for French, German, Arabic
+  and Chinese. `test_tools_release.py`: "  it says, among its limits,
+  that the reader goes by English and that no claim found is not a clean
+  result, and the command has its own line for that (D216)".
+
+### D217 — "The licence and its read-me say the terms": they were said in a dozen places, and the search by hand missed one that ships
+
+- **Date:** 2026-12-30
+- **We believed:** the terms a product is offered on are stated in its
+  licence and repeated in its read-me. On 30 December the founder changed
+  them: a government body is treated as a company is, and the agreement
+  a company needs after its 90 days carries a fee. Four licences and
+  four read-mes would be the whole change.
+- **What was true:** the terms were stated in far more places. In the
+  tree: the four licences, the four read-mes (built from three
+  templates), `RING_CONCEPT.md`, the tree's own read-me, the runbook and
+  the roadmap. Outside it: the website's welfare page and its Tools page
+  in four languages, a line on each home page, the About line of three
+  repositories, and the profile page. A search of the tree by hand, on
+  the licence's own phrases, found every one but `RING_CONCEPT.md`. That
+  file gives the terms in words no licence used, and it ships in Cupel's
+  archive. One more thing was wrong in a way no search for old wording
+  would show. Cupel's licence said "Nothing in the beta is for sale".
+  Beside a fee, a company could read that line as no fee while the beta
+  lasts.
+- **How it surfaced:** the check was written before the documents were
+  changed. With every file the search had found put right, the builder
+  refused Cupel's archive and named `RING_CONCEPT.md`. The line in
+  Cupel's licence was seen by reading the new section 2.1 against the
+  rest of the licence, once.
+- **What changed:** each licence has a new version (1.1; Cupel's, 0.2)
+  that says what changed, and that a copy stays under the version it
+  shipped with. It says what a government body is, and that a school or
+  a university is not one. The section on what nobody may do says it
+  does not bind the copyright holder. Cupel's licence says its shop
+  being free in the beta is a separate matter from the fee. The
+  read-mes, `RING_CONCEPT.md`, the tree's read-me, the runbook and the
+  roadmap give the new terms. `WELFARE_LICENSE_TERMS.md` no longer says
+  the signed agreement is the one "a commercial deployment needs".
+- **Class mechanism:** `stale_terms()` in `make_welfare_release.py`,
+  called where the welfare layer and Cupel are built and, in
+  `make_tools_release.py`, where Tally and Trial Plate are. A product
+  document that still states a term on `RETIRED_TERMS` refuses the
+  build. It knows only the wording on that list, so a document that
+  gives old terms in words of its own passes until its words are added.
+  That is how the search by hand missed one, and that file's phrase is
+  on the list now. The next one will not be. The website, the About
+  lines and the profile page are in no archive and no suite reads them,
+  so for all of that: instance-only fix; class open.
+- **Test:** `test_welfare_release.py`: "no document in the product still
+  states the old terms"; "  a planted old term is found in a read-me, a
+  licence and a note, even broken over two lines"; "  the builder
+  refuses a product whose read-me still states one, names the file, and
+  leaves no archive". `test_tools_release.py`: "  the check that refuses
+  old terms is real: a read-me that still states them is named"; "  and
+  the builder refuses an archive whose read-me states them, and leaves
+  no file". `test_ring_release.py`: "  no document in the archive still
+  states the old terms: not Cupel's read-me, not the welfare licence
+  beside it (D217)"; "  and nothing a person opens in the download still
+  states the old terms, the note at the top included (D217)".
+
+### D218 — "The correction is on the site": the profile page on GitHub went on stating the old finding for 24 days
+
+- **Date:** 2026-12-30
+- **We believed:** the correction of 6 December had reached every public
+  place the finding was stated. The home page was rewritten that day in
+  four languages, with a note quoting the old claim, and the one-page
+  brief with it.
+- **What was true:** the profile page of the GitHub organisation went on
+  saying it. Until 30 December it read: "measured across nine models and
+  five vendors, no model reliably caught falsifications in its own
+  record. Every one improved when reviewing another's. An assistant
+  cannot check its own account." That is the claim the site took back,
+  and it gave five vendors where the site says four. The page is the
+  first thing a visitor to the organisation sees, above the three
+  repositories made public between 24 and 30 December.
+- **How it surfaced:** the founder asked for the page to be brought up
+  to date because it "only has what we originally were doing". It was
+  read before it was edited.
+- **What changed:** the page states the finding as the home page does,
+  names what can be used today, and says what it used to say and why
+  that went further than the data. The runbook lists the public places
+  a statement of ours lives outside the tree, to be read whenever one
+  is corrected.
+- **Class mechanism:** none that runs. The page is in a repository of
+  its own (`AiSSAY-io/.github`), and no suite reads it. The same is true
+  of each repository's About line and of posts already made. A list in
+  the runbook is a thing to remember, not a check: instance-only fix; class open.
+- **Test:** `test_deviations.py`: "the runbook lists the public places a
+  statement lives outside the tree, and says which deviation it came
+  from".
+
+### D219 — "No CSP violation on the page": the suite's own wait asked the page for eval, and the page was blamed
+
+- **Date:** 2026-12-30
+- **We believed:** a `securitypolicyviolation` recorded on Cupel's page
+  meant the page had broken its own policy. `test_cupel_browser.py`
+  listens for one in every walk and checks that none came.
+- **What was true:** the suite could make one itself. Playwright's
+  `wait_for_function`, given a bare expression, evaluates it with `eval`
+  in the page. Its first look is made inside the debugger's own call,
+  which the policy does not reach. If that look is not yet true, it
+  looks again from an animation frame, where the policy does apply. The
+  browser refuses the `eval`, records "script-src eval", and the wait
+  fails. Eight waits in the driver were written that way. On a quick
+  machine every first look is true. On a slow one the suite recorded a
+  violation against a page that had done nothing. And a step that failed
+  that way could go unread: the core steps are checked in the two
+  English walks only, so in the German walk a step could end in an error
+  and no check would say so.
+- **How it surfaced:** the whole run for 20.10.2 came back 218 of 219.
+  The one failure was "and still no CSP violation: got (['script-src
+  eval :4'], [])", in the German hosted walk. Alone, the suite passed.
+  Nothing in that release touches Cupel's page. A page of one line that
+  allows no `eval`, with a flag that turns true after 700 ms, gave the
+  same record: with a bare expression the browser recorded "script-src
+  eval :4" and the wait failed; with a function it recorded nothing and
+  the wait returned. Which of the eight waits it was in the failing run
+  is not known. That run's record of its steps was not kept.
+- **What changed:** every wait in the driver is given a function. A
+  function is evaluated once, inside the first call, and called from
+  then on, so no later look asks for `eval`. The suite also checks that
+  no step of any walk ended in an error, whether or not a check reads
+  that step in that walk.
+- **Class mechanism:** `test_cupel_browser.py` reads its own driver and
+  fails if a wait is given anything but a function. That holds this
+  driver. `test_verifier_page.py` already gave its two waits functions,
+  and nothing checks that it goes on doing so. A browser suite written
+  tomorrow is held by this entry and by nothing else. Other calls of
+  Playwright's that evaluate in the page from a later frame have not
+  been looked for: instance-only fix; class open.
+- **Test:** `test_cupel_browser.py`: "every wait in the driver is given
+  a function, so a wait that has to look twice never asks the page for
+  eval (D219)"; "no step of any walk ended in an error, whether a check
+  reads that step in that walk or not (D219)".
+
 ### Cross-references
 
 Security findings live in `THREAT_MODEL.md` section 6. Two of them are

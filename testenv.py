@@ -607,3 +607,107 @@ def children_observable(recheck: bool = False) -> bool:
 def why_not_observable() -> str:
     """The sentence for the skip line, so it is never a bare 'skipped'."""
     return child_process_probe() or ""
+
+
+# ----------------------------------------------------------------------
+# A STAND-IN FOR THE APP THAT STARTS A PROGRAM AND TALKS TO IT (20.9.0)
+#
+# Cupel's connector for Claude is a program Claude's desktop app starts and
+# speaks to over its standard input and output, one line of JSON at a time.
+# The suites that hold it stand where the app stands. The standing is the
+# same in each, so it is written once: start the program in a home folder
+# and a working folder the suite owns, write it lines, read its lines, keep
+# everything it ever wrote on either stream, and end it by ending its input.
+def node_here(at_least: int = 18):
+    """(path, version) of a Node new enough on the PATH, or (None, why not).
+    The why is a sentence for a SKIP line, so a skip is never a bare one."""
+    n = _shutil.which("node")
+    if not n:
+        return None, "there is no `node` on the PATH"
+    try:
+        v = _sp.run([n, "--version"], capture_output=True, text=True, timeout=30).stdout.strip()
+        major = int(v.lstrip("v").split(".")[0])
+    except (OSError, ValueError, _sp.SubprocessError):
+        return None, "`node --version` did not answer"
+    return (n, v) if major >= at_least else (None, f"the `node` on the PATH is {v}, and {at_least} or newer is asked for")
+
+
+class StdioPeer:
+    """Starts `cmd` and speaks JSON-RPC to it, one line each way."""
+
+    def __init__(self, cmd, env, cwd):
+        import queue as _queue
+        import threading as _threading
+        self.p = _sp.Popen([str(c) for c in cmd], stdin=_sp.PIPE, stdout=_sp.PIPE, stderr=_sp.PIPE, env=dict(env), cwd=str(cwd))
+        self.q, self.raw, self.err, self.kept, self.n = _queue.Queue(), [], [], {}, 0
+        self._empty = _queue.Empty
+        _threading.Thread(target=self._read, args=(self.p.stdout, self.q, self.raw), daemon=True).start()
+        _threading.Thread(target=self._read, args=(self.p.stderr, None, self.err), daemon=True).start()
+
+    @staticmethod
+    def _read(stream, q, keep):
+        for line in iter(stream.readline, b""):
+            keep.append(line.decode("utf-8", "replace").rstrip("\n"))
+            if q is not None:
+                q.put(keep[-1])
+
+    def raw_send(self, text):
+        self.p.stdin.write(text.encode("utf-8") + b"\n")
+        self.p.stdin.flush()
+
+    def send(self, obj):
+        self.raw_send(_json.dumps(obj, ensure_ascii=False))
+
+    def line(self, timeout=60):
+        """The next line it wrote where answers go, parsed; None when it wrote none in time. A line that is not
+        JSON comes back as {"_not_json": the line}: that is a finding for the suite to report, not a way to stop it."""
+        try:
+            text = self.q.get(timeout=timeout)
+        except self._empty:
+            return None
+        try:
+            return _json.loads(text)
+        except ValueError:
+            return {"_not_json": text}
+
+    def reply_to(self, id_, timeout=90):
+        """The response carrying this id, whenever it comes; others that arrive first are kept for their own askers."""
+        import time as _time
+        end = _time.time() + timeout
+        while id_ not in self.kept and _time.time() < end:
+            m = self.line(timeout=max(0.1, end - _time.time()))
+            if isinstance(m, dict) and "id" in m and isinstance(m["id"], (str, int)):
+                self.kept[m["id"]] = m
+            elif m is not None:
+                self.kept.setdefault("_other", []).append(m)
+        return self.kept.pop(id_, None)
+
+    def ask(self, method, params=None, timeout=90):
+        self.n += 1
+        msg = {"jsonrpc": "2.0", "id": self.n, "method": method}
+        if params is not None:
+            msg["params"] = params
+        self.send(msg)
+        return self.reply_to(self.n, timeout) or {}
+
+    def tool(self, name, arguments=None, timeout=90):
+        """Call a tool: (its answer, parsed when it is JSON; whether it is marked an error; the whole reply)."""
+        r = self.ask("tools/call", {"name": name, **({} if arguments is None else {"arguments": arguments})}, timeout)
+        res = r.get("result") or {}
+        text = (res.get("content") or [{}])[0].get("text", "")
+        try:
+            return _json.loads(text), res.get("isError"), r
+        except ValueError:
+            return text, res.get("isError"), r
+
+    def close(self, timeout=20):
+        """End its input and wait: its exit code, or the words "did not end" (and then it is stopped)."""
+        try:
+            self.p.stdin.close()
+        except OSError:
+            pass
+        try:
+            return self.p.wait(timeout=timeout)
+        except _sp.TimeoutExpired:
+            self.p.kill()
+            return "did not end"

@@ -157,8 +157,8 @@ _hm = _re.search(r"^" + _mark[0] + r" \d{4} (.+?)\. All rights reserved", _lic_h
 _holder = (_hm.group(1) + ".") if _hm else None
 # theirs: the two named above, and the blank the MIT licence's own text leaves for a holder's name, which two suites quote
 _theirs = ("Kazuhiko Arase", "The Fraunces Project Authors", "<copyright " + "holders>")
-_kinds = (".py", ".md", ".html", ".js", ".css", ".json", ".txt", ".command", ".bat", ".sh", ".swift", ".toml", ".yml", ".yaml", ".cfg")
-_other = []
+_kinds = (".py", ".md", ".html", ".js", ".cjs", ".mjs", ".css", ".json", ".txt", ".command", ".bat", ".sh", ".swift", ".toml", ".yml", ".yaml", ".cfg")
+_other, _noticed = [], []
 for _p in sorted(_here.rglob("*")):
     if not _p.is_file() or {".git", "__pycache__", "verdicts"} & set(_p.parts):
         continue
@@ -170,10 +170,17 @@ for _p in sorted(_here.rglob("*")):
         continue
     for _n, _l in enumerate(_lines, 1):
         if any(m in _l for m in _mark) and not any(t in _l for t in _theirs) and (_holder or "\0") not in _l:
+            # A notices file is where other people's lines belong (20.10.0): Trial Plate's suite quotes
+            # passages from public repositories, and each keeps its author's line on the row that names it.
+            if _p.name.startswith("NOTICES") and _re.match(r"\| [\w.-]+/[\w.-]+ \|", _l):
+                _noticed.append(f"{_p.relative_to(_here)}:{_n}")
+                continue
             _other.append(f"{_p.relative_to(_here)}:{_n}")
 check("the licence here names its holder, and the holder is the company", _holder, "AiSSAY, Inc.")
 check("  every copyright line beside it names that one holder; other people's work keeps its own",
       (len(_other), _other[:6]), (0, []))
+check("  the only other holders named are on the rows of a notices file, where a quoted source keeps its line: six, "
+      "or none in a folder that has no such file", len(_noticed) in (0, 6))
 
 readme = _norm((dest / "README.md").read_text())
 check("the readme says data never leaves the deployer",

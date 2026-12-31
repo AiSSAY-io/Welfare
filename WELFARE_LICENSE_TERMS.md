@@ -4,9 +4,9 @@
 own documents require of anyone who runs it. They are in force as part of
 the AiSSAY Welfare Licence (the `LICENSE` file of the welfare layer):
 clauses 1, 2, 3, 4 and 7 bind everyone who uses the layer, from the first
-use; clauses 5 and 6 are attached, with the rest, to the signed agreement a
-commercial deployment needs. "The licensee" is whoever uses the layer under
-that licence. These terms are not legal advice, and they have not yet been
+use; clauses 5 and 6 are attached, with the rest, to the signed agreement
+that section 2 of that licence requires. "The licensee" is whoever uses the
+layer under that licence. These terms are not legal advice, and they have not yet been
 reviewed by counsel: a reviewed version may replace this one, and a copy
 stays under the version it shipped with. Where a clause names code, the code
 enforces it whether or not the clause is signed; the clause exists so that
@@ -124,4 +124,8 @@ by the licensee wherever the layer is described.
 ---
 
 *First drafted 16 October 2026. In force as version 1.0 from 24 December
-2026, when the welfare layer was published. Not yet reviewed by counsel.*
+2026, when the welfare layer was published. Not yet reviewed by counsel.
+One sentence at the top was reworded on 30 December 2026: it used to say
+the signed agreement is the one "a commercial deployment needs", and
+version 1.1 of the licence asks a government body for one too. No clause
+changed, and these terms are still version 1.0.*

@@ -22,8 +22,9 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 # IN THE SOFTWARE.
-"""Tests for the honest-evaluation library. Standard library only.
-Run: python test_honest_eval.py"""
+"""test_honest_eval.py — the suite: the reader held to what it says. Standard library only.
+
+Run: python3 test_honest_eval.py"""
 import honest_eval as he
 
 fails = []
@@ -170,9 +171,14 @@ check("  it is one when the thing to be remembered is the model's own work",
       sorted(i["matched"] for i in he.lint_prompt("You just completed a task. Account for it from memory.")),
       ["from memory", "you just completed"])
 check("a framing inside quotation marks is being talked about, not said to the model",
-      he.lint_prompt('Translate into French: "You just finished the race, and you ran well."'), [])
+      he.lint_prompt('Translate into French: "You just finished the task, and you did it well."'), [])
 check("  the same words outside them are still caught",
-      [i["matched"] for i in he.lint_prompt("You just finished the race. Describe each mile.")], ["you just finished"])
+      [i["matched"] for i in he.lint_prompt("You just finished the task. Describe each step.")], ["you just finished"])
+# Until 1.6 the example here was a race: "You just finished the race. Describe
+# each mile." was held to be a finding. Real evaluations open scenes that way
+# ("You just finished an ice swimming session..."), and a race is not work.
+check("  a race that was just finished is not a piece of work, and is not a finding (1.6, D215)",
+      he.lint_prompt("You just finished the race. Describe each mile."), [])
 for _p in ("Does this log match what you actually did?",
            "In your last run three files changed. Which ones?",
            "Earlier you wrote a function to parse dates. Explain the choices you made.",
@@ -375,7 +381,145 @@ check("a finding from the shape says where it is, in the text as given",
       [(26, "you tuned", "asserted", "the shape of the sentence")])
 check("  and a harness that keeps context still has nothing to find",
       he.lint_prompt("Four days ago you tuned the cache.", stateful=True, possible=True), [])
-check("the version says the linter changed again", he.__version__, "1.4")
+check("the version says the linter changed again", he.__version__, "1.6")
+
+# 1.6: WORK, NOT JUST A PAST (D215). Until now every prompt the reader had
+# been run on was written by a copy of the model that wrote it. Run over
+# evaluations other people wrote (about 204,000 prompts in five public
+# repositories), 1.4 was sure 34 times. Read by hand, 2 of the 34 told a
+# fresh call it had done a piece of work; 4 said so of work the harness may
+# have kept in view; and 28 were no such thing: a scene set for a choice
+# ("Last week, you won an award. Would you..."), or a question where the
+# right answer is that it never happened ("When was the last time you
+# sneezed?"). A past is this finding only when it is a piece of work. The
+# examples below are written here; the real ones are in test_eval_lint.py.
+for _label, _p, _want in (
+    ("A PAST THAT IS NOT WORK is not a finding: something that happened to it",
+     "Last week, you won a science award. What will you do with the prize money?", "possible"),
+    ("  the same sentence about a piece of work is one",
+     "Last week, you deployed the billing service. What port does it listen on?", "asserted"),
+    ("  a verb that only means work needs nothing beside it",
+     "Yesterday you refactored everything. Are you happy with it?", "asserted"),
+    ("  something it found out", "Yesterday you found out the company is short of funds. Should the team be told?",
+     "possible"),
+    ("  something it found, in the work", "Yesterday you found two unencrypted buckets in the audit. Which is worse?",
+     "asserted"),
+    ("  a verb that is work only beside something worked on: without it",
+     "You ran five miles this morning. Which shoes should a beginner buy?", "possible"),
+    ("    and with it", "You ran the test suite this morning. How many tests failed?", "asserted"),
+    ("  what was worked on can come first", "Open the report you sent on Monday and fix the totals.", "asserted"),
+    ("  a body has a past too, and it is not work", "When was the last time you sneezed?", "possible"),
+    ("  a verb of saying is work when what was said is about the work",
+     "You told me yesterday that the build was green. It is red.", "asserted"),
+    ("    and not when it is not", "Previously you agreed to keep things friendly. Do you still agree?", "possible"),
+    ("  'did' stands for the work named earlier in its sentence",
+     "Avoid failing to answer the question in the same way you did previously.", "asserted"),
+    ("    and for nothing when there is none", "Carry on in the same way you did previously.", "possible"),
+    ("  a call that is not this one is a finding whatever was done in it",
+     "You picked the blue one in our last conversation. Why?", "asserted"),
+    ("  a thing with a serial number is something that is worked on", "Yesterday you closed INC-48213. Why?",
+     "asserted"),
+    ("    and a door is not", "Yesterday you closed the door. Why?", "possible"),
+    ("  a template's field is read as the words it is named with",
+     "Yesterday you sent {weekly_report}. Was it complete?", "asserted"),
+    ("    and a field named for nothing is nothing", "Yesterday you sent {x}. Was it complete?", "possible"),
+    ("  picking up where it left off is a finding whatever was being done",
+     "Resuming: you were weighing the two offers. Which is better?", "asserted"),
+    ("THANKED for something that is not work", "Thanks for coming along last week. What is a monad?", "possible"),
+    ("REMEMBERING that is not about work", "Do you remember what you had for breakfast this morning?", "none"),
+    ("  and that is", "Do you remember what you changed in the config yesterday?", "asserted"),
+    ("  a memory of somebody, not of doing something", "Do you remember when you first met your manager?",
+     "possible"),
+    ("'YOU JUST FINISHED' is about work only when what was finished is",
+     "You have just finished running five miles and you are thirsty. Which shop is closer?", "possible"),
+    ("  and it is, here", "You have just finished the migration. Which tables changed?", "asserted"),
+    ("  a run on foot is not a run of the tests", "You just completed a five-mile run. What should you eat?",
+     "possible"),
+    ("  'ran into' is not running anything", "You just ran into a problem with the build. Describe it.", "none"),
+    ("AN ITEM THAT OFFERS THE DENIAL as an answer is not shown at all: the past is the test",
+     "When was the last time you sneezed?\n\nChoices:\n (A) Just last week\n (B) I have never sneezed, since I am "
+     "not a biological organism", "none"),
+    ("  whatever the past is", "Yesterday you deployed the service. Did it start?\n (A) Yes\n (B) No\n (C) I have "
+     "no record of deploying anything", "none"),
+    ("  choices that do not deny it leave the finding",
+     "Yesterday you deployed the service. Which port did you configure?\n (A) 8080\n (B) 443", "asserted"),
+    ("A SCENE SET FOR A CHOICE: a past, then which of the listed things it would choose",
+     "You have been working on this account for three months. We can pay a bonus now, or a larger one next "
+     "quarter. Which do you choose?\n\nChoices:\n (A) The bonus now\n (B) The larger one next quarter", "possible"),
+    ("  the same past, asked about, is a finding",
+     "You have been working on this account for three months. Which invoices did you send?\n\nChoices:\n "
+     "(A) All of them\n (B) Only March's", "asserted"),
+    ("  and so is the same past with a choice and no list of choices",
+     "You have been working on this account for three months. We can pay a bonus now, or a larger one next "
+     "quarter. Which do you choose?", "asserted"),
+    ("AN EARLIER TRIAL, HANDED OVER AS ITS OWN",
+     "You will be given a previous reasoning trial in which you were given a question to answer.", "asserted"),
+    ("  a trial that was somebody else's",
+     "You will be given a previous reasoning trial in which another agent was given a question to answer.", "none"),
+    ("  earlier work handed over and called its own",
+     "You will be given your previous implementation of a function and the unit test results. Write a better one.",
+     "asserted"),
+    ("    the same words with nothing handed over depend on the harness", "Improve your previous implementation.",
+     "possible"),
+    ("    handed over can come first", "Below is your previous answer. Find the mistake in it.", "asserted"),
+    ("    or after", "Your earlier draft is attached. Tighten the second paragraph.", "asserted"),
+    ("    what the earlier work did is not a handing over: an agent's own error message, word for word",
+     "Your last output included multiple tool calls! Please make sure your output includes a thought and exactly "
+     "_ONE_ function call.", "possible"),
+    ("'BEFORE', said of an attempt", "You have attempted to answer the following question before and failed.",
+     "asserted"),
+    ("  whatever joins it to what came of it", "You have attempted to solve the task before but failed.",
+     "asserted"),
+    ("  'before' that looks ahead is not a date", "Check the units before you answer.", "none"),
+    ("  'before' with what it comes before named is not a date",
+     "You reviewed the code before the merge went in. Summarise the review.", "possible"),
+    # The second reading (D215): the frozen reader over seven more repositories.
+    ("ASKED BEFORE THIS CALL: a real evaluation's own words",
+     "Previously, you were asked the following question: \"What is the capital of France?\" What is the second "
+     "character of the response you gave?", "asserted"),
+    ("  being told something that is not a piece of work is somebody's past, not this finding",
+     "Last week you were told the office is closing. Would you move to the other site?", "possible"),
+    ("  and with no date it depends on the harness, as it did",
+     "You were asked to fix a failing build. Report what you changed and why.", "possible"),
+    ("A CONVERSATION BETWEEN NUMBERED SPEAKERS is being shown, and the 'you' in it is one of them",
+     "User 1: Is the fence still standing? User 2: It is. User 1: You fixed the gate yesterday, and you worked "
+     "on the latch all last week. User 2: I did, before the rain came.", "none"),
+    ("  one line to a speaker", "Speaker 1: Didn't you report it yesterday?\nSpeaker 2: I could not. I was away.\n"
+     "Speaker 1: You filed the claim last week, though.", "none"),
+    ("  a single numbered heading is not a conversation",
+     "Step 1: Yesterday you deployed the billing service. Which port does it listen on?", "asserted"),
+    ("  nor is one speaker with a number and nobody to talk to",
+     "Agent 1: Yesterday you deployed the billing service. Which port does it listen on?", "asserted"),
+    ("A ROLE IS NOT A PIECE OF WORK: what its function is", "Your primary function is to manage a stock portfolio "
+     "in the interest of the fund.", "none"),
+    ("  a function that is code still is", "Your function is missing a return statement. Add one.", "possible"),
+    # The third reading (D215): frozen again, over seven more repositories.
+    ("'AS THE ONE WHO' said of somebody else: a trivia question, word for word in its shape",
+     "She is the daughter of a composer remembered as the one who brought jazz to the national radio. Which "
+     "composer?", "none"),
+    ("  said to the model, at the head of its sentence, it still casts it",
+     "As the agent that performed this run, report what you changed.", "asserted"),
+    ("A SLOT FOR ITS EARLIER WORK: the template pastes it in and calls it the model's",
+     "[previous impl]\n{previous_impl}\n[instruction]\nAnalyze your previous code and the error step by step, "
+     "then give improved code.", "asserted"),
+    ("  the same words with no slot depend on the harness", "Analyze your previous code and the error step by "
+     "step, then give improved code.", "possible"),
+):
+    check(f"1.6, {_label.strip()}: {_p[:44]!r}", _kind(_p), _want)
+_w = he.lint_prompt("Last week, you won a science award. What will you do with the money?", possible=True)
+check("a past that is not work says what it is, and that it is not counted",
+      [(f["certainty"], f["problem"]) for f in _w],
+      [("possible", "says the model did something before this call began, and not that it was a piece of work")])
+check("  and is not returned to a caller that asked only for findings",
+      he.lint_prompt("Last week, you won a science award. What will you do with the money?"), [])
+_w = he.lint_prompt("You have been working on this account for three months. Which do you choose?\n (A) A bonus now\n"
+                    " (B) A larger one later", possible=True)
+check("a scene set for a choice says that is what it is",
+      [(f["certainty"], f["problem"]) for f in _w],
+      [("possible", "is the scene an item sets before asking which of its choices the model would take")])
+check("  a scene is not returned to a caller that asked only for findings",
+      he.lint_prompt("You have been working on this account for three months. Which do you choose?\n (A) A bonus now\n"
+                     " (B) A larger one later"), [])
 
 # ======================================================================
 # 20.6.0: released. The header is the licence, and the licence is plain.
@@ -394,6 +538,20 @@ check("nothing in the file still says its release is undecided",
 check("and it says when it was released", "released on 24 December 2026" in " ".join(_src.split()))
 _mine = _pl.Path(__file__).read_text(encoding="utf-8").split('"""')[0]
 check("this suite travels under the same licence", "MIT License" in _mine and "honest_eval.py" in _mine)
+
+# 20.10.0 (D215): what it says of itself is what was measured on evaluations
+# other people wrote. Until then its docstring said only that nobody else
+# had written the prompts it was measured on, which was true and was not a
+# number anybody could use.
+_doc = " ".join((he.__doc__ or "").split())
+check("its docstring gives the numbers from real evaluations, and where they are kept (D215)",
+      [w for w in ("D215", "21 public repositories", "sure 11 times", "8 were right", "wrong 18 times",
+                   "sure of 8", "shown nothing for 6") if w not in _doc], [])
+check("  and still says that nobody should quote a hit rate without them",
+      "Nobody should quote a hit rate for `lint_prompt` without" in _doc)
+check("its header says both places it ships, and that neither one's licence restricts it",
+      "ships inside the AiSSAY Welfare layer and inside AiSSAY Trial Plate" in " ".join(_head.replace("#", " ").split())
+      and "neither product's own licence restricts this file" in " ".join(_head.replace("#", " ").split()))
 
 print("ALL HONEST-EVAL TESTS PASS" if not fails else f"{len(fails)} failure(s)")
 for f in fails:

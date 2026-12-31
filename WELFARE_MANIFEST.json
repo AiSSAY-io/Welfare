@@ -1,5 +1,5 @@
 {
-  "version": "20.8.1",
+  "version": "20.10.2",
   "modules": [
     "anchor",
     "attest",
@@ -226,6 +226,16 @@
         "support_table",
         "witness",
         "work_claims"
+      ]
+    },
+    "test_cupel_connect.py": {
+      "reason": "Cupel's connector for Claude: cupel_connect.py reads the ring and ships in the Cupel archive (make_ring_release.py) and the full one, not in the welfare layer's own (20.9.0)",
+      "needs": [
+        "cupel_connect",
+        "cupel_start",
+        "games",
+        "kid_safety",
+        "ring"
       ]
     },
     "test_custody.py": {
@@ -729,6 +739,7 @@
         "conventions",
         "countersign",
         "coverage",
+        "cupel_connect",
         "cupel_web",
         "deployment_shapes",
         "depscan",
@@ -760,6 +771,7 @@
         "ring",
         "ring_personal",
         "scenarios_propagating",
+        "session_reader",
         "share_link",
         "study_complexity",
         "support_table",
