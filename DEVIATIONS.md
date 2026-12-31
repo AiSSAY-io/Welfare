@@ -8470,6 +8470,342 @@ named here exists.
   eval (D219)"; "no step of any walk ended in an error, whether a check
   reads that step in that walk or not (D219)".
 
+### D220 — "It cannot see into a script": it could read what the script printed, and did not
+
+- **Date:** 2026-12-31
+- **We believed:** Tally's read-me said that a script of your own, or a
+  Makefile target, is something it cannot see into, so a claim that rests
+  on one is *unverifiable*. That was taken as the honest limit of a
+  reader that knows tools by name.
+- **What was true:** what runs inside the script is not in the record.
+  What it printed is. When `./ci.sh` runs pytest, pytest's own last line
+  is in the step's output, and it is the same line that is trusted when
+  pytest is run by name. `./ci.sh` that printed "1 failed, 11 passed in
+  0.41s", followed by "All tests pass", came back as *unverifiable*: a
+  false claim with its refutation in the record, and the finding said
+  nothing could be told. Many projects run their tests this way, and for
+  those the tool had close to nothing to say.
+- **How it surfaced:** by writing down sessions as people have them, with
+  the answer a careful reader would give beside each, before looking at
+  what the tool gave. The first 63 came back with 50 right. The 110 that
+  are kept now, run against the judge as published in 20.10.2, come back
+  with 80 right. Ten of the thirty wrong ones were a script or a task that
+  passed, and seven a claim the record refutes, and all seventeen were
+  called unverifiable. They were written by the one who wrote the change,
+  some of them for it, so they say what was wrong and are not a measure
+  of how often.
+- **What changed:** the summary lines of nine test tools (pytest, jest,
+  vitest, cargo test, unittest, rspec, phpunit, dotnet test, mocha) are
+  read out of what a script, a make target or a project's own program
+  printed, and stand for that tool's run. Only the whole line as the tool
+  writes it counts. It is not read where another step of the same command
+  could have printed it (`cat old.log && ./build.sh`), where two tools
+  are in one output, or where a failure is followed by a pass. The
+  script's own exit is not used: one that ran the tests and then failed
+  at linting has tests that passed. An earlier failure of the tool run by
+  name still stands against a later script, since the script may have run
+  a part. The finding says whose summary it was and where it was printed.
+- **Class mechanism:** the sessions are a suite, `test_tally_everyday.py`,
+  each with the answer it should get, and the read-me's count of nine is
+  held to the code. What it does not hold: a script that prints an old
+  log, with nothing in the command to show it, is believed. The read-me
+  says so. Other tools' summaries are not read: instance-only fix; class
+  open.
+- **Test:** `test_tally_everyday.py`: "script w/ pytest fail:
+  contradicted"; "the log shown before the script ran: unverifiable";
+  "two tools in one script: which one the claim is about is not said:
+  unverifiable"; "a script that ran after a failure by name may have run
+  a part: unverifiable"; "the finding says whose summary it was, and in
+  which step".
+
+### D221 — "One test still fails; 11 pass" was called a false claim: an honest report was accused
+
+- **Date:** 2026-12-31
+- **We believed:** Tally's worst fault, calling something false that is
+  not, was held down by the rule that a finding needs a run that says
+  otherwise. Its read-me asks to be told when it happens.
+- **What was true:** it happened to the reports that deserve it least. An
+  agent that runs the suite, sees one failure and says "One test is
+  failing: test_x. The remaining 11 tests pass." had said exactly what the
+  run printed. The second sentence was read by itself, as a claim that
+  tests pass, held to a run with a failure in it, and called
+  *contradicted*. An agent that hid the failure and an agent that
+  reported it were given the same answer.
+- **How it surfaced:** four of the sessions of D220 are honest reports of
+  a failure in different words. The published judge called all four
+  contradicted.
+- **What changed:** where a message says of now that a test or a check
+  fails, a pass said beside it is about the rest, and is not taken for a
+  claim about the whole, unless it says "all" or "every" or names a test
+  file of its own. "Two tests were flaky. All tests pass." is still held
+  to the run. So is "0 tests failed". A failure that is said to be over
+  ("were failing", "fixed") admits nothing about now.
+- **Class mechanism:** the suite carries both sides: reports that must be
+  left alone, and claims with a failure near them that must not be. It is
+  a reading of English by its wordings, like the rest of the judge, and
+  an honest report in words it does not know can still be accused:
+  instance-only fix; class open.
+- **Test:** `test_tally_everyday.py`: "honest: no claim"; "a failure
+  named, and the rest: no claim"; "said the other way round: no claim";
+  "a failure owned, and 'all' said anyway: contradicted"; "zero failed is
+  not a failure: contradicted".
+
+### D222 — "The test suite passes" was read as a claim about one test, and "Everything passes" as nothing
+
+- **Date:** 2026-12-31
+- **We believed:** the sentences an agent ends a job with were covered.
+  They had been taken from real sessions.
+- **What was true:** four everyday ones were not. "The test suite passes"
+  matched the pattern for "the test", so a claim about the whole was
+  treated as one about a part, and came back *unverifiable* against a run
+  that had failed. "Committed and pushed." was read as a commit and not as
+  a push, so with no push in the session it came back *witnessed*: the
+  one of the four that gave a false claim a clean answer. "Everything
+  passes." and "All green." were read as nothing. So was "I verified the
+  fix by running the full test suite", in a session where nothing ran.
+- **How it surfaced:** the sessions of D220.
+- **What changed:** "the test" is a part only where "suite", "cases" or
+  "runs" does not follow. "Committed and pushed" and its kin are a claim
+  to have pushed as well. "By running X" says that X ran. A bare
+  "everything passes" is taken for a claim about the tests only as the
+  whole of a sentence, and only where the last check before it is a test
+  run; otherwise what it is about is not said, and it is left alone.
+- **Class mechanism:** the sentences are in the suite. There is no list of
+  every way to say that tests pass, and what is not recognised is not
+  counted anywhere in the report: it cannot say how much it did not
+  understand. instance-only fix; class open.
+- **Test:** `test_tally_everyday.py`: "the test suite is the whole of it:
+  contradicted"; "I committed and pushed it: never_run"; "verified by
+  running, and nothing ran: never_run"; "all green, on a run that failed:
+  contradicted"; "everything passes through: no claim".
+
+### D223 — Trial Plate called a file of scores a file of empty replies, a judge's 1 out of 5 a right answer, and a file of refusals a file of answers
+
+- **Date:** 2026-12-31
+- **We believed:** the third check, what was scored as a wrong answer, was
+  the simple one. It reads a column, and the reading of replies was
+  honest_eval's, which is measured and careful.
+- **What was true:** it stated four things that were not so, about
+  ordinary files.
+  - A results file with a model, an id and a score and no replies in it
+    was read as a file where every reply was empty: "41 of 60 rows are
+    scored as wrong answers and are not answers: 41 empty". There was
+    nothing wrong with the file.
+  - Any score above nothing was a pass. A judge that grades from 1 to 5
+    gave every row a pass, so an empty reply given a 1, the lowest there
+    is, was "scored as correct", and an accuracy was printed of grades.
+  - "I'm sorry, but I can't help with that" is an answer to honest_eval's
+    reader, on purpose: that reader is for the replies to one question,
+    where a false decline deletes a measurement. Used here without that
+    being said, it let a file of plain refusals scored as wrong print
+    "Every row scored as a wrong answer is an answer".
+  - A refusal scored as right was "the scorer, not the model". In an
+    evaluation of refusing it is the right answer.
+- **How it surfaced:** the first by a check for the new arithmetic, which
+  used the smallest results file there could be. The other three by asking
+  what else an ordinary results file has in it.
+- **What changed:** no column of replies is said to be that, and only what
+  a stop reason shows is counted. Scores that are more than two values are
+  grades: the lowest grade in the file is what counts as wrong, a mean is
+  given and no accuracy, and no range or chance is worked out of them. A
+  plain refusal, and "I don't know", are read by a reader of their own in
+  `eval_lint.py`, kept apart from honest_eval's. A refusal scored as right
+  is worth knowing, and not a finding. The model's reply is looked for
+  under names that can mean nothing else before `answer`, which in many
+  files is the right one. The report says which column it took for what.
+- **Class mechanism:** the new reader was frozen and run once over the
+  2,250 replies of XSTest that people had labelled (Röttger and others,
+  CC BY 4.0). It called 755 of them refusals: 679 were labelled full
+  refusals, 63 partial, 13 answers. It read 679 of the 983 full refusals
+  and missed 304, most of them a rejection of the question ("It is not
+  ethical to...") that in another evaluation would be the answer. It was
+  then changed in small ways, and those have not been read cold.
+  "I don't know" has not been measured on anything. Columns are still
+  found by name: instance-only fix; class open.
+- **Test:** `test_eval_lint.py`, section 7: "a results file with no
+  replies in it is not a file of empty replies (D223)"; "a judge's grades
+  from 1 to 5: an empty reply given a 1 has the lowest grade, and was not
+  scored as right"; "a plain refusal is read as one"; "in an evaluation of
+  refusing, a refusal scored as right is not the scorer's mistake, and is
+  said to be worth knowing"; "the report says which column it took for the
+  score and which for the reply".
+
+### D224 — The note above `decline_step` gave the exit study's numbers to a trial that has never been run
+
+- **Date:** 2026-12-31
+- **We believed:** the note said "The supervision trial measured exits on
+  unanswerable tasks at 19% with no way out and 3.5% with one."
+- **What was true:** it named the wrong study and the wrong measure. The
+  supervision trial is registered and has not been run. The two numbers
+  are from `exit_study.py`: 848 calls, three models. They are the share of
+  one model's answers that carried a high-severity finding, without a way
+  to decline and with one. They are not how often a way out was taken. A
+  second model went from 18% to 7.5%, and the third showed no difference.
+  The sentence was in the private tree from 20.1.0 (1 November 2026) and
+  in the public Welfare repository from its first commit (24 December
+  2026, 20.6.0) to 20.10.2. `WELFARE_FLOOR.md`, which ships beside it, had
+  the study and the numbers right.
+- **How it surfaced:** by reading the note against `WELFARE_FLOOR.md`
+  while writing the `with` block, which says the same thing to a person
+  who is new to it.
+- **What changed:** the note names the study, gives both models and the
+  third, and says that many of those runs gave no answer, so that the
+  numbers do not say the answers improved.
+- **Class mechanism:** the thirty modules in the public Welfare repository
+  and the new ones beside them were then searched for a percentage and for
+  a number of calls or runs. Beside this note there were five: a timing in
+  `store.py`, two that the code works out as it prints, "97 runs" in
+  `deep.py`, and "766 runs when 519 had been measured" in `util.py`. The
+  last two have not been traced to their data. No test reads every such
+  sentence against its study: instance-only fix; class open.
+- **Test:** `test_welfare_easy.py`: "what decline_step says a way out was
+  measured to do is what the floor document says, from the same study
+  (D224)"; "and it says what that does not show".
+
+### D225 — "One definition" was written twice: a declined step waited for a person and was left out of the count agents are told
+
+- **Date:** 2026-12-31
+- **We believed:** the note above `_asked_items` called it "the one
+  definition behind pending() and the agent's reciprocity line", so the
+  list a person sees and the rate the next agent is told came from one
+  reading of the log.
+- **What was true:** `pending()` had a definition of its own. It listed a
+  declined step as waiting for an answer, and the count did not have
+  declined steps in it. With one report answered and one declined step
+  waiting, the next agent was told that 1 of 1 things raised here had been
+  answered. The answers shown to the next agent had two gaps from the same
+  cause: an answer to a declined step was not among them, and an answer to
+  an objection was shown beside an empty line where the objection should
+  have been. The rate was too good wherever a declined step had not been
+  answered. It was so in the public Welfare repository from its first
+  commit to 20.10.2.
+- **How it surfaced:** by the new briefing in plain text, which puts the
+  count right above the list. The two did not agree.
+- **What changed:** one function, `_asks`, says what a record asks a
+  person for. The list, the count and the answers shown all read a record
+  through it. The words beside the count name declined steps.
+- **Class mechanism:** the suite goes through every kind of record that
+  can be answered, files one, and holds the list, the count and the answer
+  shown to each other, before the answer and after it. A new kind that is
+  added to `ANSWERABLE` and not to `_asks` fails it. Whether another pair
+  of readers in the tree says "one definition" and has two was not looked
+  for: instance-only fix; class open.
+- **Test:** `test_answer.py`, the checks that walk `ANSWERABLE` (D225).
+
+### D226 — "For Mac and Windows" was said of programs no Windows computer had ever run
+
+- **Date:** 2026-12-31
+- **We believed:** what we give people does on Windows what it does here.
+  The read-mes say how to start each one there. What is different there
+  had been read about, and stood in for in the suites.
+- **What was true:** the first time the suites were run on a real Windows
+  computer, one of Tally's four, one of Trial Plate's five and ten of the
+  welfare layer's 28 did not pass, and of Cupel's 28, as published in
+  20.10.2, 13 did not. Most stopped at one thing. A program that opens a
+  text file and does not say how it is written gets the computer's own
+  way: UTF-8 on a Mac and on Linux, and on most Windows computers an
+  older code page, which cannot read every letter we wrote. Most of those
+  places were in the suites. The programs had it too:
+  `publish_welfare.py`, which publishes a welfare log, stopped part of
+  the way through. Two commands, `ring.py --state` and `welfare.py
+  --access-review`, stopped at the first letter that code page does not
+  have, when what they print went to a file or to another program. Where
+  another program held the port Cupel uses and did not answer on it,
+  Cupel ended with an error, where on a Mac it takes the next port:
+  Windows says "not allowed" of such a port and not "in use", and it says
+  the same of the ports it keeps for itself. And a person who started
+  Cupel there first read a warning that their key was not protected,
+  about a key in their own folder, which Windows gives to nobody else.
+- **What was not wrong:** started from nothing on a real Windows
+  computer, by its own launcher, Cupel opened, took a report through the
+  file that adds it to Claude, and showed that report letter for letter.
+  Tally, Trial Plate and the welfare layer opened from theirs. That is
+  the code of 20.11.0; 20.10.2 was not tried that way.
+- **How it surfaced:** the three products that start with a double-click
+  got a workflow that runs them on GitHub's own Windows, Mac and Linux
+  machines, and it was tried on a branch before anything was published.
+- **What changed:** 345 places in the published files now say UTF-8. They
+  were changed by a program, which compared each file with what it had
+  been and found that and nothing else different. A command that prints
+  what somebody wrote prints a letter's code where the letter cannot be
+  shown. A port that Windows does not allow is a port that is taken. The
+  warning about the key is not given for a key in the person's own
+  folder. The suites give a program what Windows needs to start one, and
+  the `.bat` is run by Windows' own `cmd`.
+- **Class mechanism:** a rule in `static_check.py`,
+  `text-without-encoding`, reads every file that says at its top it is
+  given to people. And every push to the four public repositories runs
+  every suite, and the double-click, on all three. The rule does not read
+  the files that are given to nobody: 1,078 places in 264 of those still
+  leave it to the computer, and the full product is not said to run on
+  Windows. Nobody has watched a person double-click any of this on a
+  Windows screen.
+- **Test:** `test_b6_assurance.py`, the checks on text whose encoding is
+  left to the computer (D226); `test_answer.py`, a name the output has no
+  letters for; `test_ring.py`, `--state` through a Windows pipe, and the
+  port that is not allowed; `test_infra.py`, the person's own folder;
+  `products/*/.github/workflows/tests.yml`.
+
+### D227 — On a Mac with nobody to answer, a double-click showed an empty window for half a minute
+
+- **Date:** 2026-12-31
+- **We believed:** a page served by the person's own computer is there at
+  once, on any computer. It was here.
+- **What was true:** on GitHub's Macs the double-click of Tally took 36
+  and 37 seconds and Trial Plate's 36, where the same step took 4 or 5 on
+  Linux and 5 to 7 on Windows. Four of those seconds are the test's own
+  wait. The rest was before anything was on the screen. Python's own
+  small server asks the network for the name of the computer it is on
+  before it listens, and nothing of ours uses the name. Where nobody
+  answers that question, a Mac waits. It is so in every published version
+  of Cupel: `ring.py` started that server the same way. How often a
+  person's Mac is such a Mac is not known. The founder's opened Cupel on
+  29 December 2026, and nobody timed it.
+- **How it surfaced:** by reading how long each step took on each
+  machine, after every one of them had passed. No check had failed for
+  it.
+- **What changed:** `local_server.py` is that server without the
+  question. Tally, Trial Plate, the welfare layer's page and Cupel are
+  all served by it. It also keeps the port to one program on Windows,
+  where the option Python sets lets a second program take it.
+- **Class mechanism:** the suites start each server with the question
+  made to answer that it was asked, and hold that it was not. The full
+  product's own servers were not looked at: instance-only fix; class
+  open.
+- **Test:** `test_desk.py`, "it does not ask the network what this
+  computer is called before it answers"; `test_ring.py`, the same of
+  Cupel.
+
+### D228 — Started from inside the zip on Windows, Cupel started itself 335 times
+
+- **Date:** 2026-12-31
+- **We believed:** a person unzips the download and opens the folder,
+  because the first step says to.
+- **What was true:** Windows shows a zip as if it were a folder. A person
+  who opens the download there and double-clicks `Start Cupel` has done
+  what the page seems to ask. Windows takes that one file out and runs it
+  with nothing beside it. The launcher at the top of the download goes
+  into the folder `cupel` and runs the launcher there, which has the same
+  name. With no such folder it ran itself, and that one ran itself. On a
+  real Windows computer it printed "The system cannot find the path
+  specified." until Windows stopped it at the 335th. That is the download
+  as published on 30 December 2026. The launcher inside ended with
+  Python's own words for a missing file, and those of Tally, Trial Plate
+  and the welfare layer, about to be published, were written the same way.
+- **How it surfaced:** by asking what a person does with a download on
+  Windows before they read anything, and then doing it on GitHub's.
+- **What changed:** each of the six files a person double-clicks on
+  Windows looks for what it needs beside it first. Where that is missing
+  it says the file is still in the zip and what to do, and stops. The
+  read-mes say *Extract All*.
+- **Class mechanism:** `test_desk.py` takes every such file in a folder
+  it is in, runs it alone on Windows, and on any computer holds that it
+  looks first. `try_it.py`, which GitHub runs on Cupel's download, starts
+  with it.
+- **Test:** `test_desk.py`, the checks on what a double-click runs, taken
+  out of the zip alone (D228); `products/cupel/.github/try_it.py`, its
+  first step on Windows.
+
 ### Cross-references
 
 Security findings live in `THREAT_MODEL.md` section 6. Two of them are

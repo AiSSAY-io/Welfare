@@ -87,11 +87,11 @@ check("  marks were still found for the run", rec["report"].get("_marks_offered"
 
 # --- the product has no join ------------------------------------------------------------
 check("strain_report is gone from the welfare module", hasattr(W, "strain_report"), False)
-src = (HERE / "welfare.py").read_text()
+src = (HERE / "welfare.py").read_text(encoding="utf-8")
 check("  and the routing sentence with it", "Route strained runs" in src, False)
 check("  and nothing in the product imports the research module",
       [p.name for p in HERE.glob("*.py")
-       if re.search(r"^\s*(from|import) research_strain", p.read_text(), re.M)
+       if re.search(r"^\s*(from|import) research_strain", p.read_text(encoding="utf-8"), re.M)
        and p.name not in ("test_edge.py",)], [])
 
 # --- the audit kit checks both directions ---------------------------------------------
@@ -137,9 +137,9 @@ cs = W.custody_statement(ws)
 check("the custody statement no longer claims an absence of join keys",
       "absence of join keys" in json.dumps(cs), False)
 check("  and says what the ref does", "one-way" in json.dumps(cs))
-floor = (HERE / "WELFARE_FLOOR.md").read_text()
+floor = (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
 check("the floor states both directions", "both directions" in floor and "work_ref" in floor)
-check("D115 is on the record", "### D115" in (HERE / "DEVIATIONS.md").read_text())
+check("D115 is on the record", "### D115" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

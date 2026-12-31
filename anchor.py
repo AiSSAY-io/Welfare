@@ -96,7 +96,7 @@ class FileTarget:
 
     def deliver(self, line: str):
         self.dir.mkdir(parents=True, exist_ok=True)
-        with (self.dir / LEDGER_NAME).open("a") as f:
+        with (self.dir / LEDGER_NAME).open("a", encoding="utf-8") as f:
             f.write(line + "\n")
         return f"file:{self.dir / LEDGER_NAME}"
 
@@ -133,7 +133,7 @@ def _load_ledger(path: pathlib.Path) -> list[dict]:
     if not path.exists():
         return []
     out = []
-    for i, line in enumerate(path.read_text().splitlines(), 1):
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
         if not line:
             continue
@@ -150,7 +150,7 @@ def _entry_hashes(path: pathlib.Path) -> list[str]:
     if not path.exists():
         return []
     hashes = []
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line:
             try:
@@ -214,7 +214,7 @@ def anchor_now(store, targets=None, note: str = "") -> dict:
     anchor = {"payload": payload, "sig": _b64(key.sign(body))}
     line = json.dumps(anchor, sort_keys=True, separators=(",", ":"))
 
-    with ledger_p.open("a") as f:
+    with ledger_p.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
 
     delivered, failed = [], []
@@ -409,7 +409,7 @@ def verify_anchors(store, external: str | None = None) -> dict:
         # mine?" without anyone having to keep ledgers apart by hand.
         my_key = _key_id(pub_p.read_bytes())
         ext_lines = [ln.strip() for ln in
-                     pathlib.Path(external).read_text().splitlines() if ln.strip()]
+                     pathlib.Path(external).read_text(encoding="utf-8").splitlines() if ln.strip()]
         local_lines = {json.dumps(a, sort_keys=True, separators=(",", ":"))
                        for a in anchors}
         for ln in ext_lines:
@@ -678,7 +678,7 @@ def acknowledge_fork(store, reason: str, targets=None, reviewer: str = "") -> di
         r_key = Ed25519PrivateKey.from_private_bytes(util.read_private(r_priv))
         entry["reviewer_sig"] = _b64(r_key.sign(_canonical(payload)))
     line = json.dumps(entry, sort_keys=True, separators=(",", ":"))
-    with ledger_p.open("a") as f:
+    with ledger_p.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
     delivered = []
     for t in (targets or []):
@@ -728,7 +728,7 @@ def restore_ledger(store, external: str) -> dict:
                          f"both copies instead."}
 
     kept, foreign, bad = [], 0, 0
-    for line in pathlib.Path(external).read_text().splitlines():
+    for line in pathlib.Path(external).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line:
             continue
@@ -750,7 +750,7 @@ def restore_ledger(store, external: str) -> dict:
 
     kept.sort(key=lambda kv: kv[0])
     if kept:
-        with ledger_p.open("a") as f:
+        with ledger_p.open("a", encoding="utf-8") as f:
             for _seq, line in kept:
                 f.write(line + "\n")
     return {"restored": len(kept), "foreign_ignored": foreign,
@@ -980,4 +980,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     main()

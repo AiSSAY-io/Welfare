@@ -334,7 +334,7 @@ def main(argv=None):
                     help="the welfare record reported strain")
     args = ap.parse_args(argv)
 
-    steps = json.loads(open(args.steps).read())
+    steps = json.loads(open(args.steps, encoding="utf-8").read())
     signals = observe(steps)
     real = [s for s in signals if s["signal"] != "what_this_is"]
     if not real:
@@ -355,4 +355,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     sys.exit(main())

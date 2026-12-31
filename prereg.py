@@ -74,13 +74,13 @@ def register(spec, path="prereg.json", *, at=None, sign_store=None):
             rec["public_key"] = base64.b64encode(pub.read_bytes()).decode()
         except Exception:                                    # noqa: BLE001
             pass
-    p.write_text(json.dumps(rec, indent=2) + "\n")
+    p.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
     return {"ok": True, "sha256": rec["sha256"], "path": str(p)}
 
 
 def load(path="prereg.json"):
     try:
-        return json.loads(pathlib.Path(path).read_text())
+        return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     except Exception:                                        # noqa: BLE001
         return None
 
@@ -144,12 +144,12 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.spec:
-        r = register(json.loads(open(args.spec).read()), args.path,
+        r = register(json.loads(open(args.spec, encoding="utf-8").read()), args.path,
                      sign_store=args.sign)
         print(json.dumps(r, indent=2))
         return 0 if r["ok"] else 1
     if args.check:
-        r = check(json.loads(open(args.check).read()), args.path)
+        r = check(json.loads(open(args.check, encoding="utf-8").read()), args.path)
         print(json.dumps(r, indent=2))
         return 0 if r["ok"] else 1
     reg = load(args.path)
@@ -159,4 +159,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     sys.exit(main())

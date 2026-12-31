@@ -41,7 +41,7 @@ import welfare_package as WP                                   # noqa: E402
 
 DOC = HERE / "WELFARE_STEWARDSHIP.md"
 check("the stewardship document ships", DOC.exists())
-doc = DOC.read_text() if DOC.exists() else ""
+doc = DOC.read_text(encoding="utf-8") if DOC.exists() else ""
 for sec in ("What is kept, and for how long", "Who may open the log",
             "What leaves the log, and to whom",
             "Every read is logged, and the log is reviewed",
@@ -75,8 +75,8 @@ for root in ("aissay", "steady", "fingerprint", "exit_study"):
     check(f"{root} cannot reach the welfare module",
           "welfare" in WP.closure(roots={root}), False)
 check("the carve-out is applied to the supervision channel, not this log",
-      "channel_terms" in (HERE / "steady.py").read_text()
-      and "channel_terms" not in (HERE / "welfare.py").read_text())
+      "channel_terms" in (HERE / "steady.py").read_text(encoding="utf-8")
+      and "channel_terms" not in (HERE / "welfare.py").read_text(encoding="utf-8"))
 check("the document says what leaves and to whom",
       "To the next agent's briefing" in doc and "To the operator" in doc
       and "To the public" in doc)
@@ -93,7 +93,7 @@ unreasoned = []
 for fn in ("welfare.py", "welfare_briefing.py", "continuity.py", "broker.py"):
     if not (HERE / fn).exists():
         continue
-    src = (HERE / fn).read_text()
+    src = (HERE / fn).read_text(encoding="utf-8")
     for m in re.finditer(r"\.get\(\s*(?:meta\[\"run_id\"\]|m\[\"run_id\"\]|rid|run_id|handoff_id|contest_id|welfare_run_id)\s*(?:,\s*reason\s*=\s*[^)]+)?\)", src):
         if "reason=" not in m.group(0):
             unreasoned.append(f"{fn}:{src[:m.start()].count(chr(10)) + 1}")
@@ -156,7 +156,7 @@ out = subprocess.run([PY, str(HERE / "cli.py"), "--store", str(WD), "delete",
 check("deletion with an override is accepted", out.returncode, 0)
 meta = next(m for m in ws.list() if m["run_id"] == rec["run_id"])
 check("  the record is marked deleted", meta["deleted"], True)
-chain = (WD / "chain.jsonl").read_text()
+chain = (WD / "chain.jsonl").read_text(encoding="utf-8")
 check("  a tombstone is in the chain", '"tombstone"' in chain)
 check("  carrying the reason", "erasure request" in chain)
 check("  and the content is gone",
@@ -177,7 +177,7 @@ for line in ("retention: 7 years", "every read of this report is logged",
 check("the hash is the document's",
       W.stewardship_hash()[:16] in tb)
 check("without the document the block would say so",
-      "is not beside this" in (HERE / "welfare.py").read_text())
+      "is not beside this" in (HERE / "welfare.py").read_text(encoding="utf-8"))
 check("the prompt carries the block", "{terms_block}" in W.WELFARE_PROMPT)
 
 # --- 8. limits are stated ------------------------------------------------------------

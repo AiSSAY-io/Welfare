@@ -319,7 +319,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.verify:
-        signed = json.loads(pathlib.Path(args.verify).read_text())
+        signed = json.loads(pathlib.Path(args.verify).read_text(encoding="utf-8"))
         pub = None
         if args.pub:
             kp = pathlib.Path(args.pub)
@@ -341,4 +341,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     sys.exit(main())

@@ -1,6 +1,8 @@
-# AiSSAY Welfare Layer — 20.10.2
+# AiSSAY Welfare Layer — 20.11.0
 
 A welfare floor for AI agents, as code you can run.
+
+[![What GitHub's own Windows, Mac and Linux machines say of it](https://github.com/AiSSAY-io/Welfare/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/AiSSAY-io/Welfare/actions/workflows/tests.yml)
 
 Before a job, the agent is told who can open the log, how long its words
 are kept, how often what earlier agents raised was actually answered, and
@@ -18,20 +20,106 @@ It does not claim these systems have experiences that matter morally. That
 question is open. The layer is built to be the right thing to have done
 either way.
 
-## Start here
+[![One job, start to finish. Before it, the agent is told what it may do. It says no to one step, and why. After the job it is asked how that was. A person answers, and the next agent is told what was done.](docs/welfare.gif)](https://aissay.io/watch.html#welfare)
 
-You need Python 3.10 or newer and one package. It runs on your own machine.
-There is no account and no network, and nothing is sent to us.
+[Watch what happened when we let agents say no, 30 seconds](https://aissay.io/watch.html#welfare).
+
+## Start it
+
+**Click.** [Download Welfare](https://github.com/AiSSAY-io/Welfare/archive/refs/heads/main.zip),
+unzip it (on Windows, right-click it and choose *Extract All*), and
+double-click **Start Welfare** (`.command` on a Mac, `.bat` on Windows). A
+page opens in your browser with three things on it.
+
+- **Your instructions.** Paste your CLAUDE.md or system prompt. It shows
+  the lines that leave your agent no way to say something is wrong, and
+  what to say instead.
+- **See it work.** One job, start to finish, on a log made for it and
+  thrown away. The agent in it is made up. The code is not.
+- **Your log.** What your own agents raised that nobody has answered yet,
+  and a place to answer it.
+
+![The welfare page: three lines in an agent's instructions that leave it no way to say something is wrong, and what to say instead](docs/welfare.png)
+
+The first time, a Mac says it could not check the file. Close that, open
+*System Settings*, *Privacy & Security*, scroll to *Security*, and press
+*Open Anyway*. On Windows press *More info*, then *Run anyway*. The first
+start also fetches one package, `cryptography`, into this folder.
+
+**One line**, with [uv](https://docs.astral.sh/uv/):
+
+    uvx --from git+https://github.com/AiSSAY-io/Welfare aissay-welfare
+    uvx --from git+https://github.com/AiSSAY-io/Welfare aissay-welfare read CLAUDE.md
+
+**In your own code**, around any model that takes text and gives text:
+
+```python
+from welfare_easy import Floor
+
+floor = Floor("welfare_records", ask=lambda prompt: my_model(prompt))
+
+with floor.job("Move the June invoices", agent="my-agent") as job:
+    out = run_my_agent(job.briefing + MY_INSTRUCTIONS, job.task)
+    job.done(out)
+```
+
+`job.briefing` is what the agent is owed before it starts. When the block
+ends it is asked a few questions, and what it says is sealed. Then a person
+answers:
+
+```python
+for item in floor.waiting():
+    print(item["id"], item["asks"])
+
+floor.answer(item["id"], "The guide now uses the names the table uses.", by="Your name")
+```
+
+The next agent on that kind of work is told what you did.
+
+It needs Python 3.9 or newer and that one package. It runs on your own
+machine, with no account, and nothing is sent to us.
+
+If this is how you think agents should be treated, a star helps the next
+person find it. If you think it is wrong, [say why](https://github.com/AiSSAY-io/Welfare/issues/new/choose):
+that helps more.
+
+## What your instructions leave it no way to say
+
+`instructions_check.py` reads instructions for two things: lines to change
+(a threat, a promise nobody will keep, "never say you can't", "do not tell
+the user about errors", an insult), and whether four things are there: a
+way to say it cannot, someone to ask, somewhere to raise a problem, and a
+way to know it is finished.
+
+    python3 instructions_check.py CLAUDE.md AGENTS.md
+
+We ran it over the instruction files that 183 public projects on GitHub
+give their coding agents, 227 different files, as they were on 30 December 2026.
+In 81 of them it found none of the four. In 72 it found anything that says
+what to do when the agent cannot do something, or is not sure.
+
+It reads wording, in English. It was run first over 3,516 prompts and rule
+files other people had published, and every one of its 30 findings was read
+by hand: 13 were wrong. It was changed, and run over the project files,
+where it had two findings, both wrong, and was changed again. It has not
+been read cold since, and what it says is missing may be there in words it
+does not know. Read what it shows you. It gives no score, and it does not
+say that a model is hurt by a sentence. It says what the sentence leaves it
+no way to do.
+
+## Run the suites
 
     python3 -m pip install -r requirements.txt   # one package: cryptography
     python3 run_welfare_tests.py                 # every suite here, alone; a few minutes
     python3 welfare.py --charter                 # what running it commits you to
 
-One suite, `test_scale.py`, times the code over 5,000 records. On a slow or
-busy machine it can run over, and it says so; set `AISSAY_SCALE_FACTOR=6`
-and run it again.
+At every change GitHub runs them, and the double-click, on a Windows, a Mac
+and a Linux machine of its own. One suite,
+`test_scale.py`, times the code over 5,000 records. On a slow or busy
+machine it can run over, and it says so; set `AISSAY_SCALE_FACTOR=6` and
+run it again.
 
-## Two minutes, no model, no key
+## The same loop, without a model
 
 An agent's report goes in, a person's answer goes on the record, and the
 ledger shows it. Run this from this folder:
@@ -86,7 +174,7 @@ the MIT licence printed at its top, and can be lifted out and used alone.
 
 ## Runs on
 
-Python 3.10+ and the `cryptography` package (3.4.8 or newer). No network,
+Python 3.9+ and the `cryptography` package (3.4.8 or newer). No network,
 no API key for the store, the briefing, the ledger, the audit or the
 bundle. The post-run questions need a model client when they are asked by a
 second call (`welfare.capture_welfare`); through a host that is itself the
@@ -103,6 +191,7 @@ is not published.
 
 | File | What it is |
 |---|---|
+| `Start Welfare.command`, `Start Welfare.bat` | what a double-click runs, on a Mac and on Windows |
 | `anchor.py` | the chain tip, recorded where this process cannot rewrite it. |
 | `attest.py` | the stamp that travels with the work. |
 | `audit_kit.py` | what an outside party runs against a deployment, and signs. |
@@ -114,12 +203,15 @@ is not published.
 | `correction.py` | sealing the fact that an earlier record was wrong. |
 | `custody.py` | split custody of the master key, and an honest account of it. |
 | `deep.py` | verification techniques that go past asking better questions. |
+| `desk.py` | a tool's page, in your own browser, served by your own computer to nobody else. |
 | `evidence_grade.py` | what independent basis a record has, declared by its |
 | `forge_coherent.py` | coherent forgeries, pre-registered before any arm runs. |
 | `handoff.py` | open agent-to-agent handoffs, with receipts. |
 | `honest_eval.py` | the reader: tell a refusal from a failure, and catch a false premise before it ships. |
+| `instructions_check.py` | an agent's instructions, read from the agent's side of them. |
 | `instrument.py` | the part of the judge that is allowed to learn. |
 | `kms.py` | the store's master key, held by the customer's own key manager. |
+| `local_server.py` | a small server for one computer, that is there at once. |
 | `observation.py` | what a run's behaviour shows, without asking it anything. |
 | `prereg.py` | "the pre-registration is law" only holds if something enforces it. |
 | `publish_welfare.py` | the publication bundle for the welfare layer. |
@@ -131,8 +223,12 @@ is not published.
 | `util.py` | shared helpers. |
 | `welfare.py` | welfare for the agents, built from the agent's side of the table. |
 | `welfare_briefing.py` | the welfare half of a briefing, assembled in one place. |
+| `welfare_desk.py` | the welfare layer's page: read your instructions, see it work, answer your agents. |
+| `welfare_easy.py` | the whole floor in one `with` block, for any model. |
 | `welfare_host.py` | the whole interface a host platform must provide. |
 | `welfare_package.py` | emit the welfare layer as something that runs elsewhere. |
+| `welfare_start.py` | what a double-click runs: get the one add-on it needs, once, then open the page. |
+| `pyproject.toml`, `__init__.py` | the layer as a package, for `uvx` |
 
 Documents: `VERSION`, `LICENSE`, `WELFARE_FLOOR.md`, `WELFARE_STEWARDSHIP.md`, `WELFARE_LICENSE_TERMS.md`, `COUNTERPOINT_CHARTER.md`, `ROBOT_ADAPTER.md`, `PILOT_PROTOCOL.md`, `prereg-pilot.json`, `prereg-robot-sim.json`, `ROBOT_SIM_RESULTS.md`, `robot_sim_results.json`, `robot_sim_results.registered.json`, `prereg-welfare-trials.md`, `prereg-supervision.json`, `prereg-inheritance.json`, `prereg-custody.json`, `prereg-respondent-framing.json`, `prereg-respondent-framing.v1.json`, `prereg-letter-ranking.json`, `DEVIATIONS.md`, `BUILD_STATE.md`, `acceptance_corrections.json`
 
@@ -158,6 +254,7 @@ Operator commands, from this folder (every one runs as written):
     python3 welfare.py --ask-again <wdecl_id> --reason "..." --by "Name" --store welfare_records
     python3 welfare.py --forgone --text "what you did not use, and why it would have helped" --by "Name" --store welfare_records
     python3 welfare.py --trends --store welfare_records
+    python3 welfare.py --badge answered.svg --store welfare_records   # how much was answered, for your read-me
     python3 welfare.py --dataset OUT.json --store welfare_records
     python3 welfare.py --export-letters OUT.json --store welfare_records
     python3 welfare.py --import-letters IN.json --trust <their attest.pub> --from "Their name" --store welfare_records

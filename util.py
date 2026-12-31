@@ -223,6 +223,22 @@ def posix_modes() -> bool:
     return _os.name != "nt"
 
 
+def in_own_profile(path) -> bool:
+    """Whether this is inside the person's own folder on this computer.
+
+    Windows gives that folder to its account, and to the computer's
+    administrators, and to nobody else. A key kept there is kept from other
+    people by the folder, as it is on a Mac, and there is nothing to tell."""
+    import os as _os
+    def real(p):
+        return _os.path.normcase(_os.path.realpath(str(p)))
+    home = real(_os.path.expanduser("~"))
+    try:
+        return _os.path.commonpath([home, real(path)]) == home
+    except ValueError:                               # on another drive, or no home at all
+        return False
+
+
 def protect_file(path, quiet=False):
     """Restrict a key file to its owner, and say so when that is not possible.
 
@@ -237,7 +253,9 @@ def protect_file(path, quiet=False):
     in the path of the thing it protects. So the honest behaviour is to do
     what can be done and TELL THE OPERATOR what could not — once per
     process, because a warning repeated nine times is a warning nobody
-    reads.
+    reads. In the person's own folder there is nothing to tell
+    (`in_own_profile`): until 20.11.0 the first thing a person read when they
+    double-clicked Cupel on Windows was this, about a key that was safe.
 
     Returns True when the mode was applied, False when it could not be.
     """
@@ -250,7 +268,7 @@ def protect_file(path, quiet=False):
         pass
     if _os.name != "nt":
         return True
-    if not quiet and not getattr(protect_file, "_warned", False):
+    if not (quiet or getattr(protect_file, "_warned", False) or in_own_profile(path)):
         protect_file._warned = True
         print(
             f"[aissay] WARNING: on Windows a file mode does not restrict "
@@ -278,7 +296,7 @@ def code_version(default="dev"):
     import pathlib as _p
     f = _p.Path(__file__).resolve().parent / "VERSION"
     try:
-        first = f.read_text().strip().splitlines()
+        first = f.read_text(encoding="utf-8").strip().splitlines()
         return first[0].strip() if first else default
     except (OSError, IndexError):
         return default
@@ -696,3 +714,17 @@ def read_private(path) -> bytes:
     if s is not None and s.applies(p):
         return s.open(p, b)
     return b
+
+
+def any_letter() -> None:
+    """For a program about to print what somebody wrote. A Windows console
+    that is not UTF-8, and any output sent to a file there, has no place
+    for most of the world's letters, and Python stops the program at the
+    first one. The letter's code in its place can be read. A traceback in
+    place of the report cannot."""
+    import sys
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="backslashreplace")
+        except (AttributeError, ValueError, OSError):
+            pass

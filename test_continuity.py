@@ -132,14 +132,14 @@ check("override re-invites for one run",
       ct.should_ask_welfare("model-y", override=True), True)
 check("other models unaffected", ct.should_ask_welfare("model-z"), True)
 
-_backup = P.read_text()
-P.write_text(_backup + "\n{ this is not json\n")
+_backup = P.read_text(encoding="utf-8")
+P.write_text(_backup + "\n{ this is not json\n", encoding="utf-8")
 check("an unreadable profile does NOT re-open the question — a boundary "
       "that cannot be read is still a boundary",
       ct.should_ask_welfare("model-y"), False)
 check("and an unreadable profile still yields to an explicit override",
       ct.should_ask_welfare("model-y", override=True), True)
-P.write_text(_backup)
+P.write_text(_backup, encoding="utf-8")
 
 prof = instrument.load_profile()
 check("decline carries provenance",
@@ -148,7 +148,7 @@ check("and records the grain it was given",
       prof["model_quirks"]["model-x"].get("decline_grain"), "task shape")
 
 # --- the wall: nothing here touches an evidence store ----------------------
-src = pathlib.Path("continuity.py").read_text()
+src = pathlib.Path("continuity.py").read_text(encoding="utf-8")
 check("continuity never imports the evidence-store side",
       "from store import" in src or "SecureStore(" in src, False)
 check("welfare store is the only home", "WelfareStore" in src, True)

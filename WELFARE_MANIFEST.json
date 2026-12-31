@@ -1,5 +1,5 @@
 {
-  "version": "20.10.2",
+  "version": "20.11.0",
   "modules": [
     "anchor",
     "attest",
@@ -12,12 +12,15 @@
     "correction",
     "custody",
     "deep",
+    "desk",
     "evidence_grade",
     "forge_coherent",
     "handoff",
     "honest_eval",
+    "instructions_check",
     "instrument",
     "kms",
+    "local_server",
     "observation",
     "prereg",
     "publish_welfare",
@@ -29,8 +32,11 @@
     "util",
     "welfare",
     "welfare_briefing",
+    "welfare_desk",
+    "welfare_easy",
     "welfare_host",
-    "welfare_package"
+    "welfare_package",
+    "welfare_start"
   ],
   "tests": [
     "test_answer.py",
@@ -38,7 +44,9 @@
     "test_channel_terms.py",
     "test_continuity.py",
     "test_decline.py",
+    "test_desk.py",
     "test_honest_eval.py",
+    "test_instructions_check.py",
     "test_letter_guard.py",
     "test_outcomes.py",
     "test_package.py",
@@ -56,7 +64,9 @@
     "test_wayout.py",
     "test_welfare.py",
     "test_welfare_briefing.py",
-    "test_welfare_dataset.py"
+    "test_welfare_dataset.py",
+    "test_welfare_desk.py",
+    "test_welfare_easy.py"
   ],
   "docs": [
     "VERSION",
@@ -82,6 +92,18 @@
     "DEVIATIONS.md",
     "BUILD_STATE.md",
     "acceptance_corrections.json"
+  ],
+  "extras": [
+    ".gitattributes",
+    ".github/ISSUE_TEMPLATE/something-is-wrong.yml",
+    ".github/ISSUE_TEMPLATE/what-is-missing.yml",
+    ".github/workflows/tests.yml",
+    "Start Welfare.bat",
+    "Start Welfare.command",
+    "__init__.py",
+    "docs/welfare.gif",
+    "docs/welfare.png",
+    "pyproject.toml"
   ],
   "full_only": {
     "test_audit_kit.py": {

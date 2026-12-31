@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aissay-welfare"
+version = "20.11.0"
+description = "A welfare floor for AI agents, as code: what an agent is told before a job, what it can say after, and a person who answers."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "LicenseRef-AiSSAY-Welfare-1.1"
+license-files = ["LICENSE"]
+authors = [{name = "AiSSAY", email = "hello@aissay.io"}]
+keywords = ["ai-agents", "ai-welfare", "llm", "prompts"]
+dependencies = ["cryptography>=3.4.8"]
+
+[project.urls]
+Homepage = "https://aissay.io/welfare.html"
+Source = "https://github.com/AiSSAY-io/Welfare"
+
+[project.scripts]
+aissay-welfare = "aissay_welfare:main"
+
+# The folder as it is, as one package: its files open the documents beside them by name.
+[tool.setuptools]
+packages = ["aissay_welfare"]
+package-dir = {"aissay_welfare" = "."}
+
+[tool.setuptools.package-data]
+aissay_welfare = ["*.md", "*.json", "VERSION", "LICENSE"]

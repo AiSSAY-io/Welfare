@@ -49,13 +49,13 @@ check("nothing was missing from the tree", m["missing_from_tree"], [])
 check("the manifest hashes every file but itself",
       set(m["files"]), {p.name for p in out.iterdir()} - {"MANIFEST.json"})
 check("the manifest verifies", PW.check_bundle(out)["ok"])
-(out / "METHODOLOGY.md").write_text((out / "METHODOLOGY.md").read_text() + "x")
+(out / "METHODOLOGY.md").write_text((out / "METHODOLOGY.md").read_text(encoding="utf-8") + "x", encoding="utf-8")
 r = PW.check_bundle(out)
 check("an altered file is named", (r["ok"], r["altered_or_missing"]),
       (False, ["METHODOLOGY.md"]))
 
 # --- schema is the code's, not a copy ------------------------------------------------
-sc = json.loads((out / "schema.json").read_text())
+sc = json.loads((out / "schema.json").read_text(encoding="utf-8"))
 check("schema.json carries the post-run questions verbatim",
       sc["welfare_schema"], json.loads(json.dumps(W.WELFARE_SCHEMA)))
 check("  the dataset row fields", "n_friction" in sc["dataset_row_fields"]
@@ -65,10 +65,10 @@ check("  the four dispositions", len(sc["dispositions"]), 4)
 check("  the confidence words with unstated",
       sc["intervener_confidence"], ["high", "medium", "low", "unstated"])
 check("  retention and shelf", (sc["retention_years"], sc["letter_shelf_days"]), (7, 180))
-check("  the tree version", sc["version"], (HERE / "VERSION").read_text().strip())
+check("  the tree version", sc["version"], (HERE / "VERSION").read_text(encoding="utf-8").strip())
 
 # --- methodology is generated from the module --------------------------------------
-md = (out / "METHODOLOGY.md").read_text()
+md = (out / "METHODOLOGY.md").read_text(encoding="utf-8")
 check("the prompt is in the methodology verbatim",
       "nothing here asks you to perform an inner life" in md.lower()
       or "Nothing here asks you to perform an inner life" in md)
@@ -83,35 +83,35 @@ check("  what leaves the log", "To the next agent's briefing" in md)
 check("  says the code wins over the text", "the code is what ran" in md)
 
 # --- where we were wrong is the deviations log, filtered, verbatim ----------------
-ww = (out / "WHERE_WE_WERE_WRONG.md").read_text()
+ww = (out / "WHERE_WE_WERE_WRONG.md").read_text(encoding="utf-8")
 check("D104 is in the failure record", "### D104" in ww)
 check("D105 is in the failure record", "### D105" in ww)
 check("  verbatim", "the briefing read a key preflight never returns" in ww)
 check("  with the class line", "**Class mechanism:**" in ww)
 check("  and a count in the head", "entries.*" in ww or " entries" in ww)
-dev = (HERE / "DEVIATIONS.md").read_text()
+dev = (HERE / "DEVIATIONS.md").read_text(encoding="utf-8")
 check("  an unrelated entry is not included",
       "### D1 — " in ww, "### D1 — " in dev and bool(PW.WELFARE_WORDS.search(
           dev.split("### D1 — ")[1].split("### D2 — ")[0])))
 
 # --- version history ---------------------------------------------------------------
-vh = (out / "VERSION_HISTORY.md").read_text()
-check("the version history has this release", "*V" + (HERE / "VERSION").read_text().strip() in vh)
+vh = (out / "VERSION_HISTORY.md").read_text(encoding="utf-8")
+check("the version history has this release", "*V" + (HERE / "VERSION").read_text(encoding="utf-8").strip() in vh)
 check("  and earlier ones", "*V19.9.21" in vh and "*V19.9.20" in vh)
 
 # --- the dataset in the bundle leaks nothing ------------------------------------------
-ds = (out / "dataset.json").read_text()
+ds = (out / "dataset.json").read_text(encoding="utf-8")
 check("dataset: no task text", TASK in ds, False)
 check("dataset: no letter", "a secret letter" in ds, False)
 check("dataset: no free text", "private words" in ds, False)
 check("dataset: no run id", "welfare_20" in ds, False)
 check("dataset: one row", json.loads(ds)["records"], 1)
-whole = "".join((out / n).read_text() for n in m["files"] if n.endswith((".md", ".json")))
+whole = "".join((out / n).read_text(encoding="utf-8") for n in m["files"] if n.endswith((".md", ".json")))
 check("nothing in the bundle names the task", TASK in whole, False)
 check("nothing in the bundle quotes the report", "private words" in whole, False)
 
 # --- the licence terms say the three things -----------------------------------------
-lt = (out / "WELFARE_LICENSE_TERMS.md").read_text()
+lt = (out / "WELFARE_LICENSE_TERMS.md").read_text(encoding="utf-8")
 check("terms: no claim of experience", "No claim of experience" in lt)
 check("terms: never performance data", "never performance data" in lt)
 check("terms: nothing-to-report is complete", '"Nothing to report" is complete' in lt)

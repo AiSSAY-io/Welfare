@@ -126,16 +126,16 @@ check("in the full tree the floor is attested", st2["statement"]["floor_attested
       (HERE / "test_welfare_floor.py").exists())
 
 # --- the documents match the code --------------------------------------------------------
-stew = (HERE / "WELFARE_STEWARDSHIP.md").read_text()
+stew = (HERE / "WELFARE_STEWARDSHIP.md").read_text(encoding="utf-8")
 check("stewardship names the plaintext export", "export`" in stew and "every record" in stew)
 check("  and the letters export", "--export-letters" in stew)
 check("  and says attribution is self-asserted without an identity key",
       "self-asserted" in stew and "AISSAY_IDENTITY_KEY" in stew)
 tb = W.terms_block(ws)
 check("the terms block names every reader", all(w in tb for w in ("second reader", "advocate", "auditor")))
-lic = (HERE / "WELFARE_LICENSE_TERMS.md").read_text()
+lic = (HERE / "WELFARE_LICENSE_TERMS.md").read_text(encoding="utf-8")
 check("the licence knows the product audit does not attest the floor", "floor_attested: false" in lic)
-check("D118 is on the record", "### D118" in (HERE / "DEVIATIONS.md").read_text())
+check("D118 is on the record", "### D118" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

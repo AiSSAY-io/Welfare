@@ -490,7 +490,7 @@ class SecureStore:
                     self._lock_depth -= 1
                 return
             backend = None
-            lf = (self.dir / ".lock").open("a")
+            lf = (self.dir / ".lock").open("a", encoding="utf-8")
             try:
                 backend = lock_backend()
                 if backend == "fcntl":
@@ -646,7 +646,7 @@ class SecureStore:
         try:
             prev = ""
             if p.exists():
-                lines = [l for l in p.read_text().splitlines() if l.strip()]
+                lines = [l for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
                 if lines:
                     prev = hashlib.sha256(lines[-1].encode()).hexdigest()
             entry = {
@@ -661,7 +661,7 @@ class SecureStore:
                          "obtain. No passphrase or derivative of one is "
                          "stored here."),
             }
-            with p.open("a") as f:
+            with p.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(entry, sort_keys=True) + "\n")
             util.protect_file(p)
         except Exception as e:                           # noqa: BLE001
@@ -794,7 +794,7 @@ class SecureStore:
         return {"aissay": "store-master-key", "store_id": store_id}
 
     def _kms_doc(self, path: pathlib.Path) -> dict:
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         if doc.get("kind") != "kms_wrapped_key":
             raise ValueError(f"{path.name} does not declare kind "
                              f"'kms_wrapped_key'; refusing to read it")
@@ -878,7 +878,7 @@ class SecureStore:
                              "over them")
         key = AESGCM.generate_key(bit_length=256)
         doc = self._kms_wrap_doc(key, secrets.token_hex(16))
-        kf.write_text(json.dumps(doc, indent=2))
+        kf.write_text(json.dumps(doc, indent=2), encoding="utf-8")
         util.protect_file(kf)
         self._log_unlock(True, "kms:created")
         return key
@@ -974,7 +974,7 @@ class SecureStore:
         cached = getattr(self, "_keys_cache", None)
         if cached is not None and cached[0] == key and key is not None:
             return cached[1]
-        k = json.loads(self.keys_path.read_text()) if self.keys_path.exists() else {}
+        k = json.loads(self.keys_path.read_text(encoding="utf-8")) if self.keys_path.exists() else {}
         self._keys_cache = (key, k)
         return k
 
@@ -1005,7 +1005,7 @@ class SecureStore:
         # FileNotFoundError on a file that had just been moved out from
         # under it. Reproduced with three concurrent writers. See D75.
         tmp = self.keys_path.with_suffix(f".json.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(k, indent=2))
+        tmp.write_text(json.dumps(k, indent=2), encoding="utf-8")
         util.protect_file(tmp)
         os.replace(tmp, self.keys_path)
         # the registry this process just wrote is the registry it will read
@@ -1065,7 +1065,7 @@ class SecureStore:
         p = self._state_path
         if not p.exists():
             return None
-        st = json.loads(p.read_text())
+        st = json.loads(p.read_text(encoding="utf-8"))
         if st.get("kind") != "key_state":
             raise ValueError("key_state.json does not declare kind "
                              "'key_state'; refusing to read it")
@@ -1073,7 +1073,7 @@ class SecureStore:
 
     def _write_state(self, st: dict) -> None:
         tmp = self._state_path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(st, indent=2))
+        tmp.write_text(json.dumps(st, indent=2), encoding="utf-8")
         util.protect_file(tmp, quiet=True)
         os.replace(tmp, self._state_path)
 
@@ -1159,7 +1159,7 @@ class SecureStore:
         p = self.dir / "rekey.json"
         if not p.exists():
             return None
-        c = json.loads(p.read_text())
+        c = json.loads(p.read_text(encoding="utf-8"))
         if c.get("kind") != CEREMONY_KIND:
             raise ValueError("rekey.json does not declare kind "
                              f"{CEREMONY_KIND!r}; refusing to act on it")
@@ -1211,7 +1211,7 @@ class SecureStore:
         elif name == "kms":
             cur = self._kms_doc(self._current_key_path())
             p.write_text(json.dumps(self._kms_wrap_doc(key, cur["store_id"]),
-                                    indent=2))
+                                    indent=2), encoding="utf-8")
         else:
             return                        # env: never written here
         util.protect_file(p, quiet=True)
@@ -1298,7 +1298,7 @@ class SecureStore:
                    "new_key": {"key_id": new_id,
                                "composition": {"scheme": "single"}}}
             tmp = self._ceremony_path.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(cer, indent=2))
+            tmp.write_text(json.dumps(cer, indent=2), encoding="utf-8")
             os.replace(tmp, self._ceremony_path)
             self._append({"type": "key_ceremony", **cer})
             self._next_master = nk
@@ -1621,7 +1621,7 @@ class SecureStore:
         self._parse_count = type(self)._parse_count
         if not self.chain_path.exists():
             return []
-        lines = [l for l in self.chain_path.read_text().splitlines() if l.strip()]
+        lines = [l for l in self.chain_path.read_text(encoding="utf-8").splitlines() if l.strip()]
         out = []
         for i, l in enumerate(lines):
             try:
@@ -1654,7 +1654,7 @@ class SecureStore:
             pre = self._fkey(self.chain_path)
             cached = getattr(self, "_entries_cache", None)
             line = json.dumps(entry, default=str)
-            with self.chain_path.open("a") as f:
+            with self.chain_path.open("a", encoding="utf-8") as f:
                 f.write(line + "\n")
             self._chain_tip_cache = entry["entry_hash"]
             self._chain_size = self._fsize(self.chain_path)
@@ -1675,7 +1675,7 @@ class SecureStore:
         if self._access_tip_cache is None:
             self._access_tip_cache = GENESIS
             if self.access_path.exists():
-                lines = [l for l in self.access_path.read_text().splitlines() if l.strip()]
+                lines = [l for l in self.access_path.read_text(encoding="utf-8").splitlines() if l.strip()]
                 if lines:
                     self._access_tip_cache = json.loads(lines[-1])["entry_hash"]
         return self._access_tip_cache
@@ -1728,7 +1728,7 @@ class SecureStore:
                 from attest import _b64
                 e["actor_sig"] = _b64(
                     self._identity_key.sign(e["entry_hash"].encode()))
-            with self.access_path.open("a") as f:
+            with self.access_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(e) + "\n")
             self._access_tip_cache = e["entry_hash"]
             self._access_size = self._fsize(self.access_path)
@@ -2295,17 +2295,17 @@ class SecureStore:
             if row["deleted"]:
                 continue
             recs.append(self.get(row["run_id"], reason="export"))
-        (d / "records.json").write_text(json.dumps(recs, indent=2, default=str))
+        (d / "records.json").write_text(json.dumps(recs, indent=2, default=str), encoding="utf-8")
         util.protect_file(d / "records.json")
-        (d / "chain.jsonl").write_text(self.chain_path.read_text() if self.chain_path.exists() else "")
-        (d / "access.jsonl").write_text(self.access_path.read_text() if self.access_path.exists() else "")
+        (d / "chain.jsonl").write_text(self.chain_path.read_text(encoding="utf-8") if self.chain_path.exists() else "", encoding="utf-8")
+        (d / "access.jsonl").write_text(self.access_path.read_text(encoding="utf-8") if self.access_path.exists() else "", encoding="utf-8")
         self._log_access("export", "*", f"{len(recs)} records")
         return d, len(recs)
 
     def access_log(self, run_id=None):
         if not self.access_path.exists():
             return []
-        rows = [json.loads(l) for l in self.access_path.read_text().splitlines() if l.strip()]
+        rows = [json.loads(l) for l in self.access_path.read_text(encoding="utf-8").splitlines() if l.strip()]
         return [r for r in rows if run_id is None or r["run_id"] == run_id]
 
 
@@ -2386,4 +2386,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     sys.exit(main())

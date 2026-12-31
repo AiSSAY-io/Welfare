@@ -97,7 +97,7 @@ def timed(name, fn, budget):
 
 def access_lines():
     p = tmp / "w" / "access.jsonl"
-    return sum(1 for _ in p.open()) if p.exists() else 0
+    return sum(1 for _ in p.open(encoding="utf-8")) if p.exists() else 0
 
 
 a0 = access_lines()
@@ -130,7 +130,7 @@ print(f"   [500 gets: {dt:.2f}s]")
 check("500 single gets stay under a second — read_policy is cached per chain state", dt <= 1.0 * F)
 s3.set_read_policy("classified", reason="scale test: a declared policy invalidates the cache")
 check("  and a policy change is seen at once", s3.read_policy()["mode"], "classified")
-check("the scale target is stated in the floor", "5,000" in (HERE / "WELFARE_FLOOR.md").read_text())
+check("the scale target is stated in the floor", "5,000" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8"))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

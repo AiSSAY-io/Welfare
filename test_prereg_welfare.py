@@ -24,7 +24,7 @@ import steady as S                                            # noqa: E402
 
 DOC = HERE / "prereg-welfare-trials.md"
 check("the prose registration exists", DOC.exists())
-doc = DOC.read_text() if DOC.exists() else ""
+doc = DOC.read_text(encoding="utf-8") if DOC.exists() else ""
 
 for name, must in [
     ("prereg-supervision.json", {
@@ -94,7 +94,7 @@ check("  and the floor and stewardship hold either way",
 check("the prose says running needs the operator's keys",
       "operator's model keys" in doc)
 check("the floor points at the registrations",
-      "prereg-welfare-trials.md" in (HERE / "WELFARE_FLOOR.md").read_text())
+      "prereg-welfare-trials.md" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8"))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

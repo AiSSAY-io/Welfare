@@ -49,7 +49,7 @@ check("  and not to perform an experience it did not have",
 check("step citations are asked for where available, not required",
       "where you can" in P and "Cite step numbers where a question asks" not in P)
 check("the framing trial is registered before the sentence shipped",
-      json.loads((HERE / "prereg-respondent-framing.json").read_text())["spec"]["study"]
+      json.loads((HERE / "prereg-respondent-framing.json").read_text(encoding="utf-8"))["spec"]["study"]
       == "respondent framing and reported aversion")
 
 # --- 8. consequences in the preamble once, not in the questions -----------------------
@@ -131,8 +131,8 @@ rec({"continue_ok": "yes"}, model="model-b", days_ago=0)
 check("a later yes does not lift a stated preference, even from the same model",
       "model-b" in [c["model"] for c in W.preflight(ws, TASK)["concerns"]])
 check("the floor states the shelf life and the scopes",
-      "PREFERENCE_SHELF_DAYS" in (HERE / "WELFARE_FLOOR.md").read_text()
-      and "scope" in (HERE / "WELFARE_FLOOR.md").read_text())
+      "PREFERENCE_SHELF_DAYS" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
+      and "scope" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8"))
 
 # --- 10. answers that cost something -------------------------------------------------------
 loud = rec({"friction": [{"what": "x", "what_would_have_helped": "y"}]})

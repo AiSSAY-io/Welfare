@@ -95,7 +95,7 @@ check("  and the isolation detector still reads the longer id as a welfare id",
 # --- one briefing decrypts each record once and logs each read once ------------------
 def access_lines():
     p = tmp / "w" / "access.jsonl"
-    return sum(1 for _ in p.open()) if p.exists() else 0
+    return sum(1 for _ in p.open(encoding="utf-8")) if p.exists() else 0
 
 
 ws4 = W.WelfareStore(str(tmp / "w"))
@@ -112,7 +112,7 @@ print(f"   [{total} records: welfare_block {dt:.2f}s, {reads} reads logged]")
 check("  and it is fast enough to sit in front of a run (under 4 s for 300 records here)",
       dt < 4.0)
 check("the log is still consulted — a read_once wrapper exists and is used by the briefing",
-      "read_once" in (HERE / "welfare_briefing.py").read_text())
+      "read_once" in (HERE / "welfare_briefing.py").read_text(encoding="utf-8"))
 ro = W.read_once(ws4)
 r1 = ro.get(ws4.list()[0]["run_id"], reason="a")
 r2 = ro.get(ws4.list()[0]["run_id"], reason="b")
@@ -145,10 +145,10 @@ check("  and nothing says 'worth a human look' or 'trained toward fine'",
 check("  the context still travels, for the operator to read beside the report",
       "observable context" in notes[0]["detail"])
 check("the verdict is gone from the code",
-      '"note": "report_and_context_diverge"' in (HERE / "welfare.py").read_text(), False)
-check("D120 is on the record", "### D120" in (HERE / "DEVIATIONS.md").read_text())
+      '"note": "report_and_context_diverge"' in (HERE / "welfare.py").read_text(encoding="utf-8"), False)
+check("D120 is on the record", "### D120" in (HERE / "DEVIATIONS.md").read_text(encoding="utf-8"))
 check("the floor says an empty report is complete on both sides",
-      "operator-side" in (HERE / "WELFARE_FLOOR.md").read_text())
+      "operator-side" in (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8"))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

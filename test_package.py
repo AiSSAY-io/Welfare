@@ -48,7 +48,7 @@ closure = wp.closure()
 check("the welfare layer is a small package", len(closure) <= 17)
 import ast as _ast
 _anchor_imports = set()
-for _n in _ast.walk(_ast.parse(pathlib.Path(wp.__file__).with_name("anchor.py").read_text())):
+for _n in _ast.walk(_ast.parse(pathlib.Path(wp.__file__).with_name("anchor.py").read_text(encoding="utf-8"))):
     if isinstance(_n, _ast.Import):
         _anchor_imports |= {a.name.split(".")[0] for a in _n.names}
     elif isinstance(_n, _ast.ImportFrom) and _n.module:
@@ -69,14 +69,14 @@ check("  and never countersign", "countersign" in _anchor_imports, False)
 # increment that dragged a dependency in behind it would not be one file.
 check("and the grade vocabulary it now carries imports nothing",
       [l for l in (pathlib.Path(wp.__file__).with_name("evidence_grade.py")
-                   ).read_text().splitlines()
+                   ).read_text(encoding="utf-8").splitlines()
        if l.startswith(("import ", "from ")) and "__future__" not in l], [])
 check("and chain travels with it, since the store delegates to it",
       "chain" in closure)
 check("and the key-manager seam it carries imports nothing local",
       [m for m in closure if m == "kms"] == ["kms"]
       and "import " not in "".join(
-          l for l in (pathlib.Path(wp.__file__).with_name("kms.py")).read_text().splitlines()
+          l for l in (pathlib.Path(wp.__file__).with_name("kms.py")).read_text(encoding="utf-8").splitlines()
           if l.startswith(("import ", "from ")) and not l.startswith(
               ("import hashlib", "import json", "import os",
                "from __future__", "from cryptography"))))
@@ -97,7 +97,7 @@ check("and a readme", (dest / "README.md").exists())
 
 import re as _re
 _norm = lambda s: _re.sub(r"\s+", " ", s)
-lic = _norm((dest / "LICENSE").read_text())
+lic = _norm((dest / "LICENSE").read_text(encoding="utf-8"))
 # The constraints are the product. Each is a licence term because a design
 # property the deployer can quietly drop is not a property.
 check("the wall is a licence term, not just a design note",
@@ -118,12 +118,12 @@ check("and it claims nothing about inner life",
 # from it carries that licence whole, not a second, shorter one.
 pl = wp.public_licence()
 check("an emitted package carries the layer's licence, byte for byte",
-      (dest / "LICENSE").read_text() == pl)
+      (dest / "LICENSE").read_text(encoding="utf-8") == pl)
 _here = pathlib.Path(wp.__file__).resolve().parent
 _file = next((p for p in (_here / "LICENSE-WELFARE", _here / "LICENSE")
-              if p.exists() and p.read_text().startswith("AiSSAY Welfare Licence")), None)
+              if p.exists() and p.read_text(encoding="utf-8").startswith("AiSSAY Welfare Licence")), None)
 check("the welfare licence is a file beside the code, and it is what is emitted",
-      _file is not None and _file.read_text() == pl)
+      _file is not None and _file.read_text(encoding="utf-8") == pl)
 _five = [t for t in _re.split(r"\n(?=\d\. [A-Z])", wp.WELFARE_LICENSE) if _re.match(r"\d\. [A-Z]", t)]
 check("the five terms kept in code are in it word for word",
       len(_five) == 5 and all(_re.sub(r"^\d\. ", "", _norm(t.split("NO WARRANTY.")[0]).strip()) in lic for t in _five))
@@ -135,8 +135,8 @@ if (_here / "WELFARE_MANIFEST.json").exists() and not (_here / "RING_MANIFEST.js
     # own: the branch below holds the same law for it)
     _w = ("Proprietary and " + "confidential", "Not open " + "source")
     check("no file beside this one calls itself proprietary",
-          sorted(p.name for p in _here.glob("*.py") if any(x in p.read_text() for x in _w)), [])
-    check("and the LICENSE here is the welfare licence", (_here / "LICENSE").read_text() == pl)
+          sorted(p.name for p in _here.glob("*.py") if any(x in p.read_text(encoding="utf-8") for x in _w)), [])
+    check("and the LICENSE here is the welfare licence", (_here / "LICENSE").read_text(encoding="utf-8") == pl)
 if (_here / "RING_MANIFEST.json").exists():
     # inside the Cupel archive (20.8.0): made ready to be given to people, so
     # the same law holds there. Its LICENSE is Cupel's own, which lets a
@@ -145,7 +145,7 @@ if (_here / "RING_MANIFEST.json").exists():
     check("no file beside this one calls itself proprietary, in the Cupel archive either",
           sorted(p.name for p in list(_here.glob("*.py")) + [_here / "ring.html"] if any(x in p.read_text(encoding="utf-8") for x in _w)), [])
     check("and the LICENSE here is the Cupel beta licence, with the welfare licence beside it",
-          ((_here / "LICENSE").read_text().startswith("AiSSAY Cupel Beta Licence"), (_here / "LICENSE-WELFARE").read_text() == pl), (True, True))
+          ((_here / "LICENSE").read_text(encoding="utf-8").startswith("AiSSAY Cupel Beta Licence"), (_here / "LICENSE-WELFARE").read_text(encoding="utf-8") == pl), (True, True))
 
 # ONE HOLDER (20.8.1). The founder's decision, 29 December 2026: the licence names AiSSAY and not him. A folder a
 # stranger opens must not name two owners, and until 20.8.1 this one did: the licences and 330 files named the founder,
@@ -159,8 +159,12 @@ _holder = (_hm.group(1) + ".") if _hm else None
 _theirs = ("Kazuhiko Arase", "The Fraunces Project Authors", "<copyright " + "holders>")
 _kinds = (".py", ".md", ".html", ".js", ".cjs", ".mjs", ".css", ".json", ".txt", ".command", ".bat", ".sh", ".swift", ".toml", ".yml", ".yaml", ".cfg")
 _other, _noticed = [], []
+# Not ours, and made beside us by what a person runs here: git's own folder, the private Python `Start Welfare` fetches its one
+# add-on into (20.11.0: a double-click and then this suite used to fail on that add-on's own copyright lines), and what `pip` builds.
+_made_here = {".git", ".venv", "venv", "build", "dist", "node_modules", "__pycache__", "verdicts"}
 for _p in sorted(_here.rglob("*")):
-    if not _p.is_file() or {".git", "__pycache__", "verdicts"} & set(_p.parts):
+    _in = _p.relative_to(_here).parts
+    if not _p.is_file() or _made_here & set(_in) or any(x.endswith(".egg-info") for x in _in):
         continue
     if _p.suffix not in _kinds and not _p.name.startswith("LICENSE"):
         continue
@@ -179,10 +183,14 @@ for _p in sorted(_here.rglob("*")):
 check("the licence here names its holder, and the holder is the company", _holder, "AiSSAY, Inc.")
 check("  every copyright line beside it names that one holder; other people's work keeps its own",
       (len(_other), _other[:6]), (0, []))
+check("  and every program here says at its top which licence it is under: the one beside it, or the MIT licence for the two files that are given away",
+      [p.name for p in sorted(_here.glob("*.py")) if not p.name.startswith(("run_", "__init__"))
+       and not any(l.strip() in ("# Use is governed by the LICENSE file that ships with this copy.", "# MIT License") for l in p.read_text(encoding="utf-8").split("\n", 9)[:9])]
+      if (_here / "WELFARE_MANIFEST.json").exists() else [], [])
 check("  the only other holders named are on the rows of a notices file, where a quoted source keeps its line: six, "
       "or none in a folder that has no such file", len(_noticed) in (0, 6))
 
-readme = _norm((dest / "README.md").read_text())
+readme = _norm((dest / "README.md").read_text(encoding="utf-8"))
 check("the readme says data never leaves the deployer",
       "No data reaches the author" in readme)
 check("and states what is not claimed", "does not claim" in readme.lower())

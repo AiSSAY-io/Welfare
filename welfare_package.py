@@ -57,7 +57,7 @@ def closure(roots=ROOTS) -> set:
                 # a root that is not in this tree imports nothing here — the
                 # welfare product asks about `aissay` and does not carry it
                 continue
-            tree = ast.parse((HERE / f"{f}.py").read_text())
+            tree = ast.parse((HERE / f"{f}.py").read_text(encoding="utf-8"))
             for n in ast.walk(tree):
                 mods = []
                 if isinstance(n, ast.Import):
@@ -202,10 +202,10 @@ def emit(dest) -> dict:
         if (HERE / t).exists():
             shutil.copy(HERE / t, dest / t)
     (dest / "LICENSE").write_text(public_licence(), encoding="utf-8")
-    (dest / "README.md").write_text(README)
+    (dest / "README.md").write_text(README, encoding="utf-8")
     (dest / "requirements.txt").write_text(
         "# The welfare layer needs one thing beyond the standard library.\n"
-        "cryptography>=42.0\n")
+        "cryptography>=42.0\n", encoding="utf-8")
     return {"modules": mods, "tests": TESTS, "path": str(dest)}
 
 
@@ -254,4 +254,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     main()

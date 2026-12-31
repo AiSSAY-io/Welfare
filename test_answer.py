@@ -9,7 +9,7 @@ record. On the first live report (18 October 2026) the operator had a
 second-reader request and friction waiting and no command for either. This
 suite holds `welfare.pending`, `welfare.answer`, and the two flags.
 """
-import os, pathlib, subprocess, sys, tempfile
+import os, pathlib, re, subprocess, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -17,7 +17,7 @@ import testenv as _te                                         # noqa: E402
 # THIS SUITE DRIVES THE COMMAND LINE AS A CHILD PROCESS. A declaration that
 # executes — `static_check` rule 11 looks for this call.
 _te.require_child_execution("test_answer")
-FLOOR = 40
+FLOOR = 75
 RAN, fails = [], []
 
 
@@ -131,6 +131,100 @@ out = subprocess.run([PY, str(HERE / "welfare.py"), "--pending", "--store", str(
                      capture_output=True, text=True, env=env)
 check("cli --pending now shows nothing waiting",
       "nothing in this log is waiting" in out.stdout)
+# On Windows what is sent to a file or to another program goes in an older code page, which has no place for most of the
+# world's letters. Python stops a program at the first one of those, and this command stopped at the reviewer's name (D226).
+out = subprocess.run([PY, str(HERE / "welfare.py"), "--access-review", "--by", "Zoë → 静", "--store", str(tmp / "w")],
+                     capture_output=True, encoding="cp1252", env={**env, "PYTHONIOENCODING": "cp1252"})
+check("a name the output has no letters for is told in the letters' codes, and the command does what it was asked",
+      (out.returncode, "Zoë \\u2192 \\u9759" in out.stdout, "by Zoë → 静" in W.terms_block(ws)), (0, True, True))
+
+# --- one definition, for every kind of thing that can be raised (D225) -------------
+# D112 made the person's list and the rate the next agent is told "the same definition". It was written twice, and when
+# a declined step came to ask for an answer it was added to one of the two: ten declined steps could wait, and the next
+# agent was told that everything raised had been answered.
+import welfare_host as WH                                      # noqa: E402
+
+TASK = "Move the June invoices to the new ledger"
+
+
+def raised(kind, store):
+    if kind == "welfare_record":
+        return W.record_report(store, {"friction": [{"what": "the guide names a column the table does not have"}]}, task=TASK,
+                               model="m")["id"]
+    if kind == "welfare_second_reader_request":
+        return W.request_second_reader(store, "w_x", "please read the third answer")["recorded"]
+    if kind == "welfare_reservation":
+        return W.reservation(store, TASK, "the inputs include medical data")[0]["run_id"]
+    if kind == "welfare_note":
+        return W.leave_note(store, "the two ledgers use different calendars", context=TASK)[0]["run_id"]
+    if kind == "step_declined":
+        return W.decline_step(store, WH.Run(TASK), "delete the old ledger", "nobody has said that it is backed up")[0]["run_id"]
+    raise SystemExit(f"FAIL: {kind} can be answered and this suite does not know how one is raised")
+
+
+for kind, called in W.ANSWERABLE.items():
+    one = W.WelfareStore(str(tmp / kind))
+    rid = raised(kind, one)
+    rr = W.reciprocity_record(one)
+    check(f"{called}: waiting for a person, it counts as unanswered in what the next agent is told (D225)",
+          (len(W.pending(one)), rr["items_asking_for_an_answer"], rr.get("answered_on_the_record")), (1, 1, 0))
+    W.answer(one, rid, "the guide and the table now say the same thing, and the old names are listed", by="Dana", disposition="adopted")
+    rr = W.reciprocity_record(one)
+    ra = W.recent_answers(one, TASK)
+    check("  answered, it counts as answered, and leaves the list",
+          (W.pending(one), rr["items_asking_for_an_answer"], rr["answered_on_the_record"]), ([], 1, 1))
+    check("  and the next agent is shown what was raised, in words, beside the answer",
+          (len(ra), len((ra or [{"asked": ""}])[0]["asked"]) > 15, (ra or [{"answered": ""}])[0]["answered"][:9]), (1, True, "the guide"))
+    check("  with no name of a record of this log in it", rid in str(ra) or "w_x" in str(ra), False)
+
+# --- the answers an agent is shown: the newest, a few, and about work like its own
+some = W.WelfareStore(str(tmp / "some"))
+for n in range(5):
+    rid = W.reservation(some, TASK, f"objection number {n}")[0]["run_id"]
+    W.answer(some, rid, f"answer number {n}: the guide has been changed for it, and says so at the top", by="Dana", disposition="adopted")
+other = W.reservation(some, "Draft the summer menu for the canteen", "the list of allergies is out of date")[0]["run_id"]
+W.answer(some, other, "the kitchen has a new list, and it is pinned beside the door", by="Dana", disposition="adopted")
+got = [(r["asked"], r["answered"][:15]) for r in W.recent_answers(some, TASK)]
+check("the next agent is shown the last three answers, newest first, each beside what it answered",
+      got, [(f"concern: objection number {n}", f"answer number {n}") for n in (4, 3, 2)])
+check("  and one asked for more is shown more, none of it about other work", (len(W.recent_answers(some, TASK, limit=9)),
+      any("allergies" in r["asked"] for r in W.recent_answers(some, TASK, limit=9))), (5, False))
+check("  while the count is of everything raised in the log", W.reciprocity_record(some)["answered_on_the_record"], 6)
+
+# --- the picture for a project's own read-me ---------------------------------------
+import xml.etree.ElementTree as ET                             # noqa: E402
+
+lone = W.WelfareStore(str(tmp / "badge"))
+check("with nothing raised, the badge says nothing yet, and not that all of it was answered",
+      ("nothing yet" in W.badge(lone), "of 0" in W.badge(lone)), (True, False))
+first = raised("welfare_note", lone)
+raised("step_declined", lone)
+W.answer(lone, first, "the two calendars are explained at the top of the guide now", by="Dana", disposition="adopted")
+svg = W.badge(lone)
+check("  it is the count the agents are told", "1 of 2 answered" in svg and
+      W.reciprocity_record(lone)["answered_on_the_record"] == 1)
+check("  it says whose count it is", "Counted by this project from its own welfare log" in svg)
+check("  it is a picture that opens, with its words given to a reader that cannot see it",
+      (ET.fromstring(svg).tag.endswith("svg"), 'role="img" aria-label=' in svg), (True, True))
+_was = W.reciprocity_record
+colour = {}
+try:
+    for done, asked in ((4, 5), (3, 4), (0, 1), (0, 0)):
+        W.reciprocity_record = lambda store, d=done, a=asked: {"items_asking_for_an_answer": a, "answered_on_the_record": d}
+        svg_ = W.badge(lone)
+        colour[(done, asked)] = ("#245D52" in svg_, "#7F5A0B" in svg_)
+        wide = [float(x) for x in re.findall(r'<rect (?:x="[^"]*" )?width="([0-9.]+)"', svg_)]
+        check(f"  {done} of {asked}: as wide as its two halves", float(re.search(r'<svg [^>]*width="([0-9.]+)"', svg_).group(1)) - sum(wide) in (-1.0, 0.0, 1.0))
+finally:
+    W.reciprocity_record = _was
+check("  green where four in five have been answered, or nothing has been raised; amber under that", colour,
+      {(4, 5): (True, False), (3, 4): (False, True), (0, 1): (False, True), (0, 0): (True, False)})
+out = subprocess.run([PY, str(HERE / "welfare.py"), "--badge", str(tmp / "b.svg"), "--store", str(tmp / "badge")],
+                     capture_output=True, text=True, env=env)
+check("  the command writes it", (out.returncode, (tmp / "b.svg").read_text(encoding="utf-8") == svg), (0, True))
+out = subprocess.run([PY, str(HERE / "welfare.py"), "--badge", str(tmp / "c.svg"), "--store", str(tmp / "no-log")],
+                     capture_output=True, text=True, env=env)
+check("  and makes no log where there is none", (out.returncode != 0, (tmp / "no-log").exists()), (True, False))
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

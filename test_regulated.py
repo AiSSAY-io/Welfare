@@ -70,8 +70,8 @@ check("an unanchored anchor says so",
 # the insider: holds the key, holds write access, rewrites the chain from
 # genesis so that the record with the "no" never happened
 chain_p = tmp / "w" / "chain.jsonl"
-honest = chain_p.read_text()
-chain_p.write_text("")
+honest = chain_p.read_text(encoding="utf-8")
+chain_p.write_text("", encoding="utf-8")
 ws_ins = W.WelfareStore(str(tmp / "w"))
 for i in range(3):
     rec(ws_ins, {"nothing_to_report": True, "continue_ok": "yes"})
@@ -89,7 +89,7 @@ check("  and says the anchor is missing locally",
 v = W.verify_welfare_anchors(W.WelfareStore(str(tmp / "w")))
 check("  while the local check alone sees nothing — which is the point of 'elsewhere'",
       v["anchors"], 0)
-chain_p.write_text(honest)
+chain_p.write_text(honest, encoding="utf-8")
 
 # the command line
 env = dict(os.environ)
@@ -106,7 +106,7 @@ out = subprocess.run([PY, str(HERE / "welfare.py"), "--verify-anchors", "--again
                      capture_output=True, text=True, env=env)
 check("cli --verify-anchors exits 0 on an honest log", out.returncode, 0)
 check("  and says intact", "intact" in out.stdout)
-chain_p.write_text("")
+chain_p.write_text("", encoding="utf-8")
 W.WelfareStore(str(tmp / "w")).put({**_EG.stamp(_EG.SELF_REPORTED), "kind": "welfare_record",
                                      "run_id": W._rid("welfare"), "task": TASK, "at": W._now(),
                                      "report": {"nothing_to_report": True}})
@@ -115,7 +115,7 @@ out = subprocess.run([PY, str(HERE / "welfare.py"), "--verify-anchors", "--again
                      capture_output=True, text=True, env=env)
 check("cli --verify-anchors exits 1 on a rewritten log", out.returncode, 1)
 check("  and names the problem", "rewritten" in out.stdout or "truncated" in out.stdout)
-chain_p.write_text(honest)
+chain_p.write_text(honest, encoding="utf-8")
 out = subprocess.run([PY, str(HERE / "welfare.py"), "--verify-anchors", "--store", str(tmp / "nope")],
                      capture_output=True, text=True, env=env)
 check("--verify-anchors is read-only: a missing log is refused, not created",
@@ -129,7 +129,7 @@ ws3 = W.WelfareStore(str(tmp / "w3"))
 
 def anchors(d):
     p = d / "anchors.jsonl"
-    return sum(1 for _ in p.open()) if p.exists() else 0
+    return sum(1 for _ in p.open(encoding="utf-8")) if p.exists() else 0
 
 
 rec(ws3, {"nothing_to_report": True, "continue_ok": "yes"})
@@ -187,14 +187,14 @@ ik.write_bytes(Ed25519PrivateKey.generate().private_bytes(
 wi = W.WelfareStore(str(tmp / "wi"), identity_key=str(ik))
 r = rec(wi, {"nothing_to_report": True})
 wi.get(r["run_id"], reason="attributed read")
-acc = [json.loads(l) for l in (tmp / "wi" / "access.jsonl").read_text().splitlines() if l.strip()]
+acc = [json.loads(l) for l in (tmp / "wi" / "access.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
 reads = [e for e in acc if e.get("action") == "read"]
 check("a read under an identity key is signed", reads and reads[-1]["actor_attribution"] == "signed", True)
 check("  and names the key", bool(reads[-1].get("actor_key_id")))
 wu = W.WelfareStore(str(tmp / "wu"))
 r = rec(wu, {"nothing_to_report": True})
 wu.get(r["run_id"], reason="t")
-acc = [json.loads(l) for l in (tmp / "wu" / "access.jsonl").read_text().splitlines() if l.strip()]
+acc = [json.loads(l) for l in (tmp / "wu" / "access.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
 check("without one the log says the read is self-asserted and unconfigured",
       acc[-1]["actor_attribution"] == "self-asserted" and acc[-1]["attribution_basis"] == "unconfigured")
 wp = W.WelfareStore(str(tmp / "wp"), require_signed_reads="all")
@@ -288,7 +288,7 @@ check("  without run text it says the quotes were not checked", got["phi"].get("
 os.environ.pop("AISSAY_WELFARE_PHI")
 
 # --- 5. the product says so ---------------------------------------------------------------
-floor = (HERE / "WELFARE_FLOOR.md").read_text()
+floor = (HERE / "WELFARE_FLOOR.md").read_text(encoding="utf-8")
 check("the floor names the anchor and the policy", "--anchor" in floor and "AISSAY_WELFARE_PHI" in floor)
 check("  and the key manager", "kms" in floor.lower())
 check("anchor.py ships beside the welfare log", (HERE / "anchor.py").exists())

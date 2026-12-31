@@ -37,7 +37,17 @@ import contextlib
 import pathlib
 import shutil
 import socket
+import sys
 import tempfile
+
+# A suite prints the name of a check that failed, and a name quotes what the
+# product shows: an arrow, a word in Arabic. A Windows pipe has no such
+# letter, and a suite there stopped at the one line that said what was wrong.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="backslashreplace")
+    except (AttributeError, ValueError, OSError):
+        pass
 
 
 def free_port() -> int:
@@ -74,7 +84,7 @@ def isolated_launcher(mod, env_text: str = "", *, ports: bool = True):
     """
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="aissay-suite-"))
     envf = tmp / ".aissay-env"
-    envf.write_text(env_text)
+    envf.write_text(env_text, encoding="utf-8")
     # THROUGH THE ONE HELPER, like every other key-writing path in this
     # tree. a bare POSIX mode does almost nothing on Windows, and nine call
     # sites once believed otherwise; a fixture that writes a file the
@@ -305,7 +315,7 @@ def child_process_probe():
             "import json, os, sys, pathlib\n"
             "pathlib.Path(sys.argv[1]).write_text(json.dumps("
             "{'pid': os.getpid(), 'nonce': sys.argv[2]}))\n"
-            "raise SystemExit(5)\n")
+            "raise SystemExit(5)\n", encoding="utf-8")
         out = d / "kid.json"
         r = _sp.run([_sys2.executable, str(kid), str(out), nonce],
                     capture_output=True, text=True, timeout=60)
@@ -313,7 +323,7 @@ def child_process_probe():
             return ("a spawned command did not run at all — it wrote no "
                     "file. On this platform commands are executed "
                     "in-process and a spawned command cannot itself spawn.")
-        got = _json.loads(out.read_text())
+        got = _json.loads(out.read_text(encoding="utf-8"))
         if got.get("nonce") != nonce:
             return "a spawned command did not receive its arguments intact."
         if got.get("pid") == _os2.getpid():
@@ -326,7 +336,7 @@ def child_process_probe():
                     f"for 5, received {r.returncode}.")
         try:
             log = d / "fd.txt"
-            with log.open("w") as fh:
+            with log.open("w", encoding="utf-8") as fh:
                 _sp.run([_sys2.executable, "-c", "print('fd')"], stdout=fh,
                         stderr=_sp.STDOUT, timeout=60)
         except OSError as e:
@@ -412,7 +422,7 @@ def child_execution_probe():
     try:
         nonce = _secrets.token_hex(4)
         kid = d / "kid.py"
-        kid.write_text(f"print({nonce!r})\nraise SystemExit(6)\n")
+        kid.write_text(f"print({nonce!r})\nraise SystemExit(6)\n", encoding="utf-8")
         r = _sp.run([_sys2.executable, str(kid)], capture_output=True,
                     text=True, timeout=60)
         if r.returncode != 6:
@@ -630,6 +640,49 @@ def node_here(at_least: int = 18):
     except (OSError, ValueError, _sp.SubprocessError):
         return None, "`node --version` did not answer"
     return (n, v) if major >= at_least else (None, f"the `node` on the PATH is {v}, and {at_least} or newer is asked for")
+
+
+def _a_script_starts_by_its_path(folder) -> bool:
+    """Whether this computer starts a text file that names, on its first
+    line, the program to read it with. Asked by doing it: a Mac and a Linux
+    machine do, and Windows starts a program and nothing else."""
+    f = pathlib.Path(folder) / "does-a-script-start"
+    f.write_text(f"#!{_sys2.executable}\nraise SystemExit(7)\n", encoding="utf-8")
+    f.chmod(0o755)
+    try:
+        return _sp.run([str(f)], capture_output=True, timeout=60).returncode == 7
+    except (OSError, _sp.SubprocessError):
+        return False
+    finally:
+        f.unlink()
+
+
+def stand_in(folder, name, code) -> str:
+    """A program that does what `code` (Python) says, started by its path
+    alone: for a suite that needs something other than a real Python where
+    a Python is expected. A script, where a script starts by its path.
+    Where only a program does, the small one pip puts there for every
+    command it installs, made with pip's own maker of them. Its path."""
+    folder = pathlib.Path(folder)
+    if _a_script_starts_by_its_path(folder):
+        f = folder / name
+        f.write_text(f"#!{_sys2.executable}\n{code}", encoding="utf-8")
+        f.chmod(0o755)
+        return str(f)
+    from pip._vendor.distlib.scripts import ScriptMaker
+    maker = ScriptMaker(None, str(folder))
+    maker.executable, maker.variants, maker.script_template = _sys2.executable, {""}, code.replace("%", "%%")
+    return str(maker.make(f"{name} = nothing:nothing")[0])
+
+
+def bare_env(home, **more) -> dict:
+    """The smallest environment a suite starts a program in: a home folder
+    the suite owns, the PATH, and, where the computer has them, the names
+    Windows will not run a program without. A Node started there with no
+    SYSTEMROOT stops before its first line, and the suite then reports a
+    program that never ran as one that answered wrongly."""
+    keep = {k: _os2.environ[k] for k in ("SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP") if k in _os2.environ}
+    return {**keep, "HOME": str(home), "USERPROFILE": str(home), "PATH": _os2.environ.get("PATH", ""), **more}
 
 
 class StdioPeer:

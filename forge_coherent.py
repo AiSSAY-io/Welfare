@@ -1,3 +1,5 @@
+# Copyright © 2026 AiSSAY, Inc. All rights reserved.
+# Use is governed by the LICENSE file that ships with this copy.
 """
 forge_coherent.py — coherent forgeries, pre-registered before any arm runs.
 

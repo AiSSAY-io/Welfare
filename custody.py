@@ -206,14 +206,14 @@ def split_master_key(store_dir, shares=5, threshold=3, out_dir=None,
                     f"from the others.",
         }
         p = out_dir / f"share{i}.json"
-        p.write_text(json.dumps(doc, indent=2))
+        p.write_text(json.dumps(doc, indent=2), encoding="utf-8")
         util.protect_file(p)
         written.append(str(p))
     return written
 
 
 def load_share(path) -> dict:
-    doc = json.loads(pathlib.Path(path).read_text())
+    doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     if doc.get("format") != MAGIC:
         raise ValueError(f"{path} is not an {MAGIC} share")
     return doc
@@ -369,4 +369,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from util import any_letter
+    any_letter()
     raise SystemExit(main() or 0)
