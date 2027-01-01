@@ -1,5 +1,5 @@
 {
-  "version": "20.13.0",
+  "version": "20.15.0",
   "modules": [
     "anchor",
     "attest",
@@ -169,6 +169,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -212,6 +213,7 @@
         "cupel_start",
         "games",
         "kid_safety",
+        "other_apps",
         "ring"
       ]
     },
@@ -258,6 +260,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -281,6 +284,7 @@
         "cupel_start",
         "games",
         "kid_safety",
+        "other_apps",
         "ring"
       ]
     },
@@ -344,6 +348,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -437,6 +442,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -496,6 +502,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "pipesafe",
         "probe",
         "project",
@@ -555,6 +562,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -614,6 +622,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -672,6 +681,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -732,6 +742,7 @@
         "mcp_oauth",
         "model_client",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -799,6 +810,7 @@
         "cupel_start",
         "games",
         "kid_safety",
+        "other_apps",
         "ring"
       ]
     },
@@ -851,6 +863,7 @@
         "model_client",
         "native_host",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",
@@ -1002,6 +1015,7 @@
         "model_client",
         "observer",
         "oidc",
+        "other_apps",
         "probe",
         "project",
         "receipt",

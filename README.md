@@ -1,4 +1,4 @@
-# AiSSAY Welfare Layer — 20.13.0
+# AiSSAY Welfare Layer — 20.15.0
 
 A welfare floor for AI agents, as code you can run.
 

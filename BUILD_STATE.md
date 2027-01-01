@@ -1,3 +1,135 @@
+# Build state — AiSSAY V20.15.0
+
+*V20.15.0, 31 December 2026.* Tally and Trial Plate in ChatGPT and ten more,
+one button each.
+
+**What was asked for.** The founder, 31 December 2026: "do make same for the
+other apps it works on like ChatGPT like you just did for Cupel, and if
+necessary update readme instructions, website, video, or whatever you need
+to. Convenience and ease of use is key and always important."
+
+**What it is.** Each tool's own page has a button, *Add to your assistant*.
+Behind it is a line for each program found on the computer, with *Add Tally*
+beside it: Claude's app, ChatGPT's app and Codex, which share one setting,
+Claude Code, Gemini CLI, GitHub Copilot CLI, Grok Build, Qwen Code, Droid,
+OpenCode, Kilo Code and Cline. Pressed, it says what to do next and what to
+ask there. *Take it out* is beside each that has it. *My app is not in this
+list* says what to give any other program. `--add`, `--remove` and `--apps`
+do the same from a terminal.
+
+**How.** `other_apps.py` is what Cupel's button was made of (20.13.0), taken
+out of `cupel_apps.py`, so that three tools have one table of programs: when
+ChatGPT moves its Codex again (D250) there is one place to change.
+`tools_apps.py` is what is the two tools' own. A program is not pointed at
+the folder that was downloaded, which a Mac keeps other apps out of (D251)
+and a person throws away. It is told to start one small file in
+`~/.aissay/<tool>`, and that goes on to a copy of the tool beside it. A newer
+tool, opened once, puts its own copy there.
+
+**What it changes in what we say.** "It keeps nothing" was true of both
+tools, and it is true now until a person presses Add. The read-mes, the
+pages, each file's own words and the site say so, and
+`test_tools_release.py` holds what pressing it does to a list: one command
+of another program's, one file handed to the computer, and one folder
+written to.
+
+**A folder's name.** Tally's page called a project by the name of the folder
+its record is kept in, `home-me-shop`, and calls it `shop` now: the record's
+own lines have it plain (`tally.where_it_was`).
+
+**Not known yet.** ChatGPT's app itself: we have run the Codex inside it and
+not the app. What GitHub's machines, the whole run and the build showed is in
+the release note.
+
+**Published:** Tally, Trial Plate and the Tools page. Cupel stays at 20.13.2:
+what it does is the same, from a file more. Welfare stays at 20.13.0.
+
+# Build state — AiSSAY V20.14.0
+
+*V20.14.0, 31 December 2026.* Tally and Trial Plate in Claude's own app.
+
+**What was asked for.** The founder, 31 December 2026: "can you make a live
+connector for Tally and Trial like you do with "Add Cupel to Claude"? Or is
+it already connected and can read live? Make it user friendly and easy, yet
+affective and great."
+
+**What it is.** One file each to double-click, `Add Tally to Claude.mcpb`
+and `Add Trial Plate to Claude.mcpb`, and then a person asks in a chat.
+Tally: is that true, what did they get wrong this week, keep an eye on it.
+Trial Plate: is this gap real, is anything wrong with this prompt, do these
+two differ in one thing, check this folder. Each has four things to pick
+from Claude's own menu, so that nobody has to know what to type.
+
+**Live, and what that means.** Tally was live already inside ten coding
+programs, where it speaks up as a turn ends. Now it can be asked from
+outside as well, with nothing added to the agent: `tally_check` reads the
+newest job while it is still being written, and `tally_watch` waits for an
+agent to finish saying something and holds it against the record there and
+then. `test_tally_connect.py` watches one at work.
+
+**How.** `connect.json` names each tool once. `tools_connector.cjs` is the
+half Claude's app starts, on the Node the app brings: it finds a Python,
+runs the tool for each question, and where there is none says so in words,
+and looks again at the next question. `tally_connect.py` and
+`trial_connect.py` are the tools, over the same reader, judge and
+arithmetic. `tools_connect.py` is what they share: the protocol, what looks
+like a secret taken out of every answer, and the file itself. `tally --mcp`
+and `trial-plate --mcp` speak the protocol to any other program.
+
+**What it changes in what we say.** Tally sends nothing, and that is still
+so. But an assistant reads what it answers, and Claude is not on the
+person's computer. The read-me, the file's own page in Claude and
+`tools_connect.py` each say what goes there.
+
+**New arithmetic:** `eval_facts.enough`, how many questions would settle a
+gap, held to the tables' own numbers.
+
+**Not known yet.** Both have been started the way Claude's app starts them,
+and Anthropic's own checker takes both files. Nobody has pressed Install in
+the app itself yet. What the whole run and the build showed is in the
+release note.
+
+**Published:** Tally, Trial Plate and the Tools page. Cupel stays at 20.13.2
+and Welfare at 20.13.0: nothing in them is touched by it.
+
+# Build state — AiSSAY V20.13.2
+
+*V20.13.2, 31 December 2026.* Two faults of one feature, the other
+assistants on a computer, both found by the founder pressing the button.
+
+**The page said ChatGPT was not on his Mac, and it was (D250).** Its app had
+moved the Codex inside it, and Cupel knew one place. It looks in the newest
+place first, then the older ones, then in any folder beside them, and it no
+longer says of a program that it is not there, only that it was not found.
+Tried here with the real Codex put where the app has it: the version before
+finds nothing, and this one adds Cupel, Codex lists it, and it comes out
+again.
+
+**On a Mac the button could work and Cupel still not start (D251).** A Mac
+keeps other apps out of Downloads, Documents and the Desktop, where most
+people have Cupel, and to the Mac what an app starts is that app. The part
+they start is now in the person's own AiSSAY folder, 27 files, made at each
+start. `test_cupel_apps.py` stands in for the Mac's rule on any computer:
+the version before does not start under it, and this one does.
+
+**Not known yet.** Cupel in ChatGPT's app itself: the founder is about to
+try it. What the whole run and the build showed is in the release note.
+
+**Published:** Cupel. Welfare, Tally and Trial Plate stay at 20.13.0:
+nothing in them is touched by it.
+
+# Build state — AiSSAY V20.13.1
+
+*V20.13.1, 31 December 2026.* One thing, for Cupel. A person who took the
+new Cupel still had the older half of it inside Claude's app, because the
+file that adds it there is a whole copy and Claude keeps it (D249). The page
+says so when it sees that the older one wrote, in ten languages, and the
+read-me says to add it again. What the whole run and the build showed is in
+the release note.
+
+**Published:** Cupel. Welfare, Tally and Trial Plate stay at 20.13.0:
+nothing in them is touched by it.
+
 # Build state — AiSSAY V20.13.0
 
 *V20.13.0, 31 December 2026.* Cupel is a conversation, and ten more

@@ -9327,6 +9327,108 @@ named here exists.
   second file.
 - **Test:** `test_b6_assurance.py`.
 
+### D249 — a newer Cupel left the older half inside Claude
+
+- **Date:** 2026-12-31
+- **We believed:** a person who downloads the new Cupel, unzips it and starts
+  it has the new Cupel. The read-me of 20.13.0 asked everybody with an older
+  one to do that, because of D245.
+- **What was true:** the file that adds Cupel to Claude is a whole copy, and
+  Claude's app keeps it. So what Claude reads and writes the log with stayed
+  the older one. The fault of D245 was still in that half, and Claude could
+  not answer a note, which is what 20.13.0 is about. Neither the page nor the
+  read-me said so. D242 was put right by the new one alone: that fault was in
+  the half a person starts.
+- **How it surfaced:** by telling the founder how to replace the one on his
+  own Mac, an hour after 20.13.0 was published.
+- **What changed:** the read-me, *Read me first* and the Personal page say to
+  double-click the file again. The page says it by itself. An older one is
+  known by what it leaves: since 20.13.0 whatever comes by the connector says
+  which program it came by, so a thing written since this Cupel was first
+  started that does not say it was written by an older one. It is not said of
+  anything written before that, or before the page last handed the file to
+  Claude. Each record now says the version it was written with, so that a
+  later one can be told too.
+- **Class mechanism:** instance-only fix; class open. The AiSSAY plugin for
+  Claude Code carries a copy of its own as well, and nothing tells its owner
+  when that is an older one.
+- **Test:** `test_ring.py`; `test_cupel_connect.py`; `test_cupel_browser.py`.
+
+### D250 — "None of them is on this computer", with ChatGPT on it
+
+- **Date:** 2026-12-31
+- **We believed:** ChatGPT's app has its Codex at `Contents/Resources/codex`,
+  because that is where it was when we read about it. So where nothing is
+  there, the app is not on the computer, and the page may say so.
+- **What was true:** the app had moved it to `Contents/Resources/codex-cli`,
+  months before. The founder has the app. The page told him that none of the
+  ten programs was on his computer. He had been told, by us, to press the
+  button beside it.
+- **How it surfaced:** he pasted what the page said.
+- **What changed:** the newest place is looked in first, then the older ones,
+  then any folder beside them that has a program of that name. The page says
+  that it did not find one, where it said that there is none. It names
+  ChatGPT, since a person with the app and nothing else does not know that
+  Codex is theirs, and it says how to add Cupel there by hand. Where the
+  app's Codex is the only one, what the page gives a person to type is that
+  one, by its whole path: there was no `codex` to type.
+- **Class mechanism:** instance-only fix; class open. Nine more programs are
+  looked for by name in places we know of, and each can move. What the page
+  says of a program it does not find no longer depends on our being right.
+- **Test:** `test_cupel_apps.py`; `test_ring.py`; `test_cupel_browser.py`.
+
+### D251 — what a Mac does not let another app read
+
+- **Date:** 2026-12-31
+- **We believed:** a program that has been told to start Cupel's helper can
+  start it. It had been tried with ten programs on GitHub's Macs, thirty
+  times out of thirty.
+- **What was true:** a Mac keeps other apps out of Downloads, Documents and
+  the Desktop, and what an app starts is that app to the Mac. The helper
+  opened its files in Cupel's own folder, which is where a browser put it.
+  So the Mac asks whether ChatGPT may read all of Downloads, for the sake of
+  one small helper, or asks nothing and refuses, and the person is left with
+  a button that worked and an assistant that never arrives. GitHub's Macs
+  have Cupel in neither place, and that is why they had said nothing.
+- **How it surfaced:** by asking, before telling the founder to try it again,
+  what his Mac would do, since his copy is on the Desktop. Others have
+  written down both answers a Mac gives. We have not seen either ourselves.
+- **What changed:** on a Mac, each start of Cupel puts the 27 files the
+  helper needs into the person's own AiSSAY folder, which is not one of
+  those places, and the small file goes on to them there. Nothing in Cupel's
+  folder is opened by another app. Whether it is still there is asked, which
+  a Mac allows, with a limit on the wait.
+- **Class mechanism:** `test_cupel_apps.py` works out from the code which
+  modules the helper can come to, and holds the list to it. It runs the
+  helper with Cupel's folder shut the way a Mac shuts it, on every computer
+  the suite runs on, and under that rule the version before does not start.
+- **Test:** `test_cupel_apps.py`; `test_connector_e2e.py`; `test_cupel_start.py`.
+
+### D252 — the site counted 251, and the copy it sends a reader to had 248
+
+- **Date:** 2026-12-31
+- **We believed:** D185 was put right by giving the count with its date. The
+  welfare page said "251 recorded deviations as of 31 December 2026, each
+  naming its test, shipped with the code", and 251 is what this file held.
+- **What was true:** it held that in our own folder. The page is about the
+  Welfare repository, last released as 20.13.0, and the copy of this file in
+  it had 248. So had the one the Corrections page links to. Cupel's copy had
+  all 251. The three that were missing, D249 to D251, are faults in how Cupel
+  reaches another app, and that is how nobody thought of Welfare when they
+  were written.
+- **How it surfaced:** writing a page that takes a reader from twelve of these
+  entries to their place in the public copy, and looking at that copy first.
+- **What changed:** Welfare is released again with this file as it stands. The
+  count on the page is held to the public copy before every push.
+- **Class mechanism:** `website/mistakes_check.py` counts the entries in the
+  file the Welfare repository gives a stranger, and fails where the site says
+  another number. It needs the network, so it is part of the site's checks and
+  not of this suite. It knows this one number: any other figure on the site
+  about a repository is still held to our own folder: instance-only fix; class
+  open.
+- **Test:** `test_deviations.py` holds this entry's form;
+  `website/mistakes_check.py` holds the count.
+
 ### Cross-references
 
 Security findings live in `THREAT_MODEL.md` section 6. Two of them are

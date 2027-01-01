@@ -19,7 +19,8 @@ and questions to this server.
 
 WHAT IT KEEPS. Nothing. A file dropped on the page is held in a temporary
 folder while it is read, and the folder is removed before the answer is
-sent. It writes no log.
+sent. It writes no log. (The button that adds a tool to another app is the
+tools' own, and what that writes is in tools_apps.py.)
 
 Standard library only.
 """
@@ -63,7 +64,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 button[aria-pressed=true]{background:var(--ink);color:var(--ash)}button:disabled{opacity:.45;cursor:default}
 select{appearance:auto;padding:9px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
-.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:14px 0}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:20px 22px;margin:14px 0}.card>.row:last-child{margin-bottom:2px}
 .tag{font-weight:700;font-size:14px}.c-contradicted,.c-bad{color:var(--red)}.c-never_run{color:var(--red)}.c-stale,.c-look{color:var(--amber)}.c-unverifiable{color:var(--blue)}.c-witnessed,.c-good{color:var(--green)}
 .meta{color:var(--lead);font-size:14px}
 .tag+p{margin-top:6px}.fact+.fact{margin-top:8px}
@@ -103,7 +104,7 @@ function save(name,text){const a=el('a',{download:name,href:URL.createObjectURL(
 
 SHELL = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(title)s</title><link rel="icon" href="data:,"><style nonce="%(nonce)s">%(style)s</style>
-<div class="wrap"><header><span class="mk" aria-hidden="true"></span><b>%(title)s</b><span class="meta">%(version)s</span><span class="grow"></span><span class="meta">On this computer only. Nothing is sent.</span></header>
+<div class="wrap"><header><span class="mk" aria-hidden="true"></span><b>%(title)s</b><span class="meta">%(version)s</span><span class="grow"></span><span class="meta">On this computer only. Nothing is sent.</span>%(top)s</header>
 <div id="gone" class="card" role="status" hidden><b>%(title)s has stopped.</b> Its window was closed. Start it again to go on.</div>
 %(body)s
 <footer>%(foot)s</footer></div><script nonce="%(nonce)s">%(script)s</script></html>"""
@@ -137,9 +138,9 @@ class Desk:
     """One page and its server. `api` is {name: function of the question,
     returning something JSON can hold}."""
 
-    def __init__(self, title: str, version: str, body: str, script: str, api: dict, foot: str = "", style: str = ""):
+    def __init__(self, title: str, version: str, body: str, script: str, api: dict, foot: str = "", style: str = "", top: str = ""):
         self.key, self.last = secrets.token_urlsafe(24), time.monotonic()
-        self.title, self.version, self.body, self.foot = title, version, body, foot
+        self.title, self.version, self.body, self.foot, self.top = title, version, body, foot, top
         self.script, self.style, self.api = SCRIPT + script, STYLE + style, {"here": lambda q: {"ok": True}, **api}
         desk = self
 
@@ -169,7 +170,7 @@ class Desk:
                 if self.path.split("?")[0] != "/":
                     return self.answer(404, "text/plain", b"nothing here")
                 nonce = secrets.token_urlsafe(16)
-                page = SHELL % {"title": desk.title, "version": desk.version, "body": desk.body, "foot": desk.foot,
+                page = SHELL % {"title": desk.title, "version": desk.version, "body": desk.body, "foot": desk.foot, "top": desk.top,
                                 "style": desk.style, "script": desk.script, "nonce": nonce}
                 self.answer(200, "text/html; charset=utf-8", page.encode("utf-8"),
                             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "

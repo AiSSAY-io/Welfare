@@ -997,13 +997,16 @@ class WelfareStore(SecureStore):
 
     # The program an assistant writes through, by the name that program gives itself (20.13.0). Set by whoever opened the log for
     # one; every record written then says so. A log more than one assistant writes in can then say which of them wrote what.
-    through = ""
+    # And the version of the code it was written with: a program can keep a copy of its own, older than the Cupel beside it (20.13.1).
+    through, through_version = "", ""
 
     def put(self, record: dict, retain_years: int = 7) -> dict:
         """Seal, then anchor by policy (AISSAY_WELFARE_AUTO_ANCHOR). The
         anchor is guard duty: it never takes the sealed record down with it."""
         if self.through and isinstance(record, dict) and "through" not in record:
             record = {**record, "through": self.through}
+        if self.through_version and isinstance(record, dict) and "through_version" not in record:
+            record = {**record, "through_version": self.through_version}
         entry = super().put(record, retain_years=retain_years)
         maybe_auto_anchor_welfare(self, record)
         return entry
