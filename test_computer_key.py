@@ -174,6 +174,33 @@ class RealWindows:
 # ---------------------------------------------------------------------------
 count = [0]
 OWN = evidence_grade.stamp(evidence_grade.OPERATIONAL)
+# What lies beside a log and not in it: games, and what an assistant said with its moves (20.17.1)
+LINE = "a word said in a game"
+
+
+def a_game(i, at, line=LINE):
+    return {"id": f"tictactoe-{i}", "kind": "tictactoe", "state": "X........", "started": f"2027-01-01T0{i}:00:00+00:00", "at": at, "said": line, "lines": [{"at": at, "text": line, "as": "said"}]}
+
+
+def as_file(*games):
+    return json.dumps({"games": list(games)}, indent=1).encode("utf-8")
+
+
+PLAY = as_file(a_game(1, "2027-01-01T01:30:00+00:00"), a_game(2, "2027-01-01T02:30:00+00:00"))
+
+
+def in_clear(d, words=LINE):
+    """The files of a folder in which somebody's words can be read."""
+    return [p.relative_to(d).as_posix() for p in sorted(pathlib.Path(d).rglob("*")) if p.is_file() and words.encode("utf-8") in p.read_bytes()]
+
+
+def play(d):
+    """The games of a log, as a program sees them that was started a moment ago."""
+    K._seen.clear()
+    return [(g["id"], g["said"]) for g in json.loads(K.both_games(d))["games"]]
+
+
+GAMES = [("tictactoe-1", LINE), ("tictactoe-2", LINE)]
 
 
 def a_log(name="log", records=3):
@@ -183,6 +210,7 @@ def a_log(name="log", records=3):
         ws = W.WelfareStore(str(d), actor="a suite")
         for i in range(records):
             ws.put({**OWN, "run_id": f"w_{i}", "kind": "welfare_record", "at": "2027-01-01T00:00:00+00:00", "said": f"word number {i}"})
+    (d / K.GAMES).write_bytes(PLAY)
     return d, ws
 
 
@@ -240,7 +268,11 @@ for Kind in KINDS:
         if util.posix_modes():
             check(what + "  both are the owner's alone", {stat.S_IMODE((d / f).stat().st_mode) for f in (K.FILE, K.RECOVERY)}, {0o600})
         check(what + "  each says in plain words what it is", all("recovery key" in json.loads((d / f).read_text(encoding="utf-8"))["read_me"] for f in (K.FILE, K.RECOVERY)))
-        check(what + "  and nothing else in it was changed but what says who keeps the key", {f for f, h in before.items() if files(d).get(f) != h}, {"master.key", "chain.jsonl", "key_state.json"})
+        check(what + "  and nothing else in it was changed but what says who keeps the key", {f for f, h in before.items() if files(d).get(f) != h}, {"master.key", "chain.jsonl", "key_state.json", K.GAMES})
+        check(what + "the games beside it are locked with it: nothing that was said in one can be read in the folder", (in_clear(d), (d / K.GAMES).exists(), (d / K.LOCKED_GAMES).is_file()), ([], False, True))
+        check(what + "  and they are all there", play(d), GAMES)
+        if util.posix_modes():
+            check(what + "  in a file that is the owner's alone", stat.S_IMODE((d / K.LOCKED_GAMES).stat().st_mode), 0o600)
         ws2, said = reads(d)
         check(what + "another program opens the log without being told anything", (said, ws2.master == key, ws2.key_provider), (SAID, True, "computer"))
         with quiet:
@@ -270,12 +302,14 @@ for Kind in KINDS:
             said = raised(lambda: reads(theirs), K.NotHere)
             check(what + "a copy of the folder does not open on another computer", said.startswith("NotHere: This log is locked, and this computer does not have its key"))
             check(what + "  nothing in it was changed, and no key was made", (files(theirs, NOISE), (theirs / "master.key").exists()), (state, False))
+            check(what + "  nor do the games in it, and they are not taken for no games", raised(lambda: play(theirs), K.NotHere)[:8], "NotHere:")
             check(what + "  that somebody tried is written down", json.loads((theirs / "unlock_attempts.jsonl").read_text(encoding="utf-8").splitlines()[-1])["unlocked"], False)
             check(what + "the wrong recovery key does not open it", raised(lambda: K.recover(theirs, K.new_recovery()), ValueError), "ValueError: That is not the recovery key of this log. Nothing was changed")
             check(what + "  and nothing was changed", files(theirs, NOISE), state)
             check(what + "the right one does, and that computer keeps the key from then on", K.recover(theirs, code.lower().replace("-", " ")), {"kept_by": other.kept_by})
             ws3, said = reads(theirs)
             check(what + "  it opens there without it after that", (said, ws3.master == key, ws3.verify()["intact"], anywhere(theirs, key)), (SAID, True, True, []))
+            check(what + "  and so do the games", (play(theirs), in_clear(theirs)), (GAMES, []))
             check(what + "  the recovery key is the same one still", (shutil.copytree(theirs, tmp / f"{what[:-2]}-again") and True, K._with_code(K._read(theirs / K.RECOVERY, K.RECOVERY_KIND), code) == key), (True, True))
         check(what + "  and here it opens as before", reads(d)[1], SAID)
         for strange in ("linux", "win32" if mine.kept_by == "keychain" else "darwin"):
@@ -299,6 +333,7 @@ for Kind in KINDS:
         check(what + "the key goes back in the folder", K.unlock(ws2), {"kept_by": "folder"})
         check(what + "  it is the same key, in the same words", hashlib.sha256((d / "master.key").read_bytes()).hexdigest(), before["master.key"])
         check(what + "  the two files are gone", [f for f in (K.FILE, K.RECOVERY) if (d / f).exists()], [])
+        check(what + "  the games are the plain file they were, to the letter", ((d / K.GAMES).read_bytes() == PLAY, (d / K.LOCKED_GAMES).exists(), play(d)), (True, False, GAMES))
         if mine.kept_by == "keychain":
             check(what + "  and the Keychain has it no more", len(mine.inside()), inside - 1)
         check(what + "  it opens, and says so", (reads(d)[1], reads(d)[0].key_state()["provider"]["name"], [x["provider"]["name"] for x in reads(d)[0]._entries() if x.get("type") == "key_kept"]), (SAID, "disk", ["computer", "disk"]))
@@ -340,23 +375,25 @@ for Kind in (Mac, Win):
                 check(what + "  and it opens when it does", reads(d)[1], SAID)
 # a disk that does not keep what it was given: what is read back decides, and not what was written
 for Kind in (Mac, Win):
-    for name in (K.FILE, K.RECOVERY):
+    for name in (K.FILE, K.RECOVERY, K.LOCKED_GAMES):
         c = Kind(f"disk-{name}")
         with c.here():
             d, ws = a_log()
             was, real = files(d, NOISE), util.write_whole
 
             def wrong(path, data, private=True):
-                if pathlib.Path(path).name == name:
+                if pathlib.Path(path).name == name == K.LOCKED_GAMES:
+                    data = data[:-1] + bytes([data[-1] ^ 1])
+                elif pathlib.Path(path).name == name:
                     doc = json.loads(data)
                     raw = bytearray(base64.b64decode(doc["ciphertext"]))
                     raw[-1] ^= 1
                     data = json.dumps({**doc, "ciphertext": base64.b64encode(bytes(raw)).decode()})
                 return real(path, data, private)
             util.write_whole = wrong
-            said = raised(lambda: K.lock(ws, K.new_recovery()), ValueError)
+            said = raised(lambda: K.lock(ws, K.new_recovery()), (ValueError, OSError))
             util.write_whole = real
-            check(f"{Kind.__name__}: one bit of {name} is wrong on the disk: it is not trusted with the log, and the folder is as it was", (bool(said), files(d, NOISE), reads(d)[1], len(c.inside())), (True, was, SAID, 0))
+            check(f"{Kind.__name__}: one bit of {name} is wrong on the disk: it is not trusted with the log, and the folder is as it was", (bool(said), files(d, NOISE), reads(d)[1], len(c.inside()), play(d)), (True, was, SAID, 0, GAMES))
 # and the names it is bound to are part of what is locked
 c = Mac("bound")
 with c.here():
@@ -426,10 +463,12 @@ with c.here():
             key = ws.master
             stopped = stopping_at(k, STEPS, lambda: (K.unlock if start else lambda s: K.lock(s, K.new_recovery()))(ws))
             check(f"stopped at step {k} of {what}: the log opens", reads(d)[1], SAID)
+            check("  and every game is there, and nothing said in one can be read where the computer keeps the key", (play(d), in_clear(d) if K.kept_by(d) != "folder" else []), (GAMES, []))
             fresh = reads(d)[0]
             by = K.kept_by(d)
             check(f"  and can be given to the computer, or taken back, after that", (K.unlock(fresh) if by == "keychain" else K.lock(fresh, K.new_recovery()))["kept_by"] in ("folder", "keychain"))
             check("  and opens", (reads(d)[1], reads(d)[0].master == key, reads(d)[0].verify()["intact"]), (SAID, True, True))
+            check("  with its games, where its key is", (play(d), [f for f in (K.GAMES, K.LOCKED_GAMES) if (d / f).exists()]), (GAMES, [K.GAMES if K.kept_by(d) == "folder" else K.LOCKED_GAMES]))
             if not stopped:
                 break
             k += 1
@@ -454,12 +493,13 @@ for o, a in ((util, "write_whole"), (K, "_take_away"), (K, "key_of"), (K, "_say"
 '''
 with c.here():
     for way in ("there", "back"):
-        for k in range(1, 12):
+        for k in range(1, 20):
             d, ws = a_log()
             if way == "back":
                 K.lock(ws, K.new_recovery())
             r = subprocess.run([sys.executable, "-c", killed, str(pathlib.Path(K.__file__).parent), str(d), str(c.program), str(k), way], capture_output=True, text=True)
             check(f"killed at step {k} on the way {way}: the log opens", (r.returncode in (0, 9) or r.stderr[-300:], reads(d)[1]), (True, SAID))
+            check("  with every game, and nothing said in one to be read where the computer keeps the key", (play(d), in_clear(d) if K.kept_by(d) != "folder" else []), (GAMES, []))
             fresh = reads(d)[0]
             (K.unlock if K.kept_by(d) == "keychain" else lambda s: K.lock(s, K.new_recovery()))(fresh)
             check("  and goes on from there", (reads(d)[1], reads(d)[0].verify()["intact"]), (SAID, True))
@@ -503,6 +543,40 @@ with c.here():
     check("a key that an older version made beside a log that has one is not taken for the log's own", (again.master == right, K.kept_by(d0)), (True, "keychain"))
     K.unlock(again)
     check("  and the log's own is put back over it", (base64.urlsafe_b64decode((d0 / "master.key").read_bytes()) == right, K.kept_by(d0)), (True, "folder"))
+
+    # 20.17.0 gave the key to the computer and left the games lying in the clear. Whatever opens such a log next puts that right
+    d, ws = a_log()
+    K.lock(ws, K.new_recovery())
+    (d / K.LOCKED_GAMES).unlink()
+    (d / K.GAMES).write_bytes(PLAY)
+    check("a log that 20.17.0 locked has its games in the clear", (in_clear(d), play(d)), ([K.GAMES], GAMES))
+    check("  the next program that opens it locks them", (reads(d)[1], in_clear(d), play(d), (d / K.GAMES).exists()), (SAID, [], GAMES, False))
+    # and a 20.17.0 that is started on it again sees no games, and begins a plain file of its own
+    (d / K.GAMES).write_bytes(as_file(a_game(1, "2027-01-01T09:00:00+00:00", "later"), a_game(3, "2027-01-01T03:30:00+00:00")))
+    check("what an older Cupel wrote beside locked games is not lost for it, nor are they: of a game that is in both, the later", play(d), [("tictactoe-1", "later"), *GAMES[1:], ("tictactoe-3", LINE)])
+    check("  and it is locked with them", (reads(d)[1], in_clear(d), in_clear(d, "later"), len(play(d))), (SAID, [], [], 3))
+    asked = len(c.asked())
+    for _ in range(5):
+        K.both_games(d)
+    check("looking at the games again does not ask the computer again", len(c.asked()), asked)
+    K.keep_games(d, as_file(a_game(4, "2027-01-01T04:30:00+00:00")))
+    check("a move made now is written where the key is", (play(d), in_clear(d)), ([("tictactoe-4", LINE)], []))
+    b = bytearray((d / K.LOCKED_GAMES).read_bytes())
+    b[-1] ^= 1
+    (d / K.LOCKED_GAMES).write_bytes(bytes(b))
+    check("one bit of them is wrong: that is said, and never taken for no games", "do not open with the key" in raised(lambda: play(d), K.Kept))
+    check("  and the log itself opens all the same", reads(d)[1], SAID)
+    d, ws = a_log()
+    (d / K.GAMES).write_bytes(b"{ not as it was written: " + LINE.encode())
+    K.lock(ws, K.new_recovery())
+    check("games that cannot be read as games are locked as they are", (in_clear(d), LINE.encode() in K.both_games(d)), ([], True))
+    K.unlock(reads(d)[0])
+    check("  and come back as they were", (d / K.GAMES).read_bytes(), b"{ not as it was written: " + LINE.encode())
+    d, ws = a_log()
+    (d / K.GAMES).unlink()
+    K.lock(ws, K.new_recovery())
+    check("no games: none are made", ([f for f in (K.GAMES, K.LOCKED_GAMES) if (d / f).exists()], K.both_games(d)), ([], b""))
+
     with quiet:
         ev = SecureStore(str(tmp / "evidence"), actor="a suite")
     ev.put({**OWN, "run_id": "r1", "finding": "x"})
@@ -601,8 +675,8 @@ if K.on_mac():                                                 # a real one that
 
 shutil.rmtree(tmp, ignore_errors=True)
 on = ", with this Mac's own Keychain" if K.on_mac() else ", with Windows' own" if K.on_windows() else ""
-if n < 225:                                                    # a suite that stops early must not look like one that passed
+if n < 336:                                                    # a suite that stops early must not look like one that passed
     fails.append(f"only {n} checks ran")
-    print(f"  FAIL {fails[-1]}: this suite has at least 225")
+    print(f"  FAIL {fails[-1]}: this suite has at least 336")
 print("FAIL: %d" % len(fails) if fails else f"ALL COMPUTER-KEY TESTS PASS ({n} checks{on})")
 sys.exit(1 if fails else 0)

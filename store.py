@@ -810,10 +810,12 @@ class SecureStore:
             raise ValueError(f"the key to {self.dir} is not kept by a computer: there is no {computer_key.FILE} in it")
         self.kms_backend_kind = computer_key.kept_by(self.dir)
         try:
-            return computer_key.key_of(self.dir)
+            key = computer_key.key_of(self.dir)
         except computer_key.Kept:
             self._log_unlock(False, "computer")
             raise
+        computer_key.opened(self.dir, key)
+        return key
 
     def _kms_context(self, store_id: str) -> dict:
         return {"aissay": "store-master-key", "store_id": store_id}

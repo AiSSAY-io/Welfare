@@ -1,3 +1,44 @@
+# Build state — AiSSAY V20.17.1
+
+*V20.17.1, 2 January 2027.* One Cupel, whichever way a person's assistant
+reaches it, and the games are locked with the log.
+
+**What was asked for.** The founder was told that two older pieces in his
+Claude, the plugin and the connector set up by hand, could not read a log that
+20.17.0 had locked, and was offered that they be brought up to date. He put in
+the new Cupel and said: "Continue jobs".
+
+**The plugin** is made by a builder now (`make_plugin_release.py`), from the
+code, and has the version of the tree. Its copy of the code had been kept in
+step by hand and stood at 20.9.1. `test_plugin_release.py` builds it, starts it
+from the line its own file gives Claude, calls every tool it has, opens Cupel
+from it, locks the log, and goes on.
+
+**What trying the two of them brought up.** Four faults, of which three were
+in what people have:
+
+- In a folder that was locked, what was said in a game could still be read
+  (D257). The games are locked with the log now. A log that 20.17.0 locked is
+  put right by whatever opens it next.
+- What was said on a phone, or through the connector set up by hand, went to
+  a log that Cupel does not show (D258). Started as a server, it takes the one
+  that Cupel shows.
+- With the key held back, six tools gave no reason, and a run began as if no
+  earlier one had left anything (D259).
+- An assistant that picked a colour the page does not have heard "recorded",
+  and the person saw no word (D260). It is told now, and "light green" is
+  green.
+
+**How it is held.** `test_computer_key.py`, 336 checks with what is made up:
+every log in it has games beside it, and is stopped and killed at every step
+with them. `test_ring.py` puts a word of its own through every door that takes
+words and looks for each in every file of a locked folder.
+`test_connector_log.py` is new: the server as Claude starts it, and the page
+beside it.
+
+**Published:** Cupel and Welfare, and the plugin to its private repository.
+Nothing in Tally or Trial Plate is different, and they stay at 20.17.0.
+
 # Build state — AiSSAY V20.17.0
 
 *V20.17.0, 1 January 2027.* The computer can keep the key to a log. A person
@@ -59,6 +100,16 @@ Cupel's own folder is opened for it (`cupel_connector.cjs`).
 half is `RECORD_LAYER.md`, corrected.
 
 **Published:** all four products.
+
+**After it was out.** On aissay.io/new, somebody who had the newest was told
+so, and under that stood a large button to get it. The page had told the
+button to hide. A button has a display of its own there, which is stronger than
+the browser's word for hidden, so it stayed. `new_check.py` had asked whether
+the button was told to hide, and not whether it was on the screen. It was seen
+by looking at the page, twenty minutes after it went up, and put right in the
+four languages. The check looks at the screen now, and `site_check.py` holds
+every page that hides a part of itself to the one rule that makes it so. None
+of the four products has it (D256).
 
 # Build state — AiSSAY V20.16.0
 

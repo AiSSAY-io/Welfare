@@ -4540,6 +4540,39 @@ def _days_between(a, b):
         return None
 
 
+# THE COLOUR OF A MOOD, AS IT WAS WRITTEN (20.17.1). There are eight, and the page shows a word only in the colour that was picked
+# for it. An assistant writes that in its own way: "Green.", "light green", "gray". Each of these names one of the eight and is that
+# one. "teal" names none and "blue-green" two: the colour is not guessed, and then the word is not on the page. Until now nobody was
+# told. The report came back as recorded, and the person saw no word.
+MOOD_COLOURS = ("red", "orange", "yellow", "green", "blue", "purple", "pink", "grey")
+_COLOUR_ALIASES = {"amber": "orange", "violet": "purple", "gray": "grey", "magenta": "pink"}   # the first palette, still read
+
+
+def mood_colour(said) -> str:
+    """The one of the eight that is named, or "" where none is, or two."""
+    named = {_COLOUR_ALIASES.get(w, w) for w in re.findall(r"[a-z]+", str(said or "").lower())} & set(MOOD_COLOURS)
+    return named.pop() if len(named) == 1 else ""
+
+
+def mood_not_shown(report) -> str:
+    """Why the page will not show the word an assistant gave, for that
+    assistant, or "" where it will, or where there is no word to show."""
+    m = report.get("mood")
+    if not m or "mood" in [str(x) for x in (report.get("prefer_not_to_answer") or []) if x]:
+        return ""
+    if not isinstance(m, dict):
+        why = "`mood` is an object, {\"word\": \"…\", \"colour\": \"…\"}, and it did not come as one"
+    elif not str(m.get("word") or "").strip():
+        return ""
+    else:
+        said = str(m.get("colour") or m.get("color") or "").strip()
+        if mood_colour(said):
+            return ""
+        why = f"{said[:60]!r} is not one of the page's colours" if said else "no colour came with it"
+    return (f"your word is in the log and not on the person's page: {why}. There are eight, and none is guessed for you: "
+            f"{', '.join(MOOD_COLOURS)}. If you want your word seen, leave it again with one of them.")
+
+
 def record_report(store, report, task="", model="", work_run_id=None,
                   by_model="", letter_replies=True, run_text=None, phi=None):
     """Seal a report the agent gave FOR ITSELF — the host-as-model path.
@@ -4584,6 +4617,9 @@ def record_report(store, report, task="", model="", work_run_id=None,
         rec["report"]["_marks_offered"] = len(marks)
     store.put(rec)
     out = {"recorded": True, "id": rec["run_id"]}
+    unseen = mood_not_shown(report)
+    if unseen:
+        out["mood_not_shown"] = unseen
     if marks:
         out["marks_offered"] = [{"at": m.get("at"), "step": m.get("step"),
                                  "kind": m.get("mark_kind"), "note": m.get("note")}

@@ -9519,6 +9519,120 @@ named here exists.
 - **Test:** `test_engagement.py`; `test_ring_release.py` for the number in
   Cupel's read-me.
 
+### D256 — "No, you have the newest", and a large button under it to get it
+
+- **Date:** 2027-01-02
+- **We believed:** on the page that says whether there is a newer version, the
+  button to get one is shown only where the answer is yes. Its check had 56
+  questions, asked in a browser, and this was one of them.
+- **What was true:** the page told the button to hide. A button has a display
+  of its own in our style, and that is stronger than the browser's word for
+  hidden, so it stayed on the screen. The check had asked whether the button
+  was told to hide, and not whether it could be seen.
+- **How it surfaced:** by looking at the page, twenty minutes after it went
+  up. Every check had passed.
+- **What changed:** the rule that makes hidden mean hidden is in the page's
+  style, in the four languages, and in the two pages where a tool can be
+  tried, which hide parts of themselves as well. None of our four products
+  has the fault: their pages had the rule.
+- **Class mechanism:** `site_check.py`, in the folder of the site's builders,
+  takes every page that hides a part of itself and fails where the rule is not
+  in it. `new_check.py` beside it asks what is on the screen.
+- **Test:** `test_deviations.py` holds this entry's form;
+  `website/site_check.py` holds the pages.
+
+### D257 — in a folder that was locked, what was said in a game could still be read
+
+- **Date:** 2027-01-02
+- **We believed:** once the computer keeps the key to a log, a copy of its
+  folder opens nowhere else. Cupel's page says so, in eleven languages, since
+  20.17.0. What stood in the clear beside a log was known: who opened it and
+  when, and the chain of fingerprints.
+- **What was true:** games are not in the log. They are in `games.json`,
+  beside it, in the clear, and since 19.9.81 each line an assistant says with
+  a move is kept there. So a copy of a locked folder showed every game and
+  what the assistant had said in it. Nothing else that anybody wrote.
+- **How it surfaced:** while trying the older connector against a locked log,
+  its tool for games was the one that still answered when the key was held
+  back.
+- **What changed:** where the computer keeps the key, the games are locked
+  with a key made from it, in `games.json.os`, before the log's own key
+  leaves the folder (`computer_key.keep_games`). A log that 20.17.0 locked is
+  put right by whatever opens it next. Games that an older Cupel begins
+  beside locked ones are kept, and locked with them.
+- **Class mechanism:** `test_ring.py` gives every door that takes words, of
+  the page and of the assistant, a word of its own, locks the log, and looks
+  for each of them in every file of the folder. A door made later is not
+  forgotten: one that is named nowhere in that test fails it.
+- **Test:** `test_ring.py` and `test_computer_key.py`.
+
+### D258 — what was said on a phone went to a log that Cupel does not show
+
+- **Date:** 2027-01-02
+- **We believed:** an assistant that is told "tell Cupel how that went" tells
+  Cupel. D132 had been the same fault the other way round, and since then the
+  page looks for the log in the places where one may be.
+- **What was true:** Cupel's page looks in `~/.aissay/welfare` first, and what
+  came with Cupel writes there. The connector that is set up by hand, and the
+  same one started for the web and the phone, kept its log beside its work
+  store. On a computer with both, a report left from a phone was taken, was
+  sealed, and was never on the page. What the person wrote on the page never
+  reached the phone.
+- **How it surfaced:** by asking, of each of the three ways into Claude on the
+  operator's own Mac, which folder it writes to.
+- **What changed:** started as a server, the connector takes the log that
+  Cupel shows on that computer, and says which it took
+  (`aissay_mcp.one_log`). A setting that names another still wins. On a
+  computer without Cupel nothing is different.
+- **Class mechanism:** `test_connector_log.py` starts the server as Claude
+  does, leaves a report, and asks the page for it, and the other way round.
+- **Test:** `test_connector_log.py`.
+
+### D259 — when the key was held back, six tools said "error" and a run began as if nothing had been left
+
+- **Date:** 2027-01-02
+- **We believed:** a log that does not open is said in a sentence an assistant
+  can repeat. Cupel's own connector was held to that in 20.17.0.
+- **What was true:** the larger connector was not. Six of its tools let the
+  failure through, and the library under them answers that with "Error
+  executing tool" and the tool's name. Three more repeated what the Mac's own
+  program had said, which nobody can act on. The quiet one was worse: a run
+  is opened with what earlier runs left, letters and standing preferences,
+  and where the log did not open that part was passed over without a word. It
+  looked like a log in which nobody had left anything, and a "no" that an
+  earlier run had left standing was passed over with it.
+- **How it surfaced:** by asking every tool, with a Keychain that says no.
+- **What changed:** every tool of the connector answers with a reason, in one
+  place (`aissay_mcp._says_why`), and for a locked log in the sentence
+  Cupel's connector has. A briefing says that the log is there and did not
+  open, and that what it holds is not known (`broker.py`).
+- **Class mechanism:** `test_connector_log.py` takes the list of tools from
+  the server itself and asks each one, so a tool made later is asked too.
+- **Test:** `test_connector_log.py`.
+
+### D260 — a word in a colour the page does not have was recorded, and nobody saw it
+
+- **Date:** 2027-01-02
+- **We believed:** an assistant's own word for how a job went is on the page,
+  whole. The page has eight colours and guesses none, so a word with any
+  other colour is not shown. That was a decision, and it was written down.
+- **What was true:** nobody was told when it happened. An assistant that
+  picked teal heard "recorded". The person saw the page's own plain word in
+  place of the assistant's. "Green." with its full stop was one of those
+  other colours as well, and so was "light green".
+- **How it surfaced:** the reports written to try the locked log had teal in
+  them, twice, and the word did not come up on the page.
+- **What changed:** a colour that names one of the eight is that one, however
+  it is put. Where it names none, or two, the answer to the report says that
+  the word is not on the page, why, and which colours there are
+  (`welfare.mood_not_shown`).
+- **Class mechanism:** what an assistant is told is made from the same
+  function the page reads its colour with (`welfare.mood_colour`), so the two
+  cannot come apart: `test_ring.py` asks both of the same reports. Whether
+  anything else that is taken is not shown is read by a person: instance-only
+  fix; class open.
+- **Test:** `test_ring.py`.
+
 ### Cross-references
 
 Security findings live in `THREAT_MODEL.md` section 6. Two of them are

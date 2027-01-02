@@ -1,4 +1,4 @@
-# AiSSAY Welfare Layer — 20.17.0
+# AiSSAY Welfare Layer — 20.17.1
 
 A welfare floor for AI agents, as code you can run.
 
@@ -334,6 +334,7 @@ absence is a statement rather than a gap:
 
 - `test_audit_kit.py` — builds a run record with the reconciler's Tracer
 - `test_broker.py` — the broker itself, which the product does not carry
+- `test_connector_log.py` — starts the larger connector (aissay_mcp), which ships in the full archive and in the plugin for Claude, and asks Cupel's page what it shows
 - `test_corpus_run.py` — the corpus harness drives the reconciler over recorded runs
 - `test_cupel_apps.py` — Cupel put into another assistant on the same computer (cupel_apps.py), from Cupel's own page: it ships in the Cupel archive and the full one (20.13.0)
 - `test_cupel_browser.py` — Cupel in a real browser, hosted and on one machine: the hosted server is the MCP connector, the OAuth server and the evidence store per person; cupel_web.py travels with the full archive

@@ -16,6 +16,10 @@ WHAT IS IN THE FOLDER AFTERWARDS, in place of `master.key`:
                           Windows the whole of it was locked by Windows, and only the same account on the same computer opens it.
     master.key.recovery   the same key, locked with a recovery key that only the person has.
 
+And in place of `games.json`, where there are games: `games.json.os`, locked
+with a key made from the log's own (20.17.1). Nothing else beside a log holds
+a word that anybody wrote.
+
 THE RECOVERY KEY IS NOT OPTIONAL. A Mac whose password is reset may start a
 new Keychain. A computer is lost, or replaced. Then the folder alone opens
 nothing, which is what was asked for, and the person's own log is gone unless
@@ -448,11 +452,14 @@ def lock(store, code: str) -> dict:
                 # what is on the disk now, and not what was meant to be
                 if _with_code(_read(d / RECOVERY, RECOVERY_KIND), code) != key or key_of(d) != key:
                     raise ValueError("what was locked did not open again as the same key, so nothing was changed")
+                if games_there(d):
+                    _lock_games(d, both_games(d), key)       # before the key goes, and the plain file after it: a stop in between leaves both, and both are read
                 _take_away(d / CLEAR)
             except BaseException:
-                for name in (FILE, RECOVERY):
+                for name in (FILE, RECOVERY, *([LOCKED_GAMES] if (d / GAMES).is_file() else [])):      # the plain file has every game while the key is in the folder
                     _take_away(d / name, quietly=True)
                 raise
+            opened(d, key)
             _say(store, here.kept_by)
     except BaseException:
         if (d / CLEAR).is_file():
@@ -478,6 +485,7 @@ def unlock(store) -> dict:
             raise ValueError("the key could not be written to the folder. Nothing was changed")
         for name in (FILE, RECOVERY):
             _take_away(d / name)
+        settle(d)
         _say(store, "folder")
     keeper().forget(doc)
     return {"kept_by": "folder"}
@@ -509,6 +517,7 @@ def recover(folder, code: str, opened=None) -> dict:
         else:
             util.write_whole(d / CLEAR, base64.urlsafe_b64encode(key))
             util.protect_file(d / CLEAR)
+            settle(d)
         by = kept_by(d)
         _say(store, by)
     return {"kept_by": by}
@@ -528,6 +537,127 @@ def _take_away(p: pathlib.Path, quietly=False) -> None:
                     return
                 raise
             time.sleep(0.2)
+
+
+# --------------------------------------------------------------------------
+# the one other file with words in it
+# --------------------------------------------------------------------------
+
+# GAMES LIE BESIDE THE LOG, NOT IN IT (games.py), and what an assistant says with a move is there in the clear. So a folder whose
+# key had been given to the computer, of which Cupel's page says that a copy opens nowhere else, still showed that much (20.17.0).
+# Where the computer keeps the key, they are locked with a key made from it, in a file of their own name: a Cupel from before
+# 20.17.1 that is started on such a log finds no games and begins a plain file, and neither of the two is lost for it.
+GAMES, LOCKED_GAMES = "games.json", "games.json.os"
+_MARK = b"AiSSAY, locked with the key to the log beside this. 1\n"
+_seen: dict = {}                                # a folder -> (its master.key.os as it was, the key to its games). Asking the Mac is a program started each time
+
+
+def _from_master(master: bytes) -> bytes:
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    return HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"aissay: the games beside a log, 1").derive(master)
+
+
+def _as_it_is(d: pathlib.Path):
+    s = (d / FILE).stat()
+    return s.st_mtime_ns, s.st_size, s.st_ino
+
+
+def _key_to_games(d: pathlib.Path) -> bytes:
+    if kept_by(d) == "folder":
+        return _from_master(base64.urlsafe_b64decode((d / CLEAR).read_bytes()))
+    at = str(d.resolve())
+    if at not in _seen or _seen[at][0] != _as_it_is(d):
+        _seen[at] = (_as_it_is(d), _from_master(key_of(d)))
+    return _seen[at][1]
+
+
+def _lock_games(d: pathlib.Path, data: bytes, master: bytes = None) -> None:
+    """Write them locked, and hold what is on the disk to what was meant to
+    be: the plain file is taken away after this."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    nonce, box = os.urandom(12), AESGCM(_from_master(master) if master else _key_to_games(d))
+    util.write_whole(d / LOCKED_GAMES, _MARK + nonce + box.encrypt(nonce, data, _MARK))
+    util.protect_file(d / LOCKED_GAMES, quiet=True)
+    if _open_games(d, box) != data:
+        raise OSError(f"{LOCKED_GAMES} is not on the disk as it was written")
+
+
+def _open_games(d: pathlib.Path, box):
+    from cryptography.exceptions import InvalidTag
+    b = (d / LOCKED_GAMES).read_bytes()
+    try:
+        return box.decrypt(b[len(_MARK):][:12], b[len(_MARK) + 12:], _MARK)
+    except (InvalidTag, ValueError):
+        return None
+
+
+def games_there(folder) -> list:
+    """What each of the two files holds, the locked one first. Raises `Kept`
+    where the locked one does not open: it is never taken for an empty one,
+    which the next move would have written over."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    d, out = pathlib.Path(folder), []
+    if (d / LOCKED_GAMES).is_file():
+        out.append(_open_games(d, AESGCM(_key_to_games(d))))
+        if out[0] is None:
+            raise NotHere(f"The games in {LOCKED_GAMES} do not open with the key to the log beside them")
+    if (d / GAMES).is_file():
+        out.append(util.read_private(d / GAMES))
+    return out
+
+
+def both_games(folder) -> bytes:
+    """The games, as the one file they are. Where there are two, a move was
+    stopped in the middle or an older Cupel was started on a log that is
+    locked: every game of both, and of one that is in both, the later. A
+    file that is not as it was written has no games in it, as ever."""
+    there = games_there(folder)
+    if len(there) < 2:
+        return there[0] if there else b""
+    by, read = {}, 0
+    for data in there:
+        try:
+            games = [(g["id"], str(g.get("at") or ""), g) for g in json.loads(data.decode("utf-8"))["games"]]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        read += 1
+        for i, at, g in games:
+            if i not in by or at > str(by[i].get("at") or ""):
+                by[i] = g
+    return json.dumps({"games": sorted(by.values(), key=lambda g: str(g.get("started") or ""))}, indent=1).encode("utf-8") if read else there[0]
+
+
+def keep_games(folder, data: bytes) -> None:
+    """Write them: locked where the computer keeps the key to the log, and
+    as they always were where it does not. The other of the two goes."""
+    d = pathlib.Path(folder)
+    if kept_by(d) in KEEPERS:
+        _lock_games(d, data)
+        _take_away(d / GAMES, quietly=True)
+    else:
+        util.write_private(d / GAMES, data)
+        _take_away(d / LOCKED_GAMES, quietly=True)
+
+
+def settle(folder) -> None:
+    """Put the games where the key is, when they are not. What cannot be put
+    right now is left as it is, readable, for the next time."""
+    d = pathlib.Path(folder)
+    if (d / (GAMES if kept_by(d) in KEEPERS else LOCKED_GAMES)).is_file():
+        try:
+            keep_games(d, both_games(d))
+        except (ValueError, OSError):
+            pass
+
+
+def opened(folder, master: bytes) -> None:
+    """A log whose key the computer keeps was opened, with this key
+    (store.py). So its games open too, without asking again; and if they
+    still lie there in the clear, from 20.17.0, they are locked now."""
+    d = pathlib.Path(folder)
+    _seen[str(d.resolve())] = (_as_it_is(d), _from_master(master))
+    settle(d)
 
 
 # --------------------------------------------------------------------------
