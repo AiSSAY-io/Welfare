@@ -167,6 +167,11 @@ def split_master_key(store_dir, shares=5, threshold=3, out_dir=None,
     act, after the holders confirm they can restore.
     """
     key = _key_path(store_dir)
+    if not key.exists() and (pathlib.Path(store_dir) / "master.key.os").exists():
+        raise FileNotFoundError(
+            f"the key to {store_dir} is kept by this computer, and there is no "
+            f"file of it to split. Put it back in the folder first: "
+            f"python3 computer_key.py {store_dir} --unlock")
     if not key.exists():
         raise FileNotFoundError(
             f"no master.key or master.key.wrapped at {store_dir}. There is "
@@ -292,11 +297,13 @@ def custody_statement(store_dir) -> dict:
     shares_dir = pathlib.Path(store_dir) / "shares"
     n = len(list(shares_dir.glob("share*.json"))) if shares_dir.exists() else 0
     key_present = _key_path(store_dir).exists()
+    by_computer = not key_present and (pathlib.Path(store_dir) / "master.key.os").exists()
     co_located = n > 0        # shares under <store>/shares/ share every backup,
                               # archive and stolen laptop with the store itself
     return {
         "shares_co_located_with_store": co_located,
         "master_key_on_disk": key_present,
+        "master_key_kept_by_the_computer": by_computer,
         "shares_generated": n,
         "protects": "the key at rest — backups, archives, a lost laptop, an "
                     "operator who leaves, and any single holder acting alone",
@@ -315,8 +322,14 @@ def custody_statement(store_dir) -> dict:
             if co_located else
             "Split custody is configured; the key is still present on disk."
             if key_present and n else
+            "Split custody is configured, and the computer the key was given "
+            "to still keeps it."
+            if by_computer and n else
             "Split custody is configured and the key is not on disk."
             if n else
+            "No split custody: the computer this store is on keeps its key, "
+            "for one account (computer_key.py)."
+            if by_computer else
             "No split custody: a single master.key on disk opens this store."),
     }
 

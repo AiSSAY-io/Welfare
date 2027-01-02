@@ -35,11 +35,17 @@ that is the operator alone, and the agent is told so in those words. After
 `cli.py welfare-custody split`, it is K of N named holders acting together —
 and still the operator alone while the original key remains on disk, which
 the statement also says. The welfare key is never the evidence store's key.
+An operator can give the key to their own computer: to a Mac's Keychain, or
+to Windows, for their account. The statement says that as well. A copy of the
+log's folder then opens nowhere else, but for a recovery key that the
+operator holds.
 
 *Mechanism:* `welfare.WelfareStore` opens its own directory under its own
 key; `welfare.custody_statement` reads the key file and the latest sealed
 custody declaration and states who can open the log; the statement travels
 in every briefing and in the debrief prompt (`welfare.terms_block`).
+`computer_key.lock` moves the key, and leaves it where it was unless both the
+computer and the recovery key have opened it again.
 
 ## 3. What leaves the log, and to whom
 

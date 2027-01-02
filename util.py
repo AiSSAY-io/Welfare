@@ -239,6 +239,18 @@ def in_own_profile(path) -> bool:
         return False
 
 
+# Every name the key to a store can have in its folder: as it is, and locked by the computer, by a passphrase or by a key manager.
+KEY_FILES = ("master.key", "master.key.os", "master.key.wrapped", "master.key.kms")
+
+
+def has_key(folder) -> bool:
+    """Whether a folder is a store, by its key: the one file every store has,
+    under one of four names. Until 20.17.0 each caller looked for the first of
+    them, and a store whose key was kept another way was not seen."""
+    import pathlib as _p
+    return any((_p.Path(folder) / n).is_file() for n in KEY_FILES)
+
+
 def protect_file(path, quiet=False):
     """Restrict a key file to its owner, and say so when that is not possible.
 

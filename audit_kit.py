@@ -152,10 +152,15 @@ def check_isolation(ev_dir: pathlib.Path, wd: pathlib.Path, tree: pathlib.Path):
                                  "detail": "different master keys" if not same
                                  else "THE SAME KEY opens both stores"}
     else:
-        res["isolation_keys"] = {
-            "ok": True,
-            "detail": "one or both stores use an external key provider; key "
-                      "bytes not compared"}
+        # the fingerprint each store declares of its own key, which says the same of a key that is kept somewhere else (20.17.0)
+        def declared(d):
+            try:
+                return json.loads((d / "key_state.json").read_text(encoding="utf-8")).get("current_key_id")
+            except (OSError, ValueError, AttributeError):
+                return None
+        a, b = declared(ev_dir), declared(wd)
+        res["isolation_keys"] = {"ok": a != b, "detail": "different master keys, by the fingerprint each store declares" if a != b else "THE SAME KEY opens both stores"} \
+            if a and b else {"ok": True, "detail": "one or both stores use an external key provider; key bytes not compared"}
     try:
         import welfare_package as WP
         reach = {r: ("welfare" in WP.closure(roots={r}))

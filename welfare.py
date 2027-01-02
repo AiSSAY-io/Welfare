@@ -1864,6 +1864,9 @@ def custody_statement(store) -> dict:
     d = pathlib.Path(str(getattr(store, "dir", "welfare_records")))
     key_on_disk = (d / "master.key").exists() or \
         (d / "master.key.wrapped").exists()
+    # or the computer keeps it, which the operator asked it to (20.17.0)
+    import computer_key
+    by_computer = computer_key.kept_by(d) in computer_key.KEEPERS
     latest = None
     for meta in store.list():
         if meta.get("deleted") or not str(
@@ -1879,6 +1882,10 @@ def custody_statement(store) -> dict:
     if latest is None:
         who = ("the operator alone: one key on disk opens this log"
                if key_on_disk else
+               "the operator alone: the key is kept by the operator's own "
+               "computer, for their account on it, and not in the log's "
+               "folder. A recovery key that the operator holds opens it too"
+               if by_computer else
                "unknown: no key on disk and no custody record; this log may "
                "use an external key provider")
     else:
@@ -1887,10 +1894,15 @@ def custody_statement(store) -> dict:
                + (" — and ALSO the operator alone, because the original key "
                   "is still on disk; custody is declared, not yet achieved"
                   if key_on_disk else
+                  " — and ALSO the operator alone, because their computer "
+                  "still keeps the original key; custody is declared, not "
+                  "yet achieved"
+                  if by_computer else
                   "; the original key is no longer on disk"))
     return {
         "who_can_open_this_log": who,
         "key_on_disk": key_on_disk,
+        "key_kept_by_the_computer": by_computer,
         "custody_split": latest is not None,
         "holders": list(latest["holders"]) if latest else [],
         "threshold": latest["threshold"] if latest else None,
@@ -1904,7 +1916,7 @@ def custody_statement(store) -> dict:
         "access": "every read of a record in this log is access-logged in "
                   "the log itself, with the reason given",
         "independence": ("cryptographic: no single holder can open this log"
-                         if latest and not key_on_disk else
+                         if latest and not key_on_disk and not by_computer else
                          "institutional: the operator's organisation holds "
                          "the only key. Code keeps this log apart from the "
                          "work record: it names work records only by one-way "
@@ -5034,7 +5046,11 @@ def _store_arg():
         raise SystemExit(f"no welfare log at {path}; a read-only command creates "
                          f"nothing. Make one deliberately: welfare.py --init "
                          f"--store {path}")
-    return WelfareStore(path, create=(None if not read_only else False))
+    import computer_key
+    try:
+        return WelfareStore(path, create=(None if not read_only else False))
+    except computer_key.Kept as e:                           # the log is there and its key is with a computer that does not give it: one sentence, with what opens it
+        raise SystemExit(str(e))
 
 
 def _after(flag):
@@ -5048,7 +5064,8 @@ def _main():
         if pathlib.Path(path).exists():
             print(f"{path} already exists"); return 1
         WelfareStore(path)
-        print(f"welfare log created at {path}; its master key is beside it — back it up")
+        print(f"welfare log created at {path}; its master key is beside it — back it up, or have this computer keep it: "
+              f"python3 computer_key.py {path} --lock")
         return 0
     if "--charter" in sys.argv:
         print(CHARTER)

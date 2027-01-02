@@ -1,4 +1,4 @@
-# AiSSAY Welfare Layer — 20.15.0
+# AiSSAY Welfare Layer — 20.17.0
 
 A welfare floor for AI agents, as code you can run.
 
@@ -85,6 +85,25 @@ person find it. If you think it is wrong, [say why](https://github.com/AiSSAY-io
 that helps more.
 
 ## What is new
+
+January 2027, in version 20.17.
+
+- **Your computer can keep the key to the log.** The key is a file in the
+  log's own folder, so whoever gets a copy of the folder can read it. One
+  command gives the key to the Mac's Keychain, or has Windows lock it to
+  your account, and a copy then opens nowhere else:
+
+      python3 computer_key.py welfare_records --lock
+
+  It shows you a recovery key first and asks for the end of it. Keep that
+  somewhere else: on a new computer, or after your password was reset, it is
+  the only way in. `--unlock` puts the key back in the folder. On Linux
+  there is no such keeper on every machine, and it says so. There, a
+  passphrase does it (`python3 store.py --wrap-key --store welfare_records`),
+  or your own key manager.
+- **Is there a newer one?** is at the foot of its page. It opens
+  [a page that says so](https://aissay.io/new.html), and how to change to it.
+  The layer itself asks nobody.
 
 December 2026, in version 20.13. **If you keep a log with an older version,
 please take this one.**
@@ -221,6 +240,7 @@ is not published.
 | `chain.py` | the hash chain, and nothing else. |
 | `channel_terms.py` | the firewall's promises, and the ones the agent cannot |
 | `cli.py` | operate the evidence store. |
+| `computer_key.py` | the key to a log, kept by the computer and not in the folder (20.17.0). |
 | `contest.py` | a finding, a disposition or a record can be contested, and an |
 | `continuity.py` | welfare v2: what a stateless mind can inherit. |
 | `correction.py` | sealing the fact that an earlier record was wrong. |
@@ -282,6 +302,7 @@ Operator commands, from this folder (every one runs as written):
     python3 welfare.py --export-letters OUT.json --store welfare_records
     python3 welfare.py --import-letters IN.json --trust <their attest.pub> --from "Their name" --store welfare_records
     python3 welfare.py --access-review --by "Name" --store welfare_records
+    python3 computer_key.py welfare_records                      # who keeps the key: the folder, this computer, a passphrase
     python3 custody.py split --store welfare_records --shares 3 --threshold 2 --holders "A,B,C" --out /secure/shares --seal
     python3 audit_kit.py --auditor "Name" --keys DIR --store <evidence> --welfare welfare_records
     python3 publish_welfare.py --out ./bundle --store welfare_records

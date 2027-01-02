@@ -17,6 +17,11 @@ name at 127.0.0.1 names itself). And the page may load nothing from
 anywhere: its Content-Security-Policy allows its own script, its own style,
 and questions to this server.
 
+WHETHER THERE IS A NEWER ONE (20.17.0). No tool asks by itself. At the foot
+of its page is the version, and a link the person can press: it opens
+aissay.io/new, and the version goes with it after the #, which is the part of
+an address that a browser sends to nobody.
+
 WHAT IT KEEPS. Nothing. A file dropped on the page is held in a temporary
 folder while it is read, and the folder is removed before the answer is
 sent. It writes no log. (The button that adds a tool to another app is the
@@ -31,6 +36,7 @@ import http.server
 import json
 import os
 import pathlib
+import re
 import secrets
 import shutil
 import sys
@@ -80,7 +86,7 @@ textarea{width:100%;min-height:150px;font:14px/1.5 var(--mono);background:var(--
 mark{background:none;color:var(--red);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 ins{text-decoration:none;color:var(--green);font-weight:700}
 .note{border-left:3px solid var(--rule);padding:2px 0 2px 14px;color:var(--lead);margin:16px 0;max-width:66ch;font-size:15px}
-footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);color:var(--lead);font-size:14px}footer a{color:inherit}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);color:var(--lead);font-size:14px}footer a{color:inherit}footer .newer{margin-top:10px}
 [hidden]{display:none!important}
 @media (max-width:560px){.wrap{padding:0 16px 60px}.card{padding:16px}}
 """
@@ -107,7 +113,19 @@ SHELL = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="view
 <div class="wrap"><header><span class="mk" aria-hidden="true"></span><b>%(title)s</b><span class="meta">%(version)s</span><span class="grow"></span><span class="meta">On this computer only. Nothing is sent.</span>%(top)s</header>
 <div id="gone" class="card" role="status" hidden><b>%(title)s has stopped.</b> Its window was closed. Start it again to go on.</div>
 %(body)s
-<footer>%(foot)s</footer></div><script nonce="%(nonce)s">%(script)s</script></html>"""
+<footer>%(foot)s%(newer)s</footer></div><script nonce="%(nonce)s">%(script)s</script></html>"""
+
+
+NEWEST = "https://aissay.io/new.html"
+
+
+def newer(title: str, version: str) -> str:
+    """The last line of a tool's page: which version this is, and where to see
+    whether there is a newer one. Nothing where the version is not known."""
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version or ""):
+        return ""
+    return (f'<p class="newer">This is {title} {version}. <a href="{NEWEST}#{title.lower().replace(" ", "-")}={version}" '
+            f'target="_blank" rel="noopener noreferrer">Is there a newer one?</a></p>')
 
 
 class Asked(ValueError):
@@ -170,8 +188,8 @@ class Desk:
                 if self.path.split("?")[0] != "/":
                     return self.answer(404, "text/plain", b"nothing here")
                 nonce = secrets.token_urlsafe(16)
-                page = SHELL % {"title": desk.title, "version": desk.version, "body": desk.body, "foot": desk.foot, "top": desk.top,
-                                "style": desk.style, "script": desk.script, "nonce": nonce}
+                page = SHELL % {"title": desk.title, "version": desk.version, "body": desk.body, "foot": desk.foot, "newer": newer(desk.title, desk.version),
+                                "top": desk.top, "style": desk.style, "script": desk.script, "nonce": nonce}
                 self.answer(200, "text/html; charset=utf-8", page.encode("utf-8"),
                             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; "
                             f"connect-src 'self'; img-src data:")

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aissay-welfare"
-version = "20.15.0"
+version = "20.17.0"
 description = "A welfare floor for AI agents, as code: what an agent is told before a job, what it can say after, and a person who answers."
 readme = "README.md"
 requires-python = ">=3.9"

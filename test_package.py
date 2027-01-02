@@ -45,7 +45,12 @@ closure = wp.closure()
 # to attest.py so that it no longer reaches countersign, calibration and
 # the capture pipeline. One more file, no new dependency, and the budget
 # moves by exactly one again. See build 11 of the 18 October review.
-check("the welfare layer is a small package", len(closure) <= 17)
+# Eighteen since V20.17.0: `computer_key.py`, by which the computer keeps the
+# key to a log and the folder does not. The store asks it who keeps a key
+# before it opens anything, so the layer cannot be without it. It imports
+# util (already here) and the cryptography library, and it starts one
+# program, which is the Mac's own. One more file, no new dependency.
+check("the welfare layer is a small package", (len(closure) <= 18, "computer_key" in closure), (True, True))
 import ast as _ast
 _anchor_imports = set()
 for _n in _ast.walk(_ast.parse(pathlib.Path(wp.__file__).with_name("anchor.py").read_text(encoding="utf-8"))):

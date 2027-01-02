@@ -1,5 +1,5 @@
 {
-  "version": "20.15.0",
+  "version": "20.17.0",
   "modules": [
     "anchor",
     "attest",
@@ -7,6 +7,7 @@
     "chain",
     "channel_terms",
     "cli",
+    "computer_key",
     "contest",
     "continuity",
     "correction",
@@ -42,6 +43,7 @@
     "test_answer.py",
     "test_askless.py",
     "test_channel_terms.py",
+    "test_computer_key.py",
     "test_continuity.py",
     "test_decline.py",
     "test_desk.py",

@@ -34,10 +34,11 @@ What this gives you, and why each one exists:
 Honest scope: this is a single-node, file-backed store. It is not multi-tenant,
 not SOC 2, not penetration tested, and no one outside this project has reviewed
 its key handling. The master key arrives through a provider: `disk` (clear, in
-the store directory), `env` (injected, never written), `passphrase` (wrapped
-under scrypt) or `kms` (wrapped by the customer's own key manager, through a
-backend object passed in code). A re-key ceremony retires a key and moves every
-record under its successor. Specifically:
+the store directory), `computer` (kept by the Mac's Keychain or by Windows, where
+a person gave it to them: computer_key.py), `env` (injected, never written),
+`passphrase` (wrapped under scrypt) or `kms` (wrapped by the customer's own key
+manager, through a backend object passed in code). A re-key ceremony retires a
+key and moves every record under its successor. Specifically:
 
   - The chain is tamper-EVIDENT, not tamper-PROOF. An attacker with write
     access can rewrite the whole file from genesis, recomputing every hash,
@@ -47,8 +48,9 @@ record under its successor. Specifically:
     anchor the chain only defends against naive edits.
   - Under the default `disk` provider the master key lives in the same
     directory as the ciphertext, which defeats encryption at rest against
-    anyone who can read that directory. Use `passphrase`, or `kms` with the
-    customer's key manager, or `env` from a real secret manager.
+    anyone who can read that directory. Use `computer` on a person's own Mac or
+    Windows, `passphrase`, or `kms` with the customer's key manager, or `env`
+    from a real secret manager.
   - A re-key protects the store as it is now. Anyone holding both the old key
     and an old copy of the ciphertext can still read that copy.
   - "Cryptographic erasure including backups" holds for backups of the BLOBS.
@@ -593,7 +595,9 @@ class SecureStore:
         # passphrase or kms store without naming its provider used to fall
         # through to here and write a fresh clear master.key next to the
         # real one — a second key that decrypts nothing, in the clear.
-        for other, how in (("master.key.wrapped", "AISSAY_KEY_PROVIDER="
+        for other, how in (("master.key.os", "AISSAY_KEY_PROVIDER=computer, or "
+                            "with that variable left alone"),
+                           ("master.key.wrapped", "AISSAY_KEY_PROVIDER="
                             "passphrase"),
                            ("master.key.kms", "the kms provider, in code: "
                             "SecureStore(path, kms=<backend>, kms_key_ref=...)")):
@@ -794,6 +798,23 @@ class SecureStore:
               f"there is no recovery path and that is deliberate.")
         return key
 
+    def _provider_computer(self) -> bytes:
+        """The master key kept by the computer: the Mac's Keychain, or
+        Windows, for the person's own account (computer_key.py). What is in
+        the folder says so, and that is what selects this: no setting does,
+        and none can put a store back on a clear key. It makes no key and
+        falls back to nothing. Where the key does not come, the try is
+        written down beside the store, as for a passphrase."""
+        import computer_key
+        if not (self.dir / computer_key.FILE).exists():
+            raise ValueError(f"the key to {self.dir} is not kept by a computer: there is no {computer_key.FILE} in it")
+        self.kms_backend_kind = computer_key.kept_by(self.dir)
+        try:
+            return computer_key.key_of(self.dir)
+        except computer_key.Kept:
+            self._log_unlock(False, "computer")
+            raise
+
     def _kms_context(self, store_id: str) -> dict:
         return {"aissay": "store-master-key", "store_id": store_id}
 
@@ -888,7 +909,8 @@ class SecureStore:
         return key
 
     PROVIDERS = {"disk": "_provider_disk", "env": "_provider_env",
-                 "passphrase": "_provider_passphrase", "kms": "_provider_kms"}
+                 "passphrase": "_provider_passphrase", "kms": "_provider_kms",
+                 "computer": "_provider_computer"}
     _warned_env_pass = False
 
     @staticmethod
@@ -961,7 +983,14 @@ class SecureStore:
                 "environment switch that could select a stub backend would be "
                 "a spoofable control.")
         if not name:
-            name = "env" if os.environ.get("AISSAY_MASTER_KEY") else "disk"
+            # THE FOLDER SAYS WHO KEEPS ITS KEY (20.17.0). A person gives the key to their computer once, and every program
+            # that opens the log has to know it without being told. Where both are there a move was stopped in the middle,
+            # and the file opens it as it always did.
+            moved = False
+            if (self.dir / "master.key.os").exists():
+                import computer_key
+                moved = computer_key.kept_by(self.dir) != "folder"
+            name = "env" if os.environ.get("AISSAY_MASTER_KEY") else "computer" if moved else "disk"
         if name not in self.PROVIDERS:
             raise ValueError(
                 f"unknown key provider {name!r}. Known: "
@@ -1264,6 +1293,12 @@ class SecureStore:
             if self._ceremony() is not None:
                 raise ValueError("a re-key ceremony is already open; resume or "
                                  "commit it")
+            if self.key_provider == "computer":
+                raise ValueError("this store's key is kept by the computer, and the "
+                                 "recovery key a person holds is for that key. Put it "
+                                 "back first (python3 computer_key.py DIR --unlock), "
+                                 "re-key, and lock it again: that makes a new "
+                                 "recovery key")
             reason = str(reason or "").strip()
             names = [str(n).strip() for n in (authorised_by or []) if str(n).strip()]
             if not reason or not names:

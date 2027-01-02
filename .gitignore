@@ -9,3 +9,4 @@ welfare_demo/
 welfare_records/
 bundle/
 *.key
+master.key*

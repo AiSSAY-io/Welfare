@@ -9429,6 +9429,96 @@ named here exists.
 - **Test:** `test_deviations.py` holds this entry's form;
   `website/mistakes_check.py` holds the count.
 
+### D253 — a Kimi Code record handed over by name was read with whatever lay around it
+
+- **Date:** 2026-12-31
+- **We believed:** a record somebody hands to Tally by name is read by
+  itself, wherever it is and whatever it is called. `test_agents.py` hands
+  over one from each of fourteen programs and holds the answer.
+- **What was true:** Kimi Code keeps each sub-agent in a folder beside the
+  session's own. So for a file of its kind every folder beside the one it was
+  in was looked into for a `wire.jsonl`. For a file in somebody's Downloads
+  that is every folder in their home. One that was found was taken for a
+  sub-agent of this session, and what it claimed was counted as this one's.
+  The check that runs as a Codex turn ends looked through everything under the
+  folder the record is in. In Codex's own layout that is one day's and no
+  more.
+- **How it surfaced:** the whole build refused itself once. The suite had
+  stopped at that file, which was in a temporary folder with some thirty-four
+  thousand others beside it, on a computer that had just been started. Run
+  again it passed. Looking into each of them took four seconds here with
+  nothing in the disk's memory, and the reader that does not look takes a
+  hundredth of one. That this is what stopped it is what we think, and not
+  what we saw.
+- **What changed:** a sub-agent of Kimi Code's is looked for only where Kimi
+  Code keeps it, beside a session that is itself in a folder called `agents`.
+  A rollout's are looked for in its own folder and in none under it. What a
+  record of Gemini CLI or Grok Build calls a session is used as a name, and
+  not where it is a way to another folder.
+- **Class mechanism:** `test_agents.py` hands over a record of each of the
+  fourteen from a folder with a stranger's record above it and below it, and
+  listens to what the process opens and lists (`sys.addaudithook`). No folder
+  above may be listed, and no other folder beside. It fails on the code as it
+  was.
+- **Test:** `test_agents.py`.
+
+### D254 — the privacy policy did not name three of the things it has to cover
+
+- **Date:** 2027-01-01
+- **We believed:** the privacy policy on the site covered what we publish. Its
+  first lines name what it is about, and it was last revised on 30 December.
+- **What was true:** it named AiSSAY, Cupel, the file that adds Cupel to
+  Claude, the iPhone app and the plugin. Welfare had been public since 24
+  December, and Tally and Trial Plate became so on the day of that revision.
+  None of the three was in it. What their own read-mes say was right: they
+  work on the person's computer and send nothing. A person who went to the
+  policy to find that found nothing. The policy also named every package our
+  software fetches once, and left out the one that Welfare fetches when it is
+  first started. Nor did it say who sees the address of a computer that asks
+  the site for a page. The host does.
+- **How it surfaced:** OpenAI asks for a policy that covers a plugin before it
+  lists one. Reading ours for that, Tally was not in it. Welfare was missed
+  in the first version of this entry as well, whose check had a list of names
+  in it, made by hand.
+- **What changed:** the policy has a part for the three, for an assistant that
+  asks them, for the copy that is kept when one is added to an app, for the
+  pages where two of them can be tried, and for the site and its host, in four
+  languages (`website/privacy_tools.py`).
+- **Class mechanism:** `website/try_check.py` takes the repositories that the
+  front page links to, and fails where the policy's first lines leave one out,
+  in any language. What the policy says of each of them is still read by a
+  person: instance-only fix; class open.
+- **Test:** `test_deviations.py` holds this entry's form;
+  `website/try_check.py` holds the policy.
+
+### D255 — the main read-me described what was no longer there
+
+- **Date:** 2027-01-01
+- **We believed:** the read-me of the whole tree said what the tree is. Every
+  product's read-me is held to the product by its builder's suite, and we
+  took this one to be looked after in the same way.
+- **What was true:** nothing read it but three checks, each for a phrase. It
+  had grown since V16, a section to a version, and the old sections stayed.
+  It gave 128 suites in one place and 140 in another, where there were 238.
+  It sent a reader to `welfare.strain_report`, which left that file long ago
+  (D115). It said that the AWS key manager has been tried against the real
+  service, and further on that no real backend exists. The same thing,
+  smaller, in a read-me that is public: Cupel's said that the part kept for
+  other programs is 27 files. It was 28.
+- **How it surfaced:** by reading it, to say what was left to put right. It
+  had been on the list of what was known to be old. Which of its sentences
+  were untrue was not known until each was held against the code.
+- **What changed:** the read-me was written again, short, about what there is.
+  What it had on the recording half went to `RECORD_LAYER.md`, corrected. The
+  number in Cupel's is taken from the code when the read-me is made.
+- **Class mechanism:** `test_engagement.py` reads both: every file they name
+  is there, every link and every part of a page it points to, every flag a
+  reader is told to type is one the program knows, and the read-me has no
+  count in it that the next file makes wrong. Whether a sentence about what
+  a part does is still so is read by a person: instance-only fix; class open.
+- **Test:** `test_engagement.py`; `test_ring_release.py` for the number in
+  Cupel's read-me.
+
 ### Cross-references
 
 Security findings live in `THREAT_MODEL.md` section 6. Two of them are

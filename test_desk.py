@@ -23,12 +23,13 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import desk                                                     # noqa: E402
 
-FLOOR = 38
+FLOOR = 41
 RAN, fails = [], []
 
 
@@ -203,6 +204,18 @@ if shutil.which("cmd.exe") and children_observable():
         check(f"  {b.name}, on its own, says it is still in the zip and what to do, and starts nothing",
               ("Extract All" in _r.stdout, "Errno" in _r.stdout + _r.stderr, len(_r.stdout.splitlines()) < 12), (True, False, True))
         shutil.rmtree(_alone, ignore_errors=True)
+
+# --- which version this is, and where to see whether there is a newer one (20.17.0) ------------------------------------------
+N = desk.Desk("Trial Plate", "20.17.0", "<main>x</main>", "", {}, "What it is.")
+threading.Thread(target=N.http.serve_forever, daemon=True).start()
+with urllib.request.urlopen(f"http://127.0.0.1:{N.port}/", timeout=20) as _r:
+    _page, _csp = _r.read().decode("utf-8"), _r.headers["Content-Security-Policy"]
+N.http.shutdown(); N.http.server_close()
+check("the last line of a tool's page says which version it is, and has a link to where the newest is said",
+      '<footer>What it is.<p class="newer">This is Trial Plate 20.17.0. <a href="https://aissay.io/new.html#trial-plate=20.17.0" target="_blank" rel="noopener noreferrer">Is there a newer one?</a></p></footer>' in _page)
+check("  that is a link a person presses, and the only address on the page that is not its own: nothing is loaded from it, and the policy would not let it",
+      (re.findall(r"https?://[^\"' )<]+", _page), "aissay" in _csp), (["https://aissay.io/new.html#trial-plate=20.17.0"], False))
+check("  where the version is not known, nothing is said of a newer one", [desk.newer("Tally", v) for v in ("", "1.2", "20.17", "a word", '1.2.3"><b>')], [""] * 5)
 
 if len(RAN) < FLOOR:
     fails.append(f"only {len(RAN)} checks ran; this suite has at least {FLOOR}")

@@ -764,3 +764,37 @@ class StdioPeer:
         except _sp.TimeoutExpired:
             self.p.kill()
             return "did not end"
+
+
+# A MAC'S KEYCHAIN, MADE UP (20.17.0): the four things computer_key.py asks the Mac's own program for, answered as that program
+# answers them, with what is kept in a file beside it. The word in the file `mood` makes it locked, or make it say no, or be full,
+# or keep something else than it was given, or never answer. Start it with this Python: `(sys.executable, str(path))`.
+KEYCHAIN = r'''import json, pathlib, shlex, sys, time
+here = pathlib.Path(__file__).resolve().parent
+with open(here / "asked", "a") as f: f.write(json.dumps(sys.argv[1:]) + "\n")
+mood = (here / "mood").read_text().strip() if (here / "mood").exists() else ""
+box = here / "box.json"
+kept = json.loads(box.read_text()) if box.exists() else {}
+def run(w):
+    what, opts, i = w[0], {}, 1
+    while i < len(w):
+        if w[i] in ("-a", "-s", "-l", "-j") or (w[i] == "-w" and what.startswith("add")): opts[w[i]] = w[i + 1]; i += 2
+        else: opts[w[i]] = True; i += 1
+    name = opts.get("-a", "") + "/" + opts.get("-s", "")
+    if mood == "hang": time.sleep(60)
+    if mood == "locked": sys.stderr.write("security: SecKeychainItemCopyContent: User interaction is not allowed.\n"); return 36
+    if mood == "no": sys.stderr.write("security: SecKeychainSearchCopyNext: User canceled the operation.\n"); return 128
+    if what == "add-generic-password":
+        if mood == "full": sys.stderr.write("security: SecKeychainItemCreateFromContent: write permissions error.\n"); return 61
+        kept[name] = opts["-w"] if mood != "forgetful" else "00" * 32
+        box.write_text(json.dumps(kept)); return 0
+    if name not in kept: sys.stderr.write("security: SecKeychainSearchCopyNext: The specified item could not be found in the keychain.\n"); return 44
+    if what == "find-generic-password": print(kept[name]); return 0
+    if what == "delete-generic-password": del kept[name]; box.write_text(json.dumps(kept)); return 0
+    return 2
+if sys.argv[1:2] == ["-i"]:
+    for line in sys.stdin:
+        if line.strip(): run(shlex.split(line))
+    sys.exit(0)
+sys.exit(run(sys.argv[1:]))
+'''
